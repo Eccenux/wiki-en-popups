@@ -1,7 +1,7 @@
 var popupVersion="Sat Mar 10 21:40:16 UTC 2007";
 // STARTFILE: main.js
 // **********************************************************************
-// **                                                                  **
+// **                 ***WARNING GLOBAL GADGET FILE***                 **
 // **             changes to this file affect many users.              **
 // **           please discuss on the talk page before editing         **
 // **                                                                  **
