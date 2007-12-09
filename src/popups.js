@@ -15,20 +15,6 @@ var popupVersion="Sat Mar 10 21:40:16 UTC 2007";
 // **                                                                  **
 // **********************************************************************
 
-////////////////////////////////////////////////////////////////////
-// Import stylesheet(s)
-//
-
-
-if ( window.localCSS ) {
-	document.write('<link rel="stylesheet" type="text/css" href="http://localhost:8080/js/navpop.css">');
-} else {
-	document.write('<link rel="stylesheet" type="text/css" href="' +
-		       'http://en.wikipedia.org/w/index.php?title=User:Lupin/navpop.css' +
-		       '&action=raw&ctype=text/css&dontcountme=s">');
-}
-
-//////////////////////////////////////////////////
 // Globals
 //
 
