@@ -7206,7 +7206,7 @@ function kateLink(l) {
 	var uN=l.article.userName();
 	var tool=getValueOf('popupEditCounterTool');
 	var url;
-	var defaultToolUrl='http://tools.wikimedia.de/~$3/cgi-bin/count_edits?dbname=$2&user=$1';
+	var defaultToolUrl='http://tools.wikimedia.de/~$3/cgi-bin/Tool1/wannabe_kate?username=$1&site=en.wikipedia.org&$2';
 
 	switch(tool) {
 	case 'custom':
