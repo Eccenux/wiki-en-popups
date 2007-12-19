@@ -5686,11 +5686,11 @@ Navpopup.tracker=new Mousetracker();
 
 function delFmt(x) {
 	if (!x.length) { return ''; }
-	return "<del class='popupDiff'>" + x.join('') +"</del>";
+	return "<del class='popupDiff'>" + x.join('').split('\n').join('&para;\n') +"</del>";
 }
 function insFmt(x) {
 	if (!x.length) { return ''; }
-	return "<ins class='popupDiff'>" + x.join('') +"</ins>";
+	return "<ins class='popupDiff'>" + x.join('').split('\n').join('&para;\n') +"</ins>";
 }
 
 function countCrossings(a, b, i, eject) {
