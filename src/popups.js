@@ -84,7 +84,8 @@ function setupTooltips(container, remove, force, popData) {
 function defaultPopupsContainer() {
     if (getValueOf('popupOnlyArticleLinks')) {
 	    return document.getElementById('article') ||
-		    document.getElementById('content') || document;
+		    document.getElementById('content') ||
+		    document.getElementById('mw_content') || document;
     }
     return  document;
 }
