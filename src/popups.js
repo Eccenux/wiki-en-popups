@@ -15,7 +15,7 @@ var popupVersion="Sat Mar 10 21:40:16 UTC 2007";
 // **                                                                  **
 // **********************************************************************
 
-// translated interface
+// translated interface (e.g. [[Mediawiki:Gadget-popups.js/de]])
 // includePage( 'MediaWiki:Gadget-navigation-popups.js/' + wgUserLanguage );
 document.write('<script type="text/javascript" src="' + wgScript + '?title='
   + 'MediaWiki:Gadget-popups.js/' + wgUserLanguage 
