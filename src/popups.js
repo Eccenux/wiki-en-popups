@@ -15,12 +15,6 @@ var popupVersion="Sat Mar 10 21:40:16 UTC 2007";
 // **                                                                  **
 // **********************************************************************
 
-// translated interface (e.g. [[Mediawiki:Gadget-popups.js/de]])
-// includePage( 'MediaWiki:Gadget-navigation-popups.js/' + wgUserLanguage );
-document.write('<script type="text/javascript" src="' + wgScript + '?title='
-  + 'MediaWiki:Gadget-popups.js/' + wgUserLanguage 
-  + '&action=raw&ctype=text/javascript"><\/script>');
-
 // Globals
 //
 
@@ -90,8 +84,7 @@ function setupTooltips(container, remove, force, popData) {
 function defaultPopupsContainer() {
     if (getValueOf('popupOnlyArticleLinks')) {
 	    return document.getElementById('article') ||
-		    document.getElementById('content') ||
-		    document.getElementById('mw_content') || document;
+		    document.getElementById('content') || document;
     }
     return  document;
 }
