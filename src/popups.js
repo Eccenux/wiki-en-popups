@@ -1,4 +1,4 @@
-var popupVersion="Sat Mar 10 21:40:16 UTC 2007";
+var popupVersion="Sat Mar 3 20:18:00 UTC 2008 en:MediaWiki:Gadget-popups.js";
 // STARTFILE: main.js
 // **********************************************************************
 // **                 ***WARNING GLOBAL GADGET FILE***                 **
@@ -950,7 +950,7 @@ function getParamValue(paramName, h) {
 	var m=cmdRe.exec(h);
 	if (m) {
 		try {
-			return decodeURI(m[1]);
+			return decodeURIComponent(m[1]);
 		} catch (someError) {}
 	}
 	return null;
@@ -1098,7 +1098,13 @@ function autoEdit2(d) {
 	setTimeout(autoEdit3, 100);
 }
 
+function autoClickToken() {
+    return document.cookie.substr(document.cookie.indexOf("session=")+8,4);
+}
+
 function autoEdit3() {
+    if (getParamValue('actoken') != autoClickToken()) return;
+    
 	var btn=getParamValue('autoclick');
 	if (btn) {
 		if (document.editform && document.editform[btn]) {
@@ -2261,7 +2267,12 @@ Title.prototype.fromURL=function(h) {
 		    m[2]=m[2].split('+').join('_');
 	    }
 	    var extracted = m[2] + (m[3] ? '#' + m[3] : '');
-	    this.setUtf(this.decodeNasties(extracted));
+	    if (/%25[0-9A-Fa-f]{2}/.test(extracted)) {
+	       // Safari sometimes encodes % as %25 in UTF-8 encoded strings like %E5%A3 -> %25E5%25A3.
+	       this.setUtf(decodeURIComponent(unescape(extracted)));
+	    } else {
+	       this.setUtf(this.decodeNasties(extracted));
+	    }
 	}
 	return this;
 };
@@ -3987,6 +3998,10 @@ Previewmaker.prototype.editSummaryPreview=function() {
 			    '#' + t.anchor.split("'").join('%27') + '|&rarr;]]' +
 			    '<span class=autocomment>$1</span>$2');
 	}
+	// Turn [[Image:]] links into [[:Image:]] links so that they are not included in the preview
+	var rei=new RegExp( "\\[\\["+Insta.conf.locale.image, "gi" );
+	c=c.replace( rei, "[[:"+Insta.conf.locale.image );
+
 	this.html=wiki2html(c, this.baseUrl);
 	return this.html;
 };
@@ -6834,7 +6849,7 @@ function wikiLink(l) {
 	case 'raw&ctype=text/css': hint=popupString('rawHint'); break;
 	case 'revert':
 		var p=parseParams(pg.current.link.href);
-		l.action='edit&autoclick=wpSave&autosummary=' + revertSummary(l.oldid, p.diff);
+		l.action='edit&autoclick=wpSave&actoken=' + autoClickToken() + '&autosummary=' + revertSummary(l.oldid, p.diff);
 		if (p.diff=='prev') {
 			l.action += '&direction=prev';
 			revisionString = tprintf('the revision prior to revision %s of %s', oldidData);
@@ -6844,7 +6859,7 @@ function wikiLink(l) {
 		log('revisionString is now '+revisionString);
 		break;
 	case 'nullEdit':
-		l.action='edit&autoclick=wpSave&autosummary=null';
+		l.action='edit&autoclick=wpSave&actoken=' + autoClickToken() + '&autosummary=null';
 		break;
 	case 'historyfeed':
 		l.action='history&feed=rss';
@@ -7129,7 +7144,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 		cmd += 's~\\[\\['+currentArticleRegexBit+'\\]\\]~$1~g;';
 		cmd += 's~\\[\\['+currentArticleRegexBit+'[|](.*?)\\]\\]~$2~g';
 	}
-	cmd += '&autoclick='+x.clickButton;
+	cmd += '&autoclick='+x.clickButton + '&actoken=' + autoClickToken();
 	cmd += ( x.minor == null ) ? '' : '&autominor='+x.minor;
 	cmd += ( x.watch == null ) ? '' : '&autowatch='+x.watch;
 	cmd += '&autosummary='+x.summary;
@@ -7735,7 +7750,7 @@ pg.string = {
 	'PrefixindexHint': 'Show pages in the userspace of %s',
 	'count': 'count',             ///// contributions, tree, log
 	'edit counter': 'edit counter',
-	'katelinkHint': 'Count the countributions made by %s',
+	'katelinkHint': 'Count the contributions made by %s',
 	'contribs': 'contribs',
 	'contributions': 'contributions',
 	'ContributionsHint': 'List the contributions made by %s',
