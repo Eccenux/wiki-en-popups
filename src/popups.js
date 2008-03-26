@@ -200,7 +200,7 @@ function footnoteTarget(a) {
 	var aTitle=Title.fromAnchor(a);
 	// We want ".3A" rather than "%3A" or "?" here, so use the anchor property directly
 	var anch = aTitle.anchor;
-	if ( ! /^(_note-|endnote)/.test(anch) ) { return false;	}
+	if ( ! /^(cite_note-|_note-|endnote)/.test(anch) ) { return false;	}
 
 	var lTitle=Title.fromURL(location.href);
 	if ( lTitle.toString(true) != aTitle.toString(true) ) {	return false; }
