@@ -1,12 +1,8 @@
-var popupVersion="DJ Fork Sun Mar 30 14:03:00 UTC 2008";
-
-// This is my fork of Lupins navigation popups. [[User:Lupin/popups.js]]
-// It includes all fixes that are applied on the Gadget version
-// It adds a new mode that uses api.php instead of query.php
+var popupVersion="DJ Fork Sun Mar 30 14:03:00 UTC 2008 en:MediaWiki:Gadget-popups.js";
 
 // STARTFILE: main.js
 // **********************************************************************
-// **                                                                  **
+// **                 ***WARNING GLOBAL GADGET FILE***                 **
 // **             changes to this file affect many users.              **
 // **           please discuss on the talk page before editing         **
 // **                                                                  **
@@ -20,27 +16,6 @@ var popupVersion="DJ Fork Sun Mar 30 14:03:00 UTC 2008";
 // **                                                                  **
 // **********************************************************************
 
-////////////////////////////////////////////////////////////////////
-// Import stylesheet(s)
-////////////////////////////////////////////////////////////////////
-
-var popStyleSheet = 'http://en.wikipedia.org/w/index.php?action=raw&ctype=text/css&title=User:Lupin/navpopdev.css';
-if ( window.localCSS ) { popStyleSheet = 'http://localhost:8080/js/navpop.css'; }
-
-function popups_importStylesheetURI(url) {
-	return document.createStyleSheet ? document.createStyleSheet(url) : popups_appendCSS('@import "' + url + '";');
-}
- 
-function popups_appendCSS(text) {
-	var s = document.createElement('style');
-	s.type = 'text/css';
-	s.rel = 'stylesheet';
-	if (s.styleSheet) s.styleSheet.cssText = text //IE
-	else s.appendChild(document.createTextNode(text + '')) //Safari sometimes borks on null
-	document.getElementsByTagName('head')[0].appendChild(s);
-	return s;
-}
-popups_importStylesheetURI(popStyleSheet);
 
 //////////////////////////////////////////////////
 // Globals
