@@ -1,7 +1,12 @@
-var popupVersion="Sat Mar 3 20:18:00 UTC 2008 en:MediaWiki:Gadget-popups.js";
+var popupVersion="DJ Fork Sun Mar 30 14:03:00 UTC 2008";
+
+// This is my fork of Lupins navigation popups. [[User:Lupin/popups.js]]
+// It includes all fixes that are applied on the Gadget version
+// It adds a new mode that uses api.php instead of query.php
+
 // STARTFILE: main.js
 // **********************************************************************
-// **                 ***WARNING GLOBAL GADGET FILE***                 **
+// **                                                                  **
 // **             changes to this file affect many users.              **
 // **           please discuss on the talk page before editing         **
 // **                                                                  **
@@ -15,6 +20,29 @@ var popupVersion="Sat Mar 3 20:18:00 UTC 2008 en:MediaWiki:Gadget-popups.js";
 // **                                                                  **
 // **********************************************************************
 
+////////////////////////////////////////////////////////////////////
+// Import stylesheet(s)
+////////////////////////////////////////////////////////////////////
+
+var popStyleSheet = 'http://en.wikipedia.org/w/index.php?action=raw&ctype=text/css&title=User:Lupin/navpopdev.css';
+if ( window.localCSS ) { popStyleSheet = 'http://localhost:8080/js/navpop.css'; }
+
+function popups_importStylesheetURI(url) {
+	return document.createStyleSheet ? document.createStyleSheet(url) : popups_appendCSS('@import "' + url + '";');
+}
+ 
+function popups_appendCSS(text) {
+	var s = document.createElement('style');
+	s.type = 'text/css';
+	s.rel = 'stylesheet';
+	if (s.styleSheet) s.styleSheet.cssText = text //IE
+	else s.appendChild(document.createTextNode(text + '')) //Safari sometimes borks on null
+	document.getElementsByTagName('head')[0].appendChild(s);
+	return s;
+}
+popups_importStylesheetURI(popStyleSheet);
+
+//////////////////////////////////////////////////
 // Globals
 //
 
@@ -84,7 +112,7 @@ function setupTooltips(container, remove, force, popData) {
 function defaultPopupsContainer() {
     if (getValueOf('popupOnlyArticleLinks')) {
 	    return document.getElementById('article') ||
-		    document.getElementById('content') ||
+		    document.getElementById('content') || 
 		    document.getElementById('mw_content') || document;
     }
     return  document;
@@ -228,29 +256,49 @@ function footnotePreview(x, navpop) {
 
 function modifierKeyHandler(a) {
 	return function(evt) {
-//		opera.postError('modifierKeyHandler called' + (++modid));
-//		opera.postError(''+evt + modid);
-//		for (var i in evt) {
-//			opera.postError('' + modid + ' ' + i + ' ' + evt[i]);
-//		}
-//		opera.postError(''+evt.ctrlKey + modid);
+		//		opera.postError('modifierKeyHandler called' + (++modid));
+		//		opera.postError(''+evt + modid);
+		//		for (var i in evt) {
+		//			opera.postError('' + modid + ' ' + i + ' ' + evt[i]);
+		//		}
+		//		opera.postError(''+evt.ctrlKey + modid);
 		var mod=getValueOf('popupModifier');
 		if (!mod) { return true; }
 
 		if (!evt && window.event) {evt=window.event};
-//		opera.postError('And now....'+modid);
-//		opera.postError(''+evt+modid);
-//		opera.postError(''+evt.ctrlKey+modid);
-		if ( evt && mod && !evt[mod.toLowerCase() + 'Key'] ) { return true; }
+		//		opera.postError('And now....'+modid);
+		//		opera.postError(''+evt+modid);
+		//		opera.postError(''+evt.ctrlKey+modid);
+
+		var modPressed = modifierPressed(evt);
+		var action = getValueOf('popupModifierAction');
+
+		// FIXME: probable bug - modifierPressed should be modPressed below?
+		if ( action == 'disable' && modifierPressed ) { return true; }
+		if ( action == 'enable' && !modifierPressed ) { return true; }
 
 		mouseOverWikiLink2(a, evt);
 	};
 }
 
-function mouseOverWikiLink2(a, evt) {
-	// try not to duplicate effort
-	var mod=getValueOf('popupModifier');
-	if ( evt && mod && !evt[mod.toLowerCase() + 'Key'] ) {
+function modifierPressed(evt) {
+		var mod=getValueOf('popupModifier');
+		if (!mod) { return false; }
+
+		if (!evt && window.event) {evt=window.event};
+//		opera.postError('And now....'+modid);
+//		opera.postError(''+evt+modid);
+//		opera.postError(''+evt.ctrlKey+modid);
+
+		return ( evt && mod && evt[mod.toLowerCase() + 'Key'] );
+
+}
+
+function dealWithModifier(a,evt) {
+	if (!getValueOf('popupModifier')) { return false; }
+	var action = getValueOf('popupModifierAction');
+	if ( action == 'enable' && !modifierPressed(evt) ||
+	     action == 'disable' && modifierPressed(evt) ) {
 		// if the modifier is needed and not pressed, listen for it until
 		// we mouseout of this link.
 		restoreTitle(a);
@@ -267,13 +315,26 @@ function mouseOverWikiLink2(a, evt) {
 		}
 
 		a.modifierKeyHandler=modifierKeyHandler(a);
-		document[addHandler](on+'keydown', a.modifierKeyHandler, false);
-		a[addHandler](on+'mouseout', function() {
-				document[rmHandler](on+'keydown',
-						    a.modifierKeyHandler, false);
-		}, true);
-		return;
+
+		switch (action) {
+		case 'enable':
+			document[addHandler](on+'keydown', a.modifierKeyHandler, false);
+			a[addHandler](on+'mouseout', function() {
+					document[rmHandler](on+'keydown',
+							    a.modifierKeyHandler, false);
+				}, true);
+			break;
+		case 'disable':
+			document[addHandler](on+'keyup', a.modifierKeyHandler, false);
+		}
+
+		return true;
 	}
+	return false;
+}
+
+function mouseOverWikiLink2(a, evt) {
+	if (dealWithModifier(a,evt)) { return; }
 	if ( getValueOf('removeTitles') ) { removeTitle(a); }
 	if ( a==pg.current.link && a.navpopup && a.navpopup.isVisible() ) { return; }
 	pg.current.link=a;
@@ -315,7 +376,22 @@ function mouseOverWikiLink2(a, evt) {
 	clearInterval(pg.timer.checkPopupPosition);
 	pg.timer.checkPopupPosition=setInterval(checkPopupPosition, 600);
 
-	if(getValueOf('simplePopups')) { return; }
+	if(getValueOf('simplePopups')) {
+		if (getValueOf('popupPreviewButton') && !a.simpleNoMore) {
+			var d=document.createElement('div');
+			d.className='popupPreviewButtonDiv';
+			var s=document.createElement('span');
+			d.appendChild(s);
+			s.className='popupPreviewButton';
+			s['on' + getValueOf('popupPreviewButtonEvent')] = function() {
+				a.simpleNoMore=true;
+				nonsimplePopupContent(a,article);
+			}
+			s.innerHTML=popupString('show preview');
+			setPopupHTML(d, 'popupPreview', a.navpopup.idNumber);
+		}
+		return;
+	}
 
 	if (a.navpopup.pending!==0 ) {
 	    nonsimplePopupContent(a, article);
@@ -333,6 +409,7 @@ function simplePopupContent(a, article) {
 		dragHandle += a.navpopup.idNumber;
 	}
 	setTimeout(function(){a.navpopup.makeDraggable(dragHandle);}, 150);
+
 //<NOLITE>
 	if (getValueOf('popupRedlinkRemoval') && a.className=='new') {
 		setPopupHTML('<br>'+popupRedlinkHTML(article), 'popupRedlink', a.navpopup.idNumber);
@@ -369,7 +446,7 @@ function nonsimplePopupContent(a, article) {
 	if(getValueOf('popupPreviewDiffs') && window.loadDiff) {
 		diff=params.diff;
 	}
-	if(getValueOf('popupPreviewHistory') && getValueOf('popupUseQueryInterface')) {
+	if(getValueOf('popupPreviewHistory') && (getValueOf('popupUseQueryInterface') || getValueOf('popupUseAPI'))) {
 		history=(params.action=='history');
 	}
 //</NOLITE>
@@ -383,7 +460,13 @@ function nonsimplePopupContent(a, article) {
 	} else if ( diff || diff === 0 ) {
 		//alert([article,oldid,diff]);
 		loadDiff(article, oldid, diff, a.navpopup);
-	} else if ( history && getValueOf('popupUseQueryInterface') ) {
+	} else if ( history && getValueOf('popupUseAPI') ) {
+		loadAPIPreview('history', article, a.navpopup);
+	} else if ( pg.re.contribs.test(a.href) && getValueOf('popupUseAPI')) {
+		loadAPIPreview('contribs', article, a.navpopup);
+	} else if ( pg.re.backlinks.test(a.href) && getValueOf('popupUseAPI')) {
+		loadAPIPreview('backlinks', article, a.navpopup);
+    } else if ( history && getValueOf('popupUseQueryInterface') ) {
 		loadQueryPreview('history', article, a.navpopup);
 	} else if ( pg.re.contribs.test(a.href) && getValueOf('popupUseQueryInterface')) {
 		loadQueryPreview('contribs', article, a.navpopup);
@@ -393,15 +476,20 @@ function nonsimplePopupContent(a, article) {
 		article.namespace()==pg.ns.image &&
 		( getValueOf('imagePopupsForImages') || ! anchorContainsImage(a) )
 		) {
-		if (getValueOf('popupUseQueryInterface')) {
+		if (getValueOf('popupUseAPI')) {
+			loadAPIPreview('imagepagepreview', article, a.navpopup);
+		} else if (getValueOf('popupUseQueryInterface')) {
 			loadQueryPreview('imagepagepreview', article, a.navpopup);
 		} else { startArticlePreview(article, oldid, a.navpopup); }
 		loadImages(article);
 //</NOLITE>
 	} else if (article.namespace() == pg.ns.category &&
 		   getValueOf('popupCategoryMembers')) {
-		getValueOf('popupUseQueryInterface') &&
+		if( getValueOf('popupUseAPI') ) {
+		    loadAPIPreview('category', article, a.navpopup);
+		} else if (getValueOf('popupUseQueryInterface') ) { 
 			loadQueryPreview('category', article, a.navpopup);
+		}
 		startArticlePreview(article, oldid, a.navpopup);
 	}
 	else if (!article.namespace()!=pg.ns.image && previewImage ) {
@@ -891,7 +979,9 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	// user menu starts here
 	var email='<<email|shortcut=E|email user>>';
 	var contribs=	'if(wikimedia){<menurow>}<<contribs|shortcut=c|contributions>>' +
-	'if(wikimedia){|<<contribsTree|tree>></menurow>}';
+	'if(wikimedia){|<<contribsTree|tree>></menurow>}' +
+	'if(admin){<menurow><<deletedContribs>></menurow>}';
+
 
 	s.push('if(user){*' + dropdiv + menuTitle('user'));
 	s.push('<menu>'); +
@@ -930,6 +1020,18 @@ pg.structures.shortmenus.popupTopLinks=function(x) {
 	return pg.structures.menus.popupTopLinks(x,true);
 };
 pg.structures.shortmenus.popupRedirTopLinks=pg.structures.shortmenus.popupTopLinks;
+
+copyStructure('shortmenus', 'dabshortmenus');
+pg.structures.dabshortmenus.popupLayout=function () {
+	return ['popupError', 'popupImage', 'popupTopLinks', 'popupTitle', 'popupOtherLinks',
+		'popupRedir', ['popupWarnRedir', 'popupRedirTopLinks', 'popupRedirTitle', 'popupRedirData', 'popupRedirOtherLinks'],
+		'popupData', 'popupMiscTools', ['popupRedlink'], 'popupFixDab',
+		'popupPrePreviewSep', 'popupPreview', 'popupSecondPreview', 'popupPreviewMore', 'popupPostPreview'];
+};
+
+copyStructure('menus', 'dabmenus');
+pg.structures.dabmenus.popupLayout=pg.structures.dabshortmenus.popupLayout;
+
 
 //</NOLITE>
 pg.structures.lite={};
@@ -1067,9 +1169,12 @@ function autoEdit() {
 	setCheckbox('autowatch', document.editform.wpWatchthis);
 
 	var rvid = getParamValue('autorv');
-	if (getValueOf('popupUseQueryInterface') && getParamValue('autorv')) {
-		var url=pg.wiki.wikibase + '/query.php?format=json&what=revisions&revids='+rvid;
+	if (getValueOf('popupUseAPI') && getParamValue('autorv')) {
+	   var url=pg.wiki.wikibase + '/api.php?action=query&format=json&prop=revisions&revids='+rvid;
 		startDownload(url, null, autoEdit2);
+	} else if (getValueOf('popupUseQueryInterface') && getParamValue('autorv')) {
+	   var url=pg.wiki.wikibase + '/query.php?format=json&what=revisions&revids='+rvid;
+	   startDownload(url, null, autoEdit2);
 	} else { autoEdit2(); }
 }
 
@@ -1103,8 +1208,8 @@ function autoClickToken() {
 }
 
 function autoEdit3() {
-    if (getParamValue('actoken') != autoClickToken()) return;
-    
+    if( getParamValue('actoken') != autoClickToken()) return;
+
 	var btn=getParamValue('autoclick');
 	if (btn) {
 		if (document.editform && document.editform[btn]) {
@@ -1131,9 +1236,13 @@ function bannerMessage(s) {
 }
 
 function getRvSummary(template, json) {
-	var o=getJsObj(json);
 	try {
-		var edit = anyChild(o.pages).revisions[0];
+	    var o=getJsObj(json);
+	    if (getValueOf('popupUseAPI')) {
+	        var edit = anyChild(o.query.pages).revisions[0];
+	    } else {
+		    var edit = anyChild(o.pages).revisions[0];
+	    }
 	} catch (badness) {return false;}
 	var timestamp = edit.timestamp.split(/[A-Z]/g).join(' ').replace(/^ *| *$/g, '');
 	return simplePrintf(template, [edit.revid, timestamp, edit.user]);
@@ -1643,7 +1752,7 @@ Insta.convert = function(wiki)
 	{
 //<NOLITE>
 		// get what's in between "[[Image:" and "]]"
-		var tag = str.substring(Insta.conf.locale.image.length + 3, str.length - 2);
+		var tag = str.substring(str.indexOf(':') + 1, str.length - 2);
 
 		var width;
 		var attr = [], filename, caption = '';
@@ -1910,7 +2019,8 @@ Insta.convert = function(wiki)
 			replace('__NOTOC__','').
 			replace('__NOEDITSECTION__','');
 	}
-
+/*
+*/
 	function strip_inline_wiki(str)
 	{
 		return str
@@ -2208,7 +2318,8 @@ Title.prototype.urlAnchor=function() {
 	return split.join('');
 };
 Title.prototype.anchorFromUtf=function(str) {
-	this.anchor=encodeURIComponent(str).split('.').join('%2E').split('%').join('.');
+	this.anchor=encodeURIComponent(str)
+	.split('.').join('%2E').split("'").join('%27').split('%').join('.');
 };
 Title.fromURL=function(h) {
 	return new Title().fromURL(h);
@@ -2262,18 +2373,19 @@ Title.prototype.fromURL=function(h) {
 	var m=pg.re.main.exec(h);
 	if(m===null) { this.value=null; }
 	else {
-	    var fromBotInterface = /[?](.+[&])?title=/.test(h);
-	    if (fromBotInterface) {
-		    m[2]=m[2].split('+').join('_');
-	    }
-	    var extracted = m[2] + (m[3] ? '#' + m[3] : '');
-	    if (/%25[0-9A-Fa-f]{2}/.test(extracted)) {
-	       // Safari sometimes encodes % as %25 in UTF-8 encoded strings like %E5%A3 -> %25E5%25A3.
-	       this.setUtf(decodeURIComponent(unescape(extracted)));
-	    } else {
-	       this.setUtf(this.decodeNasties(extracted));
-	    }
-	}
+        var fromBotInterface = /[?](.+[&])?title=/.test(h);
+        if (fromBotInterface) {
+            m[2]=m[2].split('+').join('_');
+        }
+        var extracted = m[2] + (m[3] ? '#' + m[3] : '');
+        if (/%25[0-9A-Fa-f]{2}/.test(extracted)) {
+            // Fix Safari issue
+            // Safari sometimes encodes % as %25 in UTF-8 encoded strings like %E5%A3 -> %25E5%25A3.
+            this.setUtf(decodeURIComponent(unescape(extracted)));
+        } else {
+            this.setUtf(this.decodeNasties(extracted));
+        }
+    }
 	return this;
 };
 Title.prototype.decodeNasties=function(txt) {
@@ -3149,10 +3261,8 @@ function encode_utf8(rohtext) {
 
 
 function getJsObj(json) {
-	var jsobj;
 	try {
-		eval('jsobj='+json);
-		return jsobj;
+		return eval('(' + json + ')');
 	} catch (someError) {
 		log('Something went wrong with getJsobj, json='+json);
 		return 1;
@@ -3333,6 +3443,7 @@ function listLinks(wikitext, oldTarget, titleToEdit) {
 	// and ^[a-z]* should match those and [[:Category...]] style links too
 	var omitRegex=RegExp('^[a-z]*:|^[Ss]pecial:|^[Ii]mage|^[Cc]ategory');
 	var friendlyCurrentArticleName= oldTarget.toString();
+	var wikPos = getValueOf('popupDabWiktionary');
 
 	for (var i=1; i<splitted.length; i=i+3) {
 		if (typeof splitted[i] == typeof 'string' && splitted[i].length>0 && !omitRegex.test(splitted[i])) {
@@ -3342,8 +3453,16 @@ function listLinks(wikitext, oldTarget, titleToEdit) {
 
 	ret = rmDupesFromSortedList(ret.sort());
 
-	var wikTarget='wiktionary:' + friendlyCurrentArticleName.replace( RegExp('^(.+)\\s+[(][^)]+[)]\\s*$'), '$1' );
-	ret.push( retargetDab(wikTarget, oldTarget, friendlyCurrentArticleName, titleToEdit) );
+	if (wikPos) {
+		var wikTarget='wiktionary:' +
+			friendlyCurrentArticleName.replace( RegExp('^(.+)\\s+[(][^)]+[)]\\s*$'), '$1' );
+
+		var meth;
+		if (wikPos.toLowerCase() == 'first') { meth = 'unshift'; }
+		else { meth = 'push'; }
+
+		ret[meth]( retargetDab(wikTarget, oldTarget, friendlyCurrentArticleName, titleToEdit) );
+	}
 
 	ret.push(changeLinkTargetLink(
 	{ newTarget: null,
@@ -3367,7 +3486,7 @@ function rmDupesFromSortedList(list) {
 
 function makeFixDab(data, navpop) {
 	// grab title from parent popup if there is one; default exists in changeLinkTargetLink
-	var titleToEdit=(navpop.parentPopup && navpop.parentPopup.article.toString()); 
+	var titleToEdit=(navpop.parentPopup && navpop.parentPopup.article.toString());
 	var list=listLinks(data, navpop.originalArticle, titleToEdit);
 	if (list.length===0) { log('listLinks returned empty list'); return null; }
 	var html='<hr>' + popupString('Click to disambiguate this link to:') + '<br>';
@@ -3477,7 +3596,9 @@ function fillEmptySpans2(args) { // if redir is present and true then redirTarge
 		}
 		var structurefn=structure[spans[i]];
 		var setfn = setPopupHTML;
-		if (getValueOf('popupActiveNavlinks') && spans[i].indexOf('popupTopLinks')==0) {
+		if (getValueOf('popupActiveNavlinks') && 
+		    (spans[i].indexOf('popupTopLinks')==0 || spans[i].indexOf('popupRedirTopLinks')==0)
+			    ) {
 			setfn = setPopupTipsAndHTML;
 		}
 		switch (typeof structurefn) {
@@ -4124,7 +4245,7 @@ Previewmaker.prototype.killMultilineTemplates = function() {
 // STARTFILE: querypreview.js
 //<NOLITE>
 function loadQueryPreview(queryType, article, navpop) {
-	var art=new Title(article).urlString();
+    var art=new Title(article).urlString();
 	var url=pg.wiki.wikibase + '/query.php?format=json&';
 	var htmlGenerator=function(a,d){alert('invalid html generator');};
 	switch (queryType) {
@@ -4150,7 +4271,7 @@ function loadQueryPreview(queryType, article, navpop) {
 	case 'imagepagepreview':
 		var trail='&what=imageinfo|content|imagelinks&ilfilter=all';
 		if (!getValueOf('popupImageLinks')) { trail = '&what=imageinfo|content'; }
-		if (pg.wiki.commons) { trail += '&iishared'; }
+		if (pg.wiki.commons && !getValueOf('popupSharedBug')) { trail += '&iishared'; }
 		url += 'titles=' + art + trail;
 		htmlGenerator=imagepagePreviewHTML;
 		break;
@@ -4169,6 +4290,70 @@ function loadQueryPreview(queryType, article, navpop) {
 	};
 	var go = function(){
 		getPageWithCaching(url, callback, navpop);
+		return true;
+	}
+	if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
+	else { navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_'+queryType+'_QUERY_DATA'); }
+}
+
+function loadAPIPreview(queryType, article, navpop) {
+	var art=new Title(article).urlString();
+	var url=pg.wiki.wikibase + '/api.php?format=json&action=query&';
+	var htmlGenerator=function(a,d){alert('invalid html generator');};
+	switch (queryType) {
+	case 'history':
+	// converted...
+		url += 'meta=userinfo&uiprop=options&titles=' + art + '&prop=revisions&rvlimit=' +
+			getValueOf('popupHistoryPreviewLimit');
+		htmlGenerator=APIhistoryPreviewHTML;
+		break;
+	case 'imagelinks':
+	// converted...
+		// redundant case
+		url += 'list=imageusage&iutitle=' + art ;
+		htmlGenerator=APIimagelinksPreviewHTML;
+		break;
+	case 'category':
+	// converted...
+		url += 'list=categorymembers&cmtitle=' + art;
+		htmlGenerator=APIcategoryPreviewHTML;
+		break;
+	case 'contribs':
+	// converted...
+	    var usernameart = escape( new Title( article ).userName() );
+		url += 'list=usercontribs&meta=userinfo&uiprop=options&ucuser=' + usernameart +
+			'&uclimit=' + getValueOf('popupContribsPreviewLimit');
+		htmlGenerator=APIcontribsPreviewHTML;
+		break;
+	case 'imagepagepreview':
+	// converted...
+	// TODO - support disable of popupImageLink
+	//      - removed imageinfo since we don't detect commons/local conflicts anymore
+		var trail='&prop=revisions|imageinfo&list=imageusage&rvprop=content&iilimit=1&iiprop=';
+		//if (!getValueOf('popupImageLinks')) { trail = '&prop=imageinfo|content'; }
+		url += 'titles=' + art + '&iutitle=' + art + trail;
+		htmlGenerator=APIimagepagePreviewHTML;
+		break;
+	case 'sharedimagepage':
+	// removed proxylang=pg.wiki.commonslang
+	// TODO
+	log( "shareimagepage was requested" );
+		//url = pg.wiki.commonsbase + '/api.php?format=json&action=query&titles=' + art + '&prop=revisions&rvprop=content';
+		//htmlGenerator=APIsharedImagePagePreviewHTML;
+		break;
+	case 'backlinks':
+	// DJ: converted... TODO? bllimit
+		url += 'list=backlinks&bltitle=' + art;
+		htmlGenerator=APIbacklinksPreviewHTML;
+		break;
+	}
+	pendingNavpopTask(navpop);
+	var callback=function(d){
+	    log( "callback of API functions was hit" );
+		showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
+	};
+	var go = function(){
+	    getPageWithCaching(url, callback, navpop);
 		return true;
 	}
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
@@ -4212,12 +4397,17 @@ function sharedImagePagePreviewHTML(article, download, navpop) {
 	try {
 		var page=anyChild(jsObj.pages);
 		var content=(page && page.content) ? page.content['*'] : null;
-	} catch (someError) { return 'sharedimagepage preview failed :( is the query.php extension installed?'; }
+	} catch (someError) {
+	  return 'sharedimagepage preview failed :( ' +
+	    'is the query.php extension installed?';
+	}
 	var ret='';
 	if (content) {
-		var p=prepPreviewmaker(content, article, navpop);
-		p.makePreview();
-		if (p.html) { ret += '<hr>' + p.html; }
+	  var p=prepPreviewmaker(content, article, navpop);
+	  p.makePreview();
+	  if (p.html) {
+	    ret += '<hr>' + p.html;
+	  }
 	}
 	return ret;
 }
@@ -4230,7 +4420,13 @@ function imagepagePreviewHTML(article, download, navpop) {
 		var content=(page && page.content) ? page.content['*'] : null;
 		var a=page.image;
 		var b=page.sharedimage;
-	} catch (someError) { return 'imagepage preview failed :( is the query.php extension installed?'; }
+	} catch (someError) {
+	  return 'imagepage preview failed :( ' +
+	    'is the query.php extension installed?<p>' +
+	    'Alternatively, the query.php config may have broken. ' +
+	    'As a workaround, try setting popupSharedBug=true ' +
+	    'although this will disable information previews for commons images.';
+	}
 	var ret='';
 	if (content) {
 		var p=prepPreviewmaker(content, article, navpop);
@@ -4339,7 +4535,9 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 	var day=null;
 	var curart=article;
 	for (var i=0; i<h.length; ++i) {
-		if (reallyContribs) { var page=h[i]['*']; curart = new Title(page); }
+		if (reallyContribs && getValueOf('popupUseAPI') ) { 
+		    var page=h[i]['title']; curart = new Title(page);
+		} else if (reallyContribs) { var page=h[i]['*']; curart = new Title(page); }
 		var minor=typeof h[i]['minor']=='undefined' ? '' : '<b>m </b>';
 		var editDate=adjustDate(getDateFromTimestamp(h[i].timestamp), timeOffset);
 		var thisDay = dayFormat(editDate);
@@ -4409,6 +4607,153 @@ function timeFormat(editDate, utc) {
 	if (utc) { return map(zeroFill, [editDate.getUTCHours(), editDate.getUTCMinutes(), editDate.getUTCSeconds()]).join(':'); }
 	return map(zeroFill, [editDate.getHours(), editDate.getMinutes(), editDate.getSeconds()]).join(':');
 }
+
+function showAPIPreview(queryType, html, id, navpop, download) {
+    // DJ: done
+	var target='popupPreview';
+	switch (queryType) {
+	case 'imagelinks':
+	case 'category':
+		target='popupPostPreview'; break;
+	case 'sharedimagepage':
+		target='popupSecondPreview'; break;
+	}
+	setPopupTipsAndHTML(html, target, id);
+	completedNavpopTask(navpop);
+}
+
+function APIbacklinksPreviewHTML(article, download, navpop) {
+    try {
+	    var jsObj=getJsObj(download.data);
+   	    var list=jsObj.query.backlinks;
+	} catch (someError) { return 'backlinksPreviewHTML went wonky'; }
+	var html=[];
+	if (!list) { return popupString('No backlinks found'); }
+	for ( i in list ) {
+		var t=new Title(list[i]['title']);
+		html.push('<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t + '</a>');
+	}
+	html=html.join(', ');
+	if (jsObj['query-continue'] && jsObj['query-continue'].backlinks && jsObj['query-continue'].backlinks.blcontinue) {
+		html += popupString(' and more');
+	}
+	return html;
+}
+
+function APIsharedImagePagePreviewHTML(article, download, navpop) {
+    // DJ: Disabled: retrieving commons page for preview.
+    return "APIsharedImagePagePreviewHTML was called";
+	try {
+	    var jsObj=getJsObj(download.data);
+		var page=anyChild(jsObj.query.pages);
+		var content=(page && page.revisions) ? page.revisions[0]['*'] : null;
+	} catch (someError) {
+	  return 'sharedimagepage preview failed :( ' +
+	    'is the api.php extension installed?';
+	}
+	var ret='';
+	if (content) {
+	  var p=prepPreviewmaker(content, article, navpop);
+	  p.makePreview();
+	  if (p.html) {
+	    ret += '<hr>' + p.html;
+	  }
+	}
+	return ret;
+}
+
+function APIimagepagePreviewHTML(article, download, navpop) {
+	try {
+	    var jsObj=getJsObj(download.data);
+		var page=anyChild(jsObj.query.pages);
+		var content=(page && page.revisions ) ? page.revisions[0]['*'] : null;
+	} catch (someError) {
+	  return 'API imagepage preview failed :( ' +
+	    'is the api.php extension installed?';
+	}
+	var ret='';
+	if (content) {
+		var p=prepPreviewmaker(content, article, navpop);
+		p.makePreview();
+		if (p.html) { ret += '<hr>' + p.html; }
+	}
+	else ret += '<hr> No local imagepage content';
+
+	var sharingInfo = '';
+	if (typeof( page.missing ) != "undefined" && !page.imagerepository )
+	    sharingInfo = popupString('No image found');
+	else if (page.imagerepository == "local" && getValueOf('popupShowNonCommonsImages' ))
+		sharingInfo = popupString('not commons');
+    else if (page.imagerepository == "shared" )
+        sharingInfo = popupString('commons only');
+	// TODO add checks for commons dupe and commons conflict
+	if (sharingInfo ) ret += '<hr>' + sharingInfo;
+
+	if (content!==null && getValueOf('popupSummaryData')) {
+		var info=getPageInfo(content, download);
+		log(info);
+		setPopupTrailer(info, navpop.idNumber);
+	}
+	if (typeof( page.missing ) != "undefined" && page.imagerepository == "shared" ) {
+	   // TODO
+	   log( "we should retrieve the commmons page" );
+	   // loadAPIPreview('sharedimagepage', article, navpop);
+	}
+	showAPIPreview('imagelinks', APIimagelinksPreviewHTML(article,download), navpop.idNumber, download);
+	return ret;
+}
+
+function APIimagelinksPreviewHTML(article, download) {
+	try {
+		var jsobj=getJsObj(download.data);
+		var list=jsobj.query['imageusage'];
+		if (!list) { return popupString('No image links found'); }
+	} catch(someError) { return 'Image links preview generation failed :( Is the api.php extension installed?'; }
+	var ret=[];
+	for (var i in list) { ret.push(list[i]['title']); }
+	if (ret.length === 0) { return popupString('No image links found'); }
+	return '<h2>' + popupString('File links') + '</h2>' + linkList(ret);
+}
+
+function APIcategoryPreviewHTML(article, download) {
+    try{
+        var jsobj=getJsObj(download.data);
+        var list=jsobj.query.categorymembers;
+    } catch(someError) { return 'Category preview failed :( Is the api.php extension installed?'; }
+	var ret=[];
+	for (var p=0; p < list.length; p++) { 
+	   ret.push(list[p]['title']); 
+	}
+	if (ret.length === 0) { return popupString('Empty category'); }
+	ret = '<h2>' + tprintf('Category members (%s shown)', [ret.length]) + '</h2>' +linkList(ret);
+	if (jsobj['query-continue'] && jsobj['query-continue'].categorymembers && jsobj['query-continue'].categorymembers.cmcontinue) {
+		ret += popupString(' and more');
+	}
+	return ret;
+}
+
+function APIcontribsPreviewHTML(article, download, navpop) {
+    return APIhistoryPreviewHTML(article, download, navpop, true);
+}
+
+function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
+    try {
+		var jsobj=getJsObj(download.data);
+		var tz=jsobj.query.userinfo.options.timecorrection;
+		if( reallyContribs )
+		    var edits=jsobj.query.usercontribs;
+		else 
+		    var edits=anyChild(jsobj.query.pages)['revisions'];
+	} catch (someError) {
+		return 'History preview failed :-( Is the api.php extension installed?';
+	}
+	var timeOffset = getTimeOffset(tz);
+	Cookie.create('popTz', timeOffset, 1);
+
+	var ret=editPreviewTable(article, edits, reallyContribs, timeOffset);
+	return ret;
+}
+
 
 //</NOLITE>
 // ENDFILE: querypreview.js
@@ -4868,7 +5213,7 @@ function setNamespaceList() {
 		"he": [m, "מיוחד", "שיחה", "משתמש", "שיחת משתמש", "ויקיפדיה", "שיחת ויקיפדיה", "תמונה", "שיחת תמונה", "MediaWiki", "שיחת MediaWiki", "תבנית", "שיחת תבנית", "עזרה", "שיחת עזרה", "קטגוריה", "שיחת קטגוריה"],
 		"hi": [m, "विशेष", "वार्ता", "सदस्य", "सदस्य वार्ता", "विकिपीडिया", "विकिपीडिया वार्ता", "चित्र", "चित्र वार्ता", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "श्रेणी", "श्रेणी वार्ता", "Help", "Help talk"],
 		"hr": ["Mediji", "Posebno", "Razgovor", "Suradnik", "Razgovor sa suradnikom", "Wikipedia", "Razgovor Wikipedia", "Slika", "Razgovor o slici", "MediaWiki", "MediaWiki razgovor", "Predložak", "Razgovor o predlošku", "Pomoć", "Razgovor o pomoći", "Kategorija", "Razgovor o kategoriji"],
-		"hu": ["Média", "Speciális", "Vita", "Szerkesztő", "Szerkesztővita", "Wikipédia", "Wikipédia-vita", "Kép", "Képvita", "MediaWiki", "MediaWiki-vita", "Sablon", "Sablonvita", "Segítség", "Segítségvita", "Kategória", "Kategóriavita", "Portál", "Portálvita"], 
+		"hu": ["Média", "Speciális", "Vita", "User", "User vita", "Wikipédia", "Wikipédia vita", "Kép", "Kép vita", "MediaWiki", "MediaWiki vita", "Sablon", "Sablon vita", "Segítség", "Segítség vita", "Kategória", "Kategória vita"],
 		"ia": [m, "Special", "Discussion", "Usator", "Discussion Usator", "Wikipedia", "Discussion Wikipedia", "Imagine", "Discussion Imagine", "MediaWiki", "Discussion MediaWiki", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
 		"id": [m, "Istimewa", "Bicara", "Pengguna", "Bicara Pengguna", "Wikipedia", "Pembicaraan Wikipedia", "Gambar", "Pembicaraan Gambar", "MediaWiki", "Pembicaraan MediaWiki", "Templat", "Pembicaraan Templat", "Bantuan", "Pembicaraan Bantuan", "Kategori", "Pembicaraan Kategori"],
 		"is": ["Miðill", "Kerfissíða", "Spjall", "Notandi", "Notandaspjall", "Wikipedia", "Wikipediaspjall", "Mynd", "Myndaspjall", "Melding", "Meldingarspjall", "Snið", "Sniðaspjall", "Hjálp", "Hjálparspjall", "Flokkur", "Flokkaspjall"],
@@ -4957,7 +5302,6 @@ function setRedirs() {
 		'et':  [ r, 'suuna' ],
 		'ga':  [ r, 'athsheoladh' ],
 		'he':  [ R, 'הפניה' ],
-		'hu':  [ R, 'ÁTIRÁNYÍTÁS' ],
 		'is':  [ r, 'tilvísun', 'TILVÍSUN' ],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
@@ -5910,6 +6254,7 @@ function setTitleBase() {
 	pg.wiki.titlebase2  = protocol + '//' + joinPath([pg.wiki.sitebase, titletail2]);
 	pg.wiki.wikibase    = protocol + '//' + joinPath([pg.wiki.sitebase, pg.wiki.botInterfacePath]);
 	pg.wiki.articlebase = protocol + '//' + joinPath([pg.wiki.sitebase, pg.wiki.articlePath]);
+	pg.wiki.commonsbase = protocol + '//' + joinPath([pg.wiki.commons, pg.wiki.botInterfacePath]);
 	pg.re.basenames = RegExp( '^(' +
 				  map( literalizeRegex, [ pg.wiki.titlebase, pg.wiki.titlebase2,
 							  pg.wiki.articlebase ]).join('|') + ')' );
@@ -6361,14 +6706,14 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	this.noPopup=1;
 	switch (this.id) {
 	case 'contribs': case 'history': case 'whatLinksHere':
-		if (!getValueOf('popupUseQueryInterface')) { break; }
+		if (!getValueOf('popupUseQueryInterface') && !getValueOf('popupsUseAPI' )) { break; }
 	case 'userPage': case 'monobook': case 'userTalk':
 	case 'talk': case 'article': case 'lastEdit':
 		this.noPopup=null;
 	}
 	switch (this.id) {
 	case 'email':     case 'contribs':  case 'block':     case 'unblock':
-	case 'userlog':   case 'userSpace':
+	case 'userlog':   case 'userSpace': case 'deletedContribs':
 		this.article=this.article.userName();
 	}
 
@@ -6395,6 +6740,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'relatedChanges': this.print=specialLink; this.specialpage='Recentchangeslinked'; break;
 	case 'move':           this.print=specialLink; this.specialpage='Movepage'; break;
 	case 'contribs':       this.print=specialLink; this.specialpage='Contributions'; break;
+	case 'deletedContribs':this.print=specialLink; this.specialpage='Deletedcontributions'; break;
 	case 'email':          this.print=specialLink; this.specialpage='Emailuser'; break;
 	case 'block':          this.print=specialLink; this.specialpage='Blockip'; this.sep='&ip='; break;
 	case 'unblock':        this.print=specialLink; this.specialpage='Ipblocklist'; this.sep='&action=unblock&ip='; break;
@@ -6632,7 +6978,15 @@ function loadDiff(article, oldid, diff, navpop) {
 		getWiki(article, doneDiffOld, oldRev, navpop);
 
 		var tz = Cookie.read('popTz');
-		if (getValueOf('popupUseQueryInterface') && getValueOf('popupAdjustDiffDates') && tz===null) {
+		if (getValueOf('popupUseAPI') && getValueOf('popupAdjustDiffDates') && tz===null) {
+		    pendingNavpopTask(navpop);
+		    getPageWithCaching(pg.wiki.wikibase + '/api.php?format=json&action=query&meta=userinfo&uiprop=options',
+				       function(d) {
+					       completedNavpopTask(navpop);
+					       setTimecorrectionCookie(d);
+					       if (diffDownloadsComplete(navpop)) { insertDiff(navpop); }
+				       },  navpop);
+		} else if (getValueOf('popupUseQueryInterface') && getValueOf('popupAdjustDiffDates') && tz===null) {
 		    pendingNavpopTask(navpop);
 		    getPageWithCaching(pg.wiki.wikibase + '/query.php?format=json&what=userinfo&uioptions=timecorrection',
 				       function(d) {
@@ -6648,7 +7002,10 @@ function loadDiff(article, oldid, diff, navpop) {
 }
 
 function setTimecorrectionCookie(d) {
-	Cookie.create('popTz', getTimeOffset(getJsObj(d.data).meta.user.timecorrection), 1);
+    if( getValueOf('popupUseAPI') )
+        Cookie.create( 'popTz', getTimeOffset(getJsObj(d.data).query.userinfo.options.timecorrection), 1);
+    else
+        Cookie.create('popTz', getTimeOffset(getJsObj(d.data).meta.user.timecorrection), 1);
 }
 
 function doneDiff(download, isOld) {
@@ -6662,7 +7019,7 @@ function doneDiff(download, isOld) {
 }
 
 function diffDownloadsComplete(navpop) {
-	if (getValueOf('popupUseQueryInterface') && Cookie.read('popTz')===null) { return false; }
+	if ((getValueOf('popupUseAPI') || getValueOf('popupUseQueryInterface')) && Cookie.read('popTz')===null) { return false; }
 	return navpop.diffData.Old && navpop.diffData.New;
 }
 
@@ -6836,8 +7193,9 @@ function wikiLink(l) {
 	//{article:article, action:action, text:text, oldid, newid}) {
 	if (! (typeof l.article == typeof {}
 	       && typeof l.action == typeof '' && typeof l.text==typeof '')) return null;
-	if (typeof l.oldid == 'undefined') l.oldid=null;
-	if (!/^((edit|view|revert|render)$|(raw))/.test(l.action)) { l.oldid=null; }
+	if (typeof l.oldid == 'undefined') { l.oldid=null; }
+	var savedOldid = l.oldid;
+	if (!/^(edit|view|revert|render)$|^raw/.test(l.action)) { l.oldid=null; }
 	var hint=popupString(l.action + 'Hint'); // revertHint etc etc etc
 	var oldidData=[l.oldid, safeDecodeURI(l.article)];
 	var revisionString = tprintf('revision %s of %s', oldidData);
@@ -6845,7 +7203,12 @@ function wikiLink(l) {
 	switch (l.action) {
 	case 'edit&section=new': hint = popupString('newSectionHint');  break;
 	case 'edit&undo=':
-		l.action += l.diff; hint = popupString('undoHint');
+		if (l.diff && l.diff != 'prev' && savedOldid ) {
+		  l.action += l.diff + '&undoafter=' + savedOldid;
+		} else if (savedOldid) {
+		  l.action += savedOldid;
+		}
+		hint = popupString('undoHint');
 		break;
 	case 'raw&ctype=text/css': hint=popupString('rawHint'); break;
 	case 'revert':
@@ -6886,7 +7249,7 @@ function wikiLink(l) {
 }
 
 function revertSummary(oldid, diff) {
-	if (getValueOf('popupUseQueryInterface')) { return revertSummaryQueried(oldid, diff); }
+	if (getValueOf('popupUseAPI') || getValueOf('popupUseQueryInterface')) { return revertSummaryQueried(oldid, diff); }
 	if (typeof getValueOf('popupTimeOffset') == 'number' && /[?&]action=history/.test(document.location.href)) {
 		var links=document.links;
 		var numlinks=links.length;
@@ -7000,6 +7363,7 @@ function processAllPopups(nullify, banish) {
 	for (var i=0; i<pg.current.links.length; ++i) {
 		if (!pg.current.links[i].navpopup) { continue; }
 		(nullify || banish) && pg.current.links[i].navpopup.banish();
+		pg.current.links[i].simpleNoMore=false;
 		nullify && (pg.current.links[i].navpopup=null);
 	}
 }
@@ -7115,7 +7479,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	var cA=literalizeRegex(x.oldTarget);
 	var chs=cA.charAt(0).toUpperCase();
 	chs='['+chs + chs.toLowerCase()+']';
-	var currentArticleRegexBit=chs+cA.substring(1);
+	var currentArticleRegexBit=encodeURIComponent(chs+cA.substring(1));
 	currentArticleRegexBit=currentArticleRegexBit
 		.split(RegExp('[_ ]+', 'g')).join('[_ ]+')
 		.split('\\(').join('(?:%2528|\\()')
@@ -7136,8 +7500,8 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	var cmd='';
 	if (x.newTarget) {
 		// escape '&' and other nasties
-		var t=encodeURI(x.newTarget);
-		var s=encodeURI(literalizeRegex(x.newTarget));
+		var t=encodeURIComponent(x.newTarget);
+		var s=encodeURIComponent(literalizeRegex(x.newTarget));
 		cmd += 's~\\[\\['+currentArticleRegexBit+'\\]\\]~[['+t+'|$1]]~g;';
 		cmd += 's~\\[\\['+currentArticleRegexBit+'[|]~[['+t+'|~g;';
 		cmd += 's~\\[\\['+s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
@@ -7148,7 +7512,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	cmd += '&autoclick='+x.clickButton + '&actoken=' + autoClickToken();
 	cmd += ( x.minor == null ) ? '' : '&autominor='+x.minor;
 	cmd += ( x.watch == null ) ? '' : '&autowatch='+x.watch;
-	cmd += '&autosummary='+x.summary;
+	cmd += '&autosummary='+encodeURIComponent(x.summary);
 	return appendParamsToLink(lk, 'autoedit='+cmd);
 }
 
@@ -7299,7 +7663,10 @@ function getHistoryInfo(wikipage, whatNext) {
 function getHistory(wikipage, onComplete) {
 	log('getHistory');
 	var url;
-	if (getValueOf('popupUseQueryInterface')) {
+	if (getValueOf('popupUseAPI')) {
+		url = pg.wiki.wikibase + '/api.php?format=json&action=query&prop=revisions&titles=' +
+			new Title(wikipage).urlString() + '&rvlimit=' + getValueOf('popupHistoryLimit');
+	} else if (getValueOf('popupUseQueryInterface')) {
 		url = pg.wiki.wikibase + '/query.php?format=json&what=revisions&titles=' +
 			new Title(wikipage).urlString() + '&rvlimit=' + getValueOf('popupHistoryLimit');
 	} else {
@@ -7311,7 +7678,7 @@ function getHistory(wikipage, onComplete) {
 }
 
 function processHistory(download) {
-	if (getValueOf('popupUseQueryInterface')) {
+	if (getValueOf('popupUseAPI') || getValueOf('popupUseQueryInterface')) {
 		return processHistoryQuery(download);
 	}
 	return processHistoryScreenScrape(download);
@@ -7351,7 +7718,10 @@ function processHistoryQuery(download) {
 		eval('jsobj=' + d);
 		log('done eval; jsobj='+jsobj);
 		window.x=jsobj;
-		var p=jsobj['pages'];
+		if( getValueOf('popupUseAPI') )
+		  var p=jsobj['query']['pages']
+		else
+		  var p=jsobj['pages'];
 		log('got p');
 		for (var pageid in p) {
 			var revisions=p[pageid]['revisions'];
@@ -7464,6 +7834,7 @@ function setOptions() {
 	newOption('popupAdjustDiffDates',     true);
 	newOption('popupActiveNavlinks',      true);
 	newOption('popupModifier',            false); // ctrl, shift, alt or meta
+	newOption('popupModifierAction',      'enable'); // or 'disable'
 
 //<NOLITE>
 	// images
@@ -7477,6 +7848,7 @@ function setOptions() {
 	newOption('popupThumbAction',            'imagepage'); //'sizetoggle');
 	newOption('popupImageSize',              60);
 	newOption('popupShowNonCommonsImages',   false);
+	newOption('popupSharedBug',              true);
 
 	// redirs, dabs, reversion
 	newOption('popupFixRedirs',             false);
@@ -7487,13 +7859,14 @@ function setOptions() {
 	newOption('popupRedlinkRemoval',        false);
 	newOption('popupWatchDisambiggedPages', null);
 	newOption('popupWatchRedirredPages',    null);
+	newOption('popupDabWiktionary',         'last');
 
 	// navlinks
 	newOption('popupNavLinks',          true);
 	newOption('popupNavLinkSeparator',  ' &sdot; ');
 	newOption('popupLastEditLink',      true);
 	newOption('popupEditCounterTool',   'interiot');
-	newOption('popupEditCounterUrl',   '');
+	newOption('popupEditCounterUrl',    '');
 	newOption('popupExtraUserMenu',     '');
 //</NOLITE>
 
@@ -7507,6 +7880,8 @@ function setOptions() {
 	newOption('popupPreviewRawTemplates',  false);
 	newOption('popupPreviewFirstParOnly',  true);
 	newOption('popupPreviewCutHeadings',   true);
+	newOption('popupPreviewButton',        false);
+	newOption('popupPreviewButtonEvent',   'click');
 
 //<NOLITE>
 	// diffs
@@ -7540,6 +7915,7 @@ function setOptions() {
 	newOption('extraPopupFilters',        []);
 	newOption('popupOnEditSelection',     'cursor');
 	newOption('popupUseQueryInterface',   true);
+	newOption('popupUseAPI',              true);
 	newOption('popupPreviewHistory',      true);
 	newOption('popupImageLinks',          true);
 	newOption('popupCategoryMembers',     true);
@@ -7603,7 +7979,10 @@ pg.string = {
 	'actions': 'actions',         ///// view articles and view talk
 	'popupsMenu': 'popups',
 	'togglePreviewsHint': 'Toggle preview generation in popups on this page',
+	'enable previews': 'enable previews',
+	'disable preview': 'disable previews',
 	'toggle previews': 'toggle previews',
+	'show preview': 'show preview',
 	'reset': 'reset',
 	'more...': 'more...',
 	'disable': 'disable popups',
@@ -7754,6 +8133,8 @@ pg.string = {
 	'katelinkHint': 'Count the contributions made by %s',
 	'contribs': 'contribs',
 	'contributions': 'contributions',
+	'deletedContribs': 'deleted contributions',
+	'DeletedcontributionsHint': 'List deleted edits made by %s',
 	'ContributionsHint': 'List the contributions made by %s',
 	'tree': 'tree',
 	'contribsTreeHint': 'Explore %s\'s contributions by namespace and by article',
