@@ -1,8 +1,12 @@
-var popupVersion="DJ Fork Sun Mar 30 14:03:00 UTC 2008 en:MediaWiki:Gadget-popups.js";
+var popupVersion="DJ Fork: Wed Oct 22 13:15:00 UTC 2008 en:MediaWiki:Gadget-popups.js";
+
+// This is my fork of Lupins navigation popups. [[User:Lupin/popups.js]]
+// It includes all fixes that are applied on the Gadget version
+// It adds a new mode that uses api.php instead of query.php
 
 // STARTFILE: main.js
 // **********************************************************************
-// **                 ***WARNING GLOBAL GADGET FILE***                 **
+// **                                                                  **
 // **             changes to this file affect many users.              **
 // **           please discuss on the talk page before editing         **
 // **                                                                  **
@@ -15,7 +19,6 @@ var popupVersion="DJ Fork Sun Mar 30 14:03:00 UTC 2008 en:MediaWiki:Gadget-popup
 // **                      test: مدیا מיוחד Мэдыя                      **
 // **                                                                  **
 // **********************************************************************
-
 
 //////////////////////////////////////////////////
 // Globals
@@ -5188,7 +5191,7 @@ function setNamespaceList() {
 		"he": [m, "מיוחד", "שיחה", "משתמש", "שיחת משתמש", "ויקיפדיה", "שיחת ויקיפדיה", "תמונה", "שיחת תמונה", "MediaWiki", "שיחת MediaWiki", "תבנית", "שיחת תבנית", "עזרה", "שיחת עזרה", "קטגוריה", "שיחת קטגוריה"],
 		"hi": [m, "विशेष", "वार्ता", "सदस्य", "सदस्य वार्ता", "विकिपीडिया", "विकिपीडिया वार्ता", "चित्र", "चित्र वार्ता", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "श्रेणी", "श्रेणी वार्ता", "Help", "Help talk"],
 		"hr": ["Mediji", "Posebno", "Razgovor", "Suradnik", "Razgovor sa suradnikom", "Wikipedia", "Razgovor Wikipedia", "Slika", "Razgovor o slici", "MediaWiki", "MediaWiki razgovor", "Predložak", "Razgovor o predlošku", "Pomoć", "Razgovor o pomoći", "Kategorija", "Razgovor o kategoriji"],
-		"hu": ["Média", "Speciális", "Vita", "User", "User vita", "Wikipédia", "Wikipédia vita", "Kép", "Kép vita", "MediaWiki", "MediaWiki vita", "Sablon", "Sablon vita", "Segítség", "Segítség vita", "Kategória", "Kategória vita"],
+		"hu": [ "Média", "Speciális", "Vita", "Szerkesztő", "Szerkesztővita", "Wikipédia", "Wikipédia-vita", "Kép", "Képvita", "MediaWiki", "MediaWiki-vita", "Sablon", "Sablonvita", "Segítség", "Segítségvita", "Kategória", "Kategóriavita", "Portál", "Portálvita"]
 		"ia": [m, "Special", "Discussion", "Usator", "Discussion Usator", "Wikipedia", "Discussion Wikipedia", "Imagine", "Discussion Imagine", "MediaWiki", "Discussion MediaWiki", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
 		"id": [m, "Istimewa", "Bicara", "Pengguna", "Bicara Pengguna", "Wikipedia", "Pembicaraan Wikipedia", "Gambar", "Pembicaraan Gambar", "MediaWiki", "Pembicaraan MediaWiki", "Templat", "Pembicaraan Templat", "Bantuan", "Pembicaraan Bantuan", "Kategori", "Pembicaraan Kategori"],
 		"is": ["Miðill", "Kerfissíða", "Spjall", "Notandi", "Notandaspjall", "Wikipedia", "Wikipediaspjall", "Mynd", "Myndaspjall", "Melding", "Meldingarspjall", "Snið", "Sniðaspjall", "Hjálp", "Hjálparspjall", "Flokkur", "Flokkaspjall"],
@@ -5277,6 +5280,7 @@ function setRedirs() {
 		'et':  [ r, 'suuna' ],
 		'ga':  [ r, 'athsheoladh' ],
 		'he':  [ R, 'הפניה' ],
+		'hu':  [ R, 'ÁTIRÁNYÍTÁS' ],
 		'is':  [ r, 'tilvísun', 'TILVÍSUN' ],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
@@ -7562,7 +7566,7 @@ function kateLink(l) {
 	var uN=l.article.userName();
 	var tool=getValueOf('popupEditCounterTool');
 	var url;
-	var defaultToolUrl='http://tools.wikimedia.de/~$3/cgi-bin/Tool1/wannabe_kate?username=$1&site=en.wikipedia.org&$2';
+	var defaultToolUrl='http://toolserver.org/~$3/cgi-bin/Tool1/wannabe_kate?username=$1&site=en.wikipedia.org&$2';
 
 	switch(tool) {
 	case 'custom':
@@ -7581,7 +7585,7 @@ function contribsTreeLink(l) {
 	if (! pg.wiki.wikimedia) return null;
 	var uN=l.article.userName();
 
-	var url='http://tools.wikimedia.de/~interiot/cgi-bin/contribution_tree?dbname=';
+	var url='http://toolserver.org/~interiot/cgi-bin/contribution_tree?dbname=';
 	url += toolDbName() + '&user='+ escape(uN);
 
 	return generalNavLink({url:url, title: tprintf('contribsTreeHint', [uN]), newWin:l.newWin, text: l.text,
@@ -7613,7 +7617,7 @@ function googleLink(l) {
 function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
-	var base='http://tools.wikimedia.de/~tim/counter/?page=';
+	var base='http://toolserver.org/~tim/cgi-bin/contribution-counter?page=';
 	return generalNavLink({url:base+article.urlString(),
 				title: tprintf('editorListHint', [article]),
 				newWin:l.newWin, text: l.text, noPopup:1});
