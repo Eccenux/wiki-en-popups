@@ -69,7 +69,7 @@ function setupTooltips(container, remove, force, popData) {
 	if (!container) {
 //<NOLITE>
 		// the main initial call
-		if (getValueOf('popupOnEditSelection') && window.doSelectionPopup ) {
+		if (getValueOf('popupOnEditSelection') && window.doSelectionPopup && document && document.editform ) {
 			try {
 				document.editform.wpTextbox1.onmouseup=function() { doSelectionPopup(); };
 			} catch (neverMind) {}
