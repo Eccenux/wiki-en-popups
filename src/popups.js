@@ -69,7 +69,7 @@ function setupTooltips(container, remove, force, popData) {
 	if (!container) {
 //<NOLITE>
 		// the main initial call
-		if (getValueOf('popupOnEditSelection') && window.doSelectionPopup && document && document.editform ) {
+		if (getValueOf('popupOnEditSelection') && window.doSelectionPopup && document && document.editform) {
 			try {
 				document.editform.wpTextbox1.onmouseup=function() { doSelectionPopup(); };
 			} catch (neverMind) {}
@@ -1142,6 +1142,12 @@ function autoEdit() {
 		var input=editbox.value;
 		var output=execCmds(input, cmdList);
 		editbox.value=output;
+		// wikEd user script compatibility
+		if (typeof(wikEdUseWikEd) != 'undefined') {
+			if (wikEdUseWikEd == true) {
+				WikEdUpdateFrame();
+			}
+		}
 	}
 	setCheckbox('autominor', document.editform.wpMinoredit);
 	setCheckbox('autowatch', document.editform.wpWatchthis);
