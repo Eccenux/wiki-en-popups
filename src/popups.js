@@ -4545,7 +4545,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			col3txt=user;
 		} else {
 			col3url=pg.wiki.titlebase + curart.urlString();
-			col3txt=page; // FIXME do we have to escape this?
+			col3txt=escapeQuotesHTML(page);
 		}
 		html.push('<td>' + (reallyContribs ? minor : '') +
 			'<a href="' + col3url + '">' + col3txt + '</a></td>');
