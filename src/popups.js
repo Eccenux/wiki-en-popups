@@ -4089,26 +4089,54 @@ Previewmaker.prototype.makePreview = function() {
 	this.fixHTML();
 	this.stripLongTemplates();
 };
+/**
+   @private
+*/
+Previewmaker.prototype.esWiki2HtmlPart = function(data) {
+  var reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]](\w*))/g; //match a wikilink
 
+  var match;
+  var result = "";
+  var postfixIndex = 0;
+  while ((match = reLinks.exec(data)) != null) //match all wikilinks
+  {
+    //FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
+    result += escapeQuotesHTML(data.substring(postfixIndex, match.index)) + 
+              "<a href='"+Insta.conf.paths.articles+match[1]+"'>"+escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
+    postfixIndex = reLinks.lastIndex;
+  }
+  //append the rest
+  result += escapeQuotesHTML(data.substring(postfixIndex));
+  
+  return result;
+};
 Previewmaker.prototype.editSummaryPreview=function() {
-	var c=this.data;
-	var re=/^\/[*] +(.*?) +[*]\/(.*)/;
-	if (re.test(c)) {
-		var section=c.replace(re, '$1');
+	var reAes   = /\/\* *(.*?) *\*\//g; //match the first section marker
+	
+	var match;
+	
+	match = reAes.exec(this.data);
+	if (match)
+	{
+		//we have a section link. Split it, process it, combine it.
+		var prefix = this.data.substring(0,match.index-1);
+		var section = match[1];
+		var postfix = this.data.substring(reAes.lastIndex);
+		
+		var start = "<span class='autocomment'>";
+		var end = "</span>";
+		if (prefix.length>0) start = this.esWiki2HtmlPart(prefix) + " " + start + "- ";
+		if (postfix.length>0) end = ": " + end + this.esWiki2HtmlPart(postfix);
+		
+
 		var t=new Title().fromURL(this.baseUrl);
 		t.anchorFromUtf(section);
-		// work around livepreview brokenness with anchors:
-		// pass .-escaped anchor instead of literal value
-		c=c.replace(re, '[[' + t.toString(true).split("'").join('%27') +
-			    '#' + t.anchor.split("'").join('%27') + '|&rarr;]]' +
-			    '<span class=autocomment>$1</span>$2');
+		var sectionLink = Insta.conf.paths.articles + t.toString(true).split("'").join('%27') + '#' + t.anchor.split("'").join('%27');
+		return start + "<a href='"+sectionLink+"'>&rarr;</a> "+escapeQuotesHTML(section) + end;
 	}
-	// Turn [[Image:]] links into [[:Image:]] links so that they are not included in the preview
-	var rei=new RegExp( "\\[\\["+Insta.conf.locale.image, "gi" );
-	c=c.replace( rei, "[[:"+Insta.conf.locale.image );
-
-	this.html=wiki2html(c, this.baseUrl);
-	return this.html;
+	
+	//else there's no section link, htmlify the whole thing.
+	return this.esWiki2HtmlPart(this.data);
 };
 
 //<NOLITE>
