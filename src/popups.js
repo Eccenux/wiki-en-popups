@@ -4094,6 +4094,7 @@ Previewmaker.prototype.makePreview = function() {
 */
 Previewmaker.prototype.esWiki2HtmlPart = function(data) {
   var reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]](\w*))/g; //match a wikilink
+  reLinks.lastIndex = 0; //reset regex
 
   var match;
   var result = "";
@@ -4112,6 +4113,7 @@ Previewmaker.prototype.esWiki2HtmlPart = function(data) {
 };
 Previewmaker.prototype.editSummaryPreview=function() {
 	var reAes   = /\/\* *(.*?) *\*\//g; //match the first section marker
+	reAes.lastIndex = 0; //reset regex
 	
 	var match;
 	
