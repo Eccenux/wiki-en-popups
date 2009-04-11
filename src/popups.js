@@ -53,11 +53,6 @@ function popupsReady() {
 	if (!pg.flag.finishedLoading) { return false; }
 	return true;
 }
-////////////////////////////////////////////////////////////////////
-// Run things
-////////////////////////////////////////////////////////////////////
-
-hookEvent('load', setupPopups);
 
 /// Local Variables: ///
 /// mode:c ///
@@ -1231,8 +1226,6 @@ function getRvSummary(template, json) {
 	var timestamp = edit.timestamp.split(/[A-Z]/g).join(' ').replace(/^ *| *$/g, '');
 	return simplePrintf(template, [edit.revid, timestamp, edit.user]);
 }
-
-hookEvent('load', autoEdit);
 
 //</NOLITE>
 // ENDFILE: autoedit.js
@@ -8203,3 +8196,11 @@ function tprintf(str,subs) {
 
 //</NOLITE>
 // ENDFILE: strings.js
+
+
+////////////////////////////////////////////////////////////////////
+// Run things
+////////////////////////////////////////////////////////////////////
+
+hookEvent('load', setupPopups);
+hookEvent('load', autoEdit);
