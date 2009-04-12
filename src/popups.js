@@ -2295,7 +2295,7 @@ Title.prototype.urlAnchor=function() {
 	return split.join('');
 };
 Title.prototype.anchorFromUtf=function(str) {
-	this.anchor=encodeURIComponent(str)
+	this.anchor=encodeURIComponent(str.split(' ').join('_'))
 	.split('.').join('%2E').split("'").join('%27').split('%').join('.');
 };
 Title.fromURL=function(h) {
