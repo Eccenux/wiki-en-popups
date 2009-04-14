@@ -4058,7 +4058,7 @@ Previewmaker.prototype.killBadWhitespace = function() {
    @private
 */
 Previewmaker.prototype.makePreview = function() {
-	if (this.owner.article.namespace()!=pg.ns.template && false) {
+	if (this.owner.article.namespace()!=pg.ns.template || true) {
 		this.killComments();
 		this.killDivs();
 		this.killGalleries();
@@ -4150,7 +4150,7 @@ function previewSteps(txt) {
 	txt=txt.substring(0,10000);
 	var base=pg.wiki.articlebase + Title.fromURL(document.location.href).urlString();
 	var p=new Previewmaker(txt, base, pg.current.link.navpopup);
-	if (this.owner.article.namespace() != pg.ns.template && false) {
+	if (this.owner.article.namespace() != pg.ns.template || true) {
 		p.killComments(); if (!confirm('done killComments(). Continue?\n---\n' + p.data)) { return; }
 		p.killDivs(); if (!confirm('done killDivs(). Continue?\n---\n' + p.data)) { return; }
 		p.killGalleries(); if (!confirm('done killGalleries(). Continue?\n---\n' + p.data)) { return; }
