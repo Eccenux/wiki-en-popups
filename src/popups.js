@@ -57,6 +57,12 @@ function popupsReady() {
 function setupTooltips(container, remove, force, popData) {
 	log('setupTooltips, container='+container+', remove='+remove);
 	if (!container) {
+//<NOLITE>
+		// the main initial call
+		if (getValueOf('popupOnEditSelection') && window.doSelectionPopup && document && document.editform && document.editform.wpTextbox1) {
+			document.editform.wpTextbox1.onmouseup=doSelectionPopup;
+		}
+//</NOLITE>
 		// article/content is a structure-dependent thing
 		container = defaultPopupsContainer();
 	}
@@ -5132,6 +5138,61 @@ function nsRegex(str, extra) {
 	return RegExp(nsRegexString(str, extra));
 }
 // ENDFILE: namespaces.js
+// STARTFILE: selpop.js
+//<NOLITE>
+function getEditboxSelection() {
+	// see http://www.webgurusforum.com/8/12/0
+	try {
+		var editbox=document.editform.wpTextbox1;
+	} catch (dang) { return; }
+	// IE, Opera
+	if (document.selection) { return document.selection.createRange().text; }
+	// Mozilla
+	var selStart = editbox.selectionStart;
+	var selEnd = editbox.selectionEnd;
+	return (editbox.value).substring(selStart, selEnd);
+}
+
+function doSelectionPopup() {
+	// popup if the selection looks like [[foo|anything afterwards at all
+	// or [[foo|bar]]text without ']]'
+	// or [[foo|bar]]
+	var sel=getEditboxSelection();
+	var open=sel.indexOf('[[');
+	var pipe=sel.indexOf('|');
+	var close=sel.indexOf(']]');
+	if (open == -1 || ( pipe == -1 && close == -1) ) { return; }
+	if (pipe != -1 && open > pipe || close != -1 && open > close) { return; }
+	if (getValueOf('popupOnEditSelection')=='boxpreview') {
+		return doSeparateSelectionPopup(sel);
+	}
+	var article=new Title(sel.substring(open+2, (pipe < 0) ? close : pipe)).urlString();
+	if (close > 0 && sel.substring(close+2).indexOf('[[') >= 0) { 
+		return; 
+	}
+	var a=document.createElement('a');
+	a.href=pg.wiki.titlebase + article;
+	mouseOverWikiLink2(a);
+	if (a.navpopup) {
+		a.navpopup.addHook(function(){runStopPopupTimer(a.navpopup);}, 'unhide', 'after');
+	}
+}
+
+function doSeparateSelectionPopup(str) {
+	var div=document.getElementById('selectionPreview');
+	if (!div) {
+		div = document.createElement('div');
+		div.id='selectionPreview';
+		try { var box=document.editform.wpTextbox1; }
+		catch (oopsie) { return; }
+		box.parentNode.insertBefore(div, box);
+	}
+	div.innerHTML=wiki2html(str);
+	div.ranSetupTooltipsAlready = false;
+	popTipsSoonFn('selectionPreview')();
+}
+//</NOLITE>
+// ENDFILE: selpop.js
 // STARTFILE: navpopup.js
 /**
    @fileoverview  Defines two classes: {@link Navpopup} and {@link Mousetracker}.
@@ -7556,6 +7617,7 @@ function setOptions() {
 					       popupFilterCountImages,    popupFilterCountCategories,
 					       popupFilterLastModified]);
 	newOption('extraPopupFilters',        []);
+	newOption('popupOnEditSelection', 'cursor');
 	newOption('popupPreviewHistory',      true);
 	newOption('popupImageLinks',          true);
 	newOption('popupCategoryMembers',     true);
