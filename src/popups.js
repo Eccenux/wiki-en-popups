@@ -4248,7 +4248,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		htmlGenerator=APIcategoryPreviewHTML;
 		break;
 	case 'userinfo':
-		var usernameart = escape( new Title( article ).userName() );
+		var usernameart = encodeURIComponent( new Title( article ).userName() );
 		url += 'list=users&usprop=blockinfo|groups|editcount|registration&ususers=' + usernameart;
 		htmlGenerator=APIuserInfoPreviewHTML;
 		break;
