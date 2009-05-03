@@ -1,4 +1,4 @@
-var popupVersion="DJ Fork: April 17 19:12:00 UTC 2009 en:MediaWiki:Gadget-popups.js";
+var popupVersion="DJ Fork: May 3 13:22:45 UTC 2009 en:MediaWiki:Gadget-popups.js";
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -2464,11 +2464,12 @@ Title.prototype.isIpUser=function() {
 };
 //</NOLITE>
 Title.prototype.stripNamespace=function(){ // returns a string, not a Title
-	// this isn't very sophisticated
-	// it just removes everything up to the final :
-	// BUG: probably does silly things for images with colons in the name - check it out
-	var list = this.value.split(':');
-	return list[list.length-1];
+	var n=this.value.indexOf(':');
+	if (n<0) { return ''; }
+	var list=pg.ns.list;
+	for (var i=0; i<list.length; ++i) {
+		if (upcaseFirst(list[i]) == this.value.substring(0,n)) { return this.value.substring(n+1); }
+	}
 };
 Title.prototype.setUtf=function(value){
 	if (!value) { this.value=''; return; }
