@@ -1,4 +1,4 @@
-var popupVersion="DJ Fork: May 3 15:07:00 UTC 2009 en:MediaWiki:Gadget-popups.js";
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-03 15:47:01 (UTC)"/*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
