@@ -1,4 +1,4 @@
-var popupVersion="DJ Fork: May 3 14:10:12 UTC 2009 en:MediaWiki:Gadget-popups.js";
+var popupVersion="DJ Fork: May 3 14:25:23 UTC 2009 en:MediaWiki:Gadget-popups.js";
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4255,7 +4255,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		htmlGenerator=APIuserInfoPreviewHTML;
 		break;
 	case 'contribs':
-	    var usernameart = escape( new Title( article ).userName() );
+	    var usernameart = encodeURIComponent( new Title( article ).userName() );
 		url += 'list=usercontribs&meta=userinfo&uiprop=options&ucuser=' + usernameart +
 			'&uclimit=' + getValueOf('popupContribsPreviewLimit');
 		htmlGenerator=APIcontribsPreviewHTML;
