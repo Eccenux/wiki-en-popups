@@ -1,4 +1,4 @@
-var popupVersion="DJ Fork: May 3 14:08:42 UTC 2009 en:MediaWiki:Gadget-popups.js";
+var popupVersion="DJ Fork: May 3 14:10:12 UTC 2009 en:MediaWiki:Gadget-popups.js";
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -2470,6 +2470,7 @@ Title.prototype.stripNamespace=function(){ // returns a string, not a Title
 	for (var i=0; i<list.length; ++i) {
 		if (upcaseFirst(list[i]) == this.value.substring(0,n)) { return this.value.substring(n+1); }
 	}
+	return this.value;
 };
 Title.prototype.setUtf=function(value){
 	if (!value) { this.value=''; return; }
