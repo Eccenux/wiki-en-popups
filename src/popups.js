@@ -1,4 +1,4 @@
-var popupVersion="DJ Fork: May 3 14:54:00 UTC 2009 en:MediaWiki:Gadget-popups.js";
+var popupVersion="DJ Fork: May 3 15:07:00 UTC 2009 en:MediaWiki:Gadget-popups.js";
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -6221,7 +6221,7 @@ function setBrowserHacks() {
 		pg.flag.isIE=true;
 		pg.flag.IEVersion=ver;
 	}
-	if (pg.flag.isIE && pg.flag.IEVersion < 7 || pg.flag.isKonq || pg.flag.isSafari) {
+	if (pg.flag.isIE && pg.flag.IEVersion < 7 || pg.flag.isKonq || webkit < 420 ) {
 		pg.flag.linksLikeIE6=true;
 	}
 	if (useOriginal && pg.structures.original) {
