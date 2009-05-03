@@ -1,4 +1,4 @@
-var popupVersion="DJ Fork: May 3 14:25:23 UTC 2009 en:MediaWiki:Gadget-popups.js";
+var popupVersion="DJ Fork: May 3 14:54:00 UTC 2009 en:MediaWiki:Gadget-popups.js";
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7316,7 +7316,7 @@ function arinLink(l) {
 
 	var uN=l.article.userName();
 
-	return generalNavLink({url:'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + escape(uN), newWin:l.newWin,
+	return generalNavLink({url:'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(uN), newWin:l.newWin,
 				title: tprintf('Look up %s in ARIN whois database', [uN]),
 				text: l.text, noPopup:1});
 }
@@ -7356,15 +7356,15 @@ function editCounterLink(l) {
 
 	switch(tool) {
 	case 'custom':
-		url=simplePrintf(getValueOf('popupEditCounterUrl'), [ escape(uN), toolDbName() ]);
+		url=simplePrintf(getValueOf('popupEditCounterUrl'), [ encodeURIcomponent(uN), toolDbName() ]);
 		break;
 	case 'kate':
 	case 'interiot':
-		url=simplePrintf(kateToolUrl, [ escape(uN), toolDbName(), tool ]);
+		url=simplePrintf(kateToolUrl, [ encodeURIComponent(uN), toolDbName(), tool ]);
 		break;
 	default:
 	    var theWiki=pg.wiki.hostname.split('.');
-		url=simplePrintf(soxredToolUrl, [ escape(uN), theWiki[0], theWiki[1] ]);
+		url=simplePrintf(soxredToolUrl, [ encodeURIComponent(uN), theWiki[0], theWiki[1] ]);
 	}
 	return generalNavLink({url:url, title: tprintf('editCounterLinkHint', [uN]),
 				newWin:l.newWin, text: l.text, noPopup:1});
