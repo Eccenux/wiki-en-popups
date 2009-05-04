@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-03 15:47:01 (UTC)"/*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-04 15:11:41 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4071,7 +4071,7 @@ Previewmaker.prototype.makePreview = function() {
    @private
 */
 Previewmaker.prototype.esWiki2HtmlPart = function(data) {
-  var reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]](\w*))/g; //match a wikilink
+  var reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]]([a-z]*))/gi; //match a wikilink
   reLinks.lastIndex = 0; //reset regex
 
   var match;
