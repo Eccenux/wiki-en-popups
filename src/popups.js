@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-04 15:11:41 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-07 17:16:47 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7356,7 +7356,7 @@ function editCounterLink(l) {
 
 	switch(tool) {
 	case 'custom':
-		url=simplePrintf(getValueOf('popupEditCounterUrl'), [ encodeURIcomponent(uN), toolDbName() ]);
+		url=simplePrintf(getValueOf('popupEditCounterUrl'), [ encodeURIComponent(uN), toolDbName() ]);
 		break;
 	case 'kate':
 	case 'interiot':
