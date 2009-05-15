@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-07 17:16:47 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-15 13:22:11 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -163,15 +163,20 @@ function registerHooks(np) {
 			np.mainDiv.style.maxWidth = popupMaxWidth + 'px';
 			np.maxWidth = popupMaxWidth;
 
-			// hack for IE
-			// see http://www.svendtofte.com/code/max_width_in_ie/
-			// use setExpression as documented here on msdn: http://tinyurl dot com/dqljn
-
-			if (np.mainDiv.style.setExpression) {
-				np.mainDiv.style.setExpression(
-					'width', 'document.body.clientWidth > ' +
-					popupMaxWidth + ' ? "' +popupMaxWidth + 'px": "auto"');
-			}
+            try {
+				// hack for IE
+				// see http://www.svendtofte.com/code/max_width_in_ie/
+				// use setExpression as documented here on msdn: http://tinyurl dot com/dqljn
+	
+				if (np.mainDiv.style.setExpression) {
+					np.mainDiv.style.setExpression(
+						'width', 'document.body.clientWidth > ' +
+						popupMaxWidth + ' ? "' +popupMaxWidth + 'px": "auto"');
+				}
+            }
+            catch (errors) {
+            	errlog( "Running on IE8 are we not?: " + errors );
+            }
 		};
 		np.addHook(setMaxWidth, 'unhide', 'before');
 	}
