@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-15 13:22:11 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-05-22 12:48:06 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -2331,7 +2331,7 @@ Title.prototype.fromURL=function(h) {
             m[2]=m[2].split('+').join('_');
         }
         var extracted = m[2] + (m[3] ? '#' + m[3] : '');
-        if (/%25[0-9A-Fa-f]{2}/.test(extracted)) {
+        if (pg.flag.isSafari && /%25[0-9A-Fa-f]{2}/.test(extracted)) {
             // Fix Safari issue
             // Safari sometimes encodes % as %25 in UTF-8 encoded strings like %E5%A3 -> %25E5%25A3.
             this.setUtf(decodeURIComponent(unescape(extracted)));
