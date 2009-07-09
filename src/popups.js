@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-07-03 15:50:54 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-07-09 14:31:01 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -5101,6 +5101,7 @@ function setRedirs() {
 		'he':  [ R, 'הפניה' ],
 		'hu':  [ R, 'ÁTIRÁNYÍTÁS' ],
 		'is':  [ r, 'tilvísun', 'TILVÍSUN' ],
+		'it':  [ R, 'RINVIA', 'Rinvia'],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
 		'nn':  [ r, 'omdiriger' ],
