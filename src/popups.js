@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-07-09 14:31:01 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-07-13 08:45:51 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4347,7 +4347,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		if (!reallyContribs) {
 			var user=h[i]['user'];
 			col3url=pg.wiki.titlebase + pg.ns.user + ':' + new Title(user).urlString();
-			col3txt=user;
+			col3txt=escapeQuotesHTML(user);
 		} else {
 			col3url=pg.wiki.titlebase + curart.urlString();
 			col3txt=escapeQuotesHTML(page);
