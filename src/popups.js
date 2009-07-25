@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-07-13 08:45:51 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-07-25 09:23:45 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -375,11 +375,14 @@ function simplePopupContent(a, article) {
 	a.navpopup.setInnerHTML(popupHTML(a));
 	fillEmptySpans({navpopup:a.navpopup});
 
-	var dragHandle = getValueOf('popupDragHandle') || null;
-	if (dragHandle && dragHandle != 'all') {
-		dragHandle += a.navpopup.idNumber;
+	if (getValueOf('popupDraggable'))
+	{
+		var dragHandle = getValueOf('popupDragHandle') || null;
+		if (dragHandle && dragHandle != 'all') {
+			dragHandle += a.navpopup.idNumber;
+		}
+		setTimeout(function(){a.navpopup.makeDraggable(dragHandle);}, 150);
 	}
-	setTimeout(function(){a.navpopup.makeDraggable(dragHandle);}, 150);
 
 //<NOLITE>
 	if (getValueOf('popupRedlinkRemoval') && a.className=='new') {
@@ -4526,8 +4529,8 @@ function APIuserInfoPreviewHTML(article, download) {
 	{
 		ret.push( user.groups[i] );
 	}
-	if( user.editcount && user.registration )
-		ret.push( user.editcount + popupString(' edits since: ') + dayFormat(getDateFromTimestamp(user.registration)) );
+	if( user.editcount || user.registration )
+		ret.push( (user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'') );
 	ret = '<hr>' + ret.join( ', ' );
 	return ret;
 }
@@ -7550,6 +7553,7 @@ function setOptions() {
 	newOption('popupActiveNavlinks',      true);
 	newOption('popupModifier',            false); // ctrl, shift, alt or meta
 	newOption('popupModifierAction',      'enable'); // or 'disable'
+	newOption('popupDraggable',           true);
 
 //<NOLITE>
 	// images
