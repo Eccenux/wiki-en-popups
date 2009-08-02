@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-07-25 09:23:45 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-08-02 17:47:42 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -668,7 +668,7 @@ Drag.prototype.init = function(o, oRoot) {
 	this.obj = o;
 	o.onmousedown    = function(e) { dragObj.start.apply( dragObj, [e]); };
 	o.dragging       = false;
-	o.draggable      = true;
+	o.popups_draggable      = true;
 	o.hmode          = true;
 	o.vmode          = true;
 
@@ -5457,7 +5457,7 @@ function Navpopup(init) {
 	this.mainDiv=null;
 	this.createMainDiv();
 
-//	if (!init || typeof init.draggable=='undefined' || init.draggable) {
+//	if (!init || typeof init.popups_draggable=='undefined' || init.popups_draggable) {
 //		this.makeDraggable(true);
 //	}
 }
