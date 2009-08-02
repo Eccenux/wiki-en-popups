@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-08-02 17:47:42 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-08-02 18:21:26 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -2626,13 +2626,11 @@ function isPopupLink(a) {
 }
 
 function markNopopupSpanLinks() {
-	var s=document.getElementsByTagName('span');
+	var s=getElementsByClassName(document, '*', "nopopups")
 	for (var i=0; i<s.length; ++i) {
-		if (s[i].className && s[i].className.toLowerCase()=='nopopups') {
-			var as=s[i].getElementsByTagName('a');
-			for (var j=0; j<as.length; ++j) {
-				as[j].inNopopupSpan=true;
-			}
+		var as=s[i].getElementsByTagName('a');
+		for (var j=0; j<as.length; ++j) {
+			as[j].inNopopupSpan=true;
 		}
 	}
 	markNopopupSpanLinks.done=true;
