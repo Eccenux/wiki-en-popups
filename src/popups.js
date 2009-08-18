@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-08-02 18:21:26 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-08-18 17:05:35 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -2626,6 +2626,9 @@ function isPopupLink(a) {
 }
 
 function markNopopupSpanLinks() {
+	if( !getValueOf('popupOnlyArticleLinks'))
+		fixVectorMenuPopups();
+
 	var s=getElementsByClassName(document, '*', "nopopups")
 	for (var i=0; i<s.length; ++i) {
 		var as=s[i].getElementsByTagName('a');
@@ -2633,7 +2636,17 @@ function markNopopupSpanLinks() {
 			as[j].inNopopupSpan=true;
 		}
 	}
+	
 	markNopopupSpanLinks.done=true;
+}
+
+function fixVectorMenuPopups() {
+	var vmenus = getElementsByClassName( document, 'div', 'vectorMenu');
+	for( i= 0; vmenus && i< vmenus.length; i++ ) {
+		var h5 = vmenus[i].getElementsByTagName('h5')[0];
+		if( h5) var a = h5.getElementsByTagName('a')[0];
+		if( a ) a.inNopopupSpan=true;
+	}
 }
 // ENDFILE: titles.js
 // STARTFILE: cookies.js
