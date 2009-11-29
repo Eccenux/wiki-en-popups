@@ -77,46 +77,11 @@ del.popupDiff { background: #FFE6E6; }
                   margin: 0;
                    /*border: solid 1px green;*/
 }
-/* .popup_menu_item a:hover {  */
-/*                            background:#CCf; */
-/*                            color:#44f; */
-/*                            } */
 .popup_menu_item a{ display:block; }
 
 .popup_history_row_even { background: #eee;  }
 .popup_history_date { font-weight: bold; font-size: 120%; }
 
-/* copied from monobook #bodyContent declarations */
-
-.popupPreview a.external,
-.popupPreview a[href ^="gopher://"] {
-	background: url(http://en.wikipedia.org/skins/monobook/external.png) center right no-repeat;
-	padding-right: 13px;
-}
-.popupPreview a[href ^="https://"],
-.link-https {
-	background: url(http://en.wikipedia.org/skins/monobook/lock_icon.gif) center right no-repeat;
-	padding-right: 16px;
-}
-.popupPreview a[href ^="mailto:"],
-.link-mailto {
-	background: url(http://en.wikipedia.org/skins/monobook/mail_icon.gif) center right no-repeat;
-	padding-right: 18px;
-}
-.popupPreview a[href ^="news://"] {
-	background: url(http://en.wikipedia.org/skins/monobook/news_icon.png) center right no-repeat;
-	padding-right: 18px;
-}
-.popupPreview a[href ^="ftp://"],
-.link-ftp {
-	background: url(http://en.wikipedia.org/skins/monobook/file_icon.gif) center right no-repeat;
-	padding-right: 18px;
-}
-.popupPreview a[href ^="irc://"],
-.link-irc {
-	background: url(http://en.wikipedia.org/skins/monobook/discussionitem_icon.gif) center right no-repeat;
-	padding-right: 18px;
-}
 /* disable interwiki styling */
 .popupPreview a.extiw,
 .popupPreview a.extiw:active {
