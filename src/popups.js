@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-12-15 19:29:31 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-12-15 22:24:32 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7209,7 +7209,7 @@ function specialLink(l) {
 	    default: log('Unknown log type, sep=' + l.sep); hint='Missing hint (FIXME)';
 	    }
 	    break;
-	case 'Prefixindex': article += '/'; break;
+	case 'PrefixIndex': article += '/'; break;
 	}
 	if (hint) hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
 	else hint = safeDecodeURI(l.specialpage+':'+l.article) ;
@@ -7852,7 +7852,7 @@ pg.string = {
 	'email user': 'email user',
 	'EmailuserHint': 'Send an email to %s',
 	'space': 'space', // short form for userSpace link
-	'PrefixindexHint': 'Show pages in the userspace of %s',
+	'PrefixIndexHint': 'Show pages in the userspace of %s',
 	'count': 'count',             ///// contributions, log
 	'edit counter': 'edit counter',
 	'editCounterLinkHint': 'Count the contributions made by %s',
