@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2009-12-15 22:24:32 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-01-04 00:02:48 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7399,7 +7399,7 @@ function globalSearchLink(l) {
 	var article=l.article.urlString({keepSpaces:true});
 
 	return generalNavLink({url:base + article, newWin:l.newWin,
-				title: tprintf('globalSearchHint', [article]),
+				title: tprintf('globalSearchHint', [safeDecodeURI(l.article)]),
 				text: l.text, noPopup:1});
 }
 
@@ -7410,7 +7410,7 @@ function googleLink(l) {
 	var article=l.article.urlString({keepSpaces:true});
 
 	return generalNavLink({url:base + '%22' + article + '%22', newWin:l.newWin,
-				title: tprintf('googleSearchHint', [article]),
+				title: tprintf('googleSearchHint', [safeDecodeURI(l.article)]),
 				text: l.text, noPopup:1});
 }
 
