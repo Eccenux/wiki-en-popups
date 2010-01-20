@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-01-20 18:18:55 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-01-20 19:49:49 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -1135,7 +1135,7 @@ function autoEdit() {
 
 	var rvid = getParamValue('autorv');
 	if (rvid) {
-		var url=pg.wiki.wikibase + '/api.php?action=query&format=json&prop=revisions&revids='+rvid;
+		var url=pg.wiki.apiwikibase + '?action=query&format=json&prop=revisions&revids='+rvid;
 		startDownload(url, null, autoEdit2);
 	} else { autoEdit2(); }
 }
@@ -1483,7 +1483,7 @@ function setupLivePreview() {
 	    },
 
 	    paths: {
-		articles: '/' + joinPath([pg.wiki.prePath, pg.wiki.articlePath]) + '/',
+		articles: pg.wiki.articlePath + '/',
 		math: '/math/', // FIXME
 		images: ( window.getImageUrlStart ? getImageUrlStart(pg.wiki.hostname) : ''),
 		images_fallback: 'http://upload.wikimedia.org/wikipedia/commons/',
@@ -4200,7 +4200,7 @@ Previewmaker.prototype.fixHTML = function() {
 	}
 	// fix question marks in wiki links
 	// maybe this'll break some stuff :-(
-	ret=ret.replace(RegExp('\(<a href="/' + pg.wiki.articlePath + '/[^"]*\)[?]\(.*?"\)', 'g'), '$1%3F$2');
+	ret=ret.replace(RegExp('\(<a href="' + pg.wiki.articlePath + '/[^"]*\)[?]\(.*?"\)', 'g'), '$1%3F$2');
 	// FIXME fix up % too
 	this.html=ret;
 };
@@ -4256,7 +4256,7 @@ Previewmaker.prototype.killMultilineTemplates = function() {
 // STARTFILE: querypreview.js
 function loadAPIPreview(queryType, article, navpop) {
 	var art=new Title(article).urlString();
-	var url=pg.wiki.wikibase + '/api.php?format=json&action=query&';
+	var url=pg.wiki.apiwikibase + '?format=json&action=query&';
 	var htmlGenerator=function(a,d){alert('invalid html generator');};
 	switch (queryType) {
 	case 'history':
@@ -4480,11 +4480,11 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	}
 	if (page && page.imagerepository == "shared" ) {
 		var art=new Title(article).urlString();
-		var shared_url =  pg.wiki.commonsbase + '/api.php?format=json&callback=APIsharedImagePagePreviewHTML' +
+		var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=APIsharedImagePagePreviewHTML' +
 							'&requestid=' + navpop.idNumber +
 							'&action=query&prop=revisions&rvprop=content&titles=' + art;
 		ret = ret +'<hr>' + popupString( 'Image from Commons') +
-				': <a href="' + pg.wiki.commonsbase + '/index.php?title=' + art + '">' +
+				': <a href="' + pg.wiki.commonsbase + '?title=' + art + '">' +
 				popupString( 'Description page') + '</a>';
 		importScriptURI( shared_url );
 	}
@@ -4844,9 +4844,6 @@ function getImageUrlStart(wiki) { // this returns a trailing slash
 	switch (wiki) {
 	case 'en.wikipedia.org':  return 'http://upload.wikimedia.org/wikipedia/en/';
 	case pg.wiki.commons:     return 'http://upload.wikimedia.org/wikipedia/commons/';
-	case 'en.wiktionary.org': return 'http://en.wiktionary.org/upload/en/';
-	case 'secure.wikimedia.org':
-	    return joinPath(['http://upload.wikimedia.org', pg.wiki.prePath]) + '/'; break;
 	default: // unsupported - take a guess
 		if (pg.wiki.wikimedia) {
 			return 'http://upload.wikimedia.org/wikipedia/' + pg.wiki.lang +'/';
@@ -6023,58 +6020,36 @@ function setSiteInfo() {
 	} else {
 		pg.wiki.hostname = location.hostname; // use in preference to location.hostname for flexibility (?)
 	}
-		pg.wiki.wikimedia=RegExp('(wiki([pm]edia|source|books|news|quote|versity)|wiktionary|mediawiki)[.]org').test(pg.wiki.hostname);
+	pg.wiki.wikimedia=RegExp('(wiki([pm]edia|source|books|news|quote|versity)|wiktionary|mediawiki)[.]org').test(pg.wiki.hostname);
 	pg.wiki.wikia=RegExp('[.]wikia[.]com$', 'i').test(pg.wiki.hostname);
 	pg.wiki.isLocal=RegExp('^localhost').test(pg.wiki.hostname);
 	pg.wiki.commons=( pg.wiki.wikimedia && pg.wiki.hostname != 'commons.wikimedia.org') ? 'commons.wikimedia.org' : null;
-	pg.wiki.commonslang = pg.wiki.commons ? pg.wiki.commons.split('.')[0] : null;
-	pg.wiki.lang = pg.wiki.hostname.split('.')[0];
-	// toolDbName needs pg.wiki.lang and pg.wiki.hostname
-	pg.wiki.prePath='';
-	if (pg.wiki.hostname == 'secure.wikimedia.org') {
-	    var s=document.location.href.split('/');
-	    pg.wiki.prePath=s.slice(3,5).join('/');
-	    pg.wiki.lang=s[4];
-	}
+	pg.wiki.lang = wgContentLanguage;
 	var port = location.port ? ':' + location.port : '';
-	pg.wiki.sitebase = joinPath([pg.wiki.hostname + port, pg.wiki.prePath]);
-}
-
-function getArticlePath() {
-	if (isFunction(window.siteArticlePath)) {
-		return siteArticlePath();
-	}
-	return 'wiki';
-}
-
-function getBotInterfacePath() {
-	if (isFunction(window.siteBotInterfacePath)) {
-		return siteBotInterfacePath();
-	}
-	var botInterfacePath = pg.wiki.articlePath.replace(/\/index[.]php$/, '');
-	if (pg.wiki.wikimedia) { botInterfacePath = 'w'; } // as in http://some.thing.com/w/index.php?title=foo
-	else if (pg.wiki.wikia) { botInterfacePath = ''; }
-	return botInterfacePath;
+	pg.wiki.sitebase = pg.wiki.hostname + port;
 }
 
 function setTitleBase() {
 	var protocol = ( window.popupLocalDebug ? 'http:' : location.protocol );
-	pg.wiki.articlePath = getArticlePath();  // as in http://some.thing.com/wiki/Article
-	pg.wiki.botInterfacePath = getBotInterfacePath();
+	pg.wiki.articlePath = wgArticlePath.replace(/\/\$1/, "");   // as in http://some.thing.com/wiki/Article
+	pg.wiki.botInterfacePath = wgScript;
+	pg.wiki.APIPath = wgScriptPath +"/api.php";
 	// default mediawiki setting is paths like http://some.thing.com/articlePath/index.php?title=foo
 
-	var titletail = joinPath([pg.wiki.botInterfacePath, 'index.php?title=']);
-	var titletail2 = joinPath([pg.wiki.botInterfacePath, 'wiki.phtml?title=']);
+	var titletail = pg.wiki.botInterfacePath + '?title=';
+	//var titletail2 = joinPath([pg.wiki.botInterfacePath, 'wiki.phtml?title=']);
 
 	// other sites may need to add code here to set titletail depending on how their urls work
 
-	pg.wiki.titlebase   = protocol + '//' + joinPath([pg.wiki.sitebase, titletail]);
-	pg.wiki.titlebase2  = protocol + '//' + joinPath([pg.wiki.sitebase, titletail2]);
-	pg.wiki.wikibase    = protocol + '//' + joinPath([pg.wiki.sitebase, pg.wiki.botInterfacePath]);
-	pg.wiki.articlebase = protocol + '//' + joinPath([pg.wiki.sitebase, pg.wiki.articlePath]);
-	pg.wiki.commonsbase = protocol + '//' + joinPath([pg.wiki.commons, pg.wiki.botInterfacePath]);
+	pg.wiki.titlebase   = protocol + '//' + pg.wiki.sitebase + titletail;
+	//pg.wiki.titlebase2  = protocol + '//' + joinPath([pg.wiki.sitebase, titletail2]);
+	pg.wiki.wikibase    = protocol + '//' + pg.wiki.sitebase + pg.wiki.botInterfacePath;
+	pg.wiki.apiwikibase = protocol + '//' + pg.wiki.sitebase + pg.wiki.APIPath;
+	pg.wiki.articlebase = protocol + '//' + pg.wiki.sitebase + pg.wiki.articlePath;
+	pg.wiki.commonsbase = protocol + '//' + pg.wiki.commons  + pg.wiki.botInterfacePath;
+	pg.wiki.apicommonsbase = protocol + '//' + pg.wiki.commons  + pg.wiki.APIPath;
 	pg.re.basenames = RegExp( '^(' +
-				  map( literalizeRegex, [ pg.wiki.titlebase, pg.wiki.titlebase2,
+				  map( literalizeRegex, [ pg.wiki.titlebase, //pg.wiki.titlebase2,
 							  pg.wiki.articlebase ]).join('|') + ')' );
 }
 
@@ -6084,11 +6059,11 @@ function setTitleBase() {
 
 function setMainRegex() {
 	var reStart='[^:]*://';
-	var preTitles = joinPath([literalizeRegex(pg.wiki.botInterfacePath), '(?:index[.]php|wiki[.]phtml)[?]title=']);
+	var preTitles = joinPath([literalizeRegex(wgScriptPath), '(?:index[.]php|wiki[.]phtml)[?]title=']);
 	// slightly ugly hack when pg.wiki.articlePath is empty
-	preTitles += '|' + literalizeRegex( ( pg.wiki.articlePath ? pg.wiki.articlePath + '/' : ''));
+	preTitles += '|' + literalizeRegex( ( pg.wiki.articlePath ? pg.wiki.articlePath + '/': ''));
 
-	var reEnd='/(' + preTitles + ')([^&?#]*)[^#]*(?:#(.+))?';
+	var reEnd='(' + preTitles + ')([^&?#]*)[^#]*(?:#(.+))?';
 	pg.re.main = RegExp(reStart + literalizeRegex(pg.wiki.sitebase) + reEnd);
 }
 
@@ -6794,7 +6769,7 @@ function loadDiff(article, oldid, diff, navpop) {
 		var tz = Cookie.read('popTz');
 		if ( (window.wgEnableAPI || wgEnableAPI) && getValueOf('popupAdjustDiffDates') && tz===null) {
 		    pendingNavpopTask(navpop);
-		    getPageWithCaching(pg.wiki.wikibase + '/api.php?format=json&action=query&meta=userinfo&uiprop=options',
+		    getPageWithCaching(pg.wiki.apiwikibase + '?format=json&action=query&meta=userinfo&uiprop=options',
 				       function(d) {
 					       completedNavpopTask(navpop);
 					       setTimecorrectionCookie(d);
@@ -7343,21 +7318,7 @@ function arinLink(l) {
 }
 
 function toolDbName(cookieStyle) {
-	var ret=null;
-	var theWiki=pg.wiki.hostname.split('.')[1];
-	if (pg.wiki.hostname==pg.wiki.commons) {
-		ret = 'commonswiki';
-	} else {
-		switch(theWiki) {
-		case 'wikipedia':
-		case 'wikimedia':
-			ret = pg.wiki.lang + 'wiki';
-			break;
-		default:
-			ret = pg.wiki.lang + theWiki;
-			break;
-		}
-	}
+	var ret = wgDBname;
 	if (!cookieStyle) { ret+= '_p'; }
 	return ret;
 }
@@ -7446,7 +7407,7 @@ function getHistory(wikipage, onComplete) {
 			'installation with the API enabled.');
 		return false;
 	}
-	var url = pg.wiki.wikibase + '/api.php?format=json&action=query&prop=revisions&titles=' +
+	var url = pg.wiki.apiwikibase + '?format=json&action=query&prop=revisions&titles=' +
 			new Title(wikipage).urlString() + '&rvlimit=' + getValueOf('popupHistoryLimit');
 	log('getHistory: url='+url);
 	return startDownload(url, pg.idNumber+'history', onComplete);
