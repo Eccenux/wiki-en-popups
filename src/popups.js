@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-01-22 00:43:20 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-01-22 01:08:21 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7188,6 +7188,13 @@ function useDefaultOptions() { // for testing
 
 function setOptions() {
 	// user-settable parameters and defaults
+	var userIsSysop = false;
+	if ( wgUserGroups ) {
+		for ( var g = 0; g < wgUserGroups.length; ++g ) {
+			if ( wgUserGroups[g] == "sysop" )
+				userIsSysop = true
+		}
+	}
 
 	// Basic options
 	newOption('popupDelay',               0.5);
@@ -7196,7 +7203,7 @@ function setOptions() {
 	newOption('popupStructure',           'shortmenus');   // see later - default for popupStructure is 'original' if simplePopups is true
 	newOption('popupActionsMenu',         true);
 	newOption('popupSetupMenu',           true);
-	newOption('popupAdminLinks',          false);
+	newOption('popupAdminLinks',          userIsSysop);
 	newOption('popupShortcutKeys',        false);
 	newOption('popupHistoricalLinks',     true);
 	newOption('popupOnlyArticleLinks',    true);
