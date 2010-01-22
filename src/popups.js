@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-01-20 19:49:49 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-01-22 00:43:20 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -318,11 +318,6 @@ function mouseOverWikiLink2(a, evt) {
 	var article=(new Title()).fromAnchor(a);
 	// set global variable (ugh) to hold article (wikipage)
 	pg.current.article = article;
-	if (pg.timer.image !== null) {
-		clearInterval(pg.timer.image);
-		pg.timer.image=null;
-		pg.counter.checkImages=0;
-	}
 
 	if (!a.navpopup) {
 		// FIXME: this doesn't behave well if you mouse out of a popup
@@ -426,7 +421,7 @@ function nonsimplePopupContent(a, article) {
 //</NOLITE>
 	a.navpopup.pending=0;
 	var x;
-	pg.misc.gImage=null;
+	
 	if (x=footnoteTarget(a)) {
 		footnotePreview(x, a.navpopup);
 //<NOLITE>
@@ -443,7 +438,7 @@ function nonsimplePopupContent(a, article) {
 		( getValueOf('imagePopupsForImages') || ! anchorContainsImage(a) )
 		) {
 		loadAPIPreview('imagepagepreview', article, a.navpopup);
-		loadImages(article);
+		loadImage(article, a.navpopup);
 //</NOLITE>
 	} else {
 		if (article.namespace() == pg.ns.category &&
@@ -542,7 +537,7 @@ function insertPreviewNow(download) {
 	var imagePage='';
 	if (art.namespace()==pg.ns.image) { imagePage=art.toString(); }
 	else { imagePage=getValidImageFromWikiText(wikiText); }
-	if(imagePage) { loadImages(Title.fromWikiText(imagePage)); }
+	if(imagePage) { loadImage(Title.fromWikiText(imagePage), navpop); }
 //</NOLITE>
 
 	if (getValueOf('popupPreviews')) { insertArticlePreview(download, art, navpop); }
@@ -597,13 +592,10 @@ function killPopup() {
 	pg.current.link && pg.current.link.navpopup && pg.current.link.navpopup.banish();
 	pg.current.link=null;
 	abortAllDownloads();
-	window.stopImagesDownloading && stopImagesDownloading();
 	if (pg.timer.checkPopupPosition !== null) {
 		clearInterval(pg.timer.checkPopupPosition);
 		pg.timer.checkPopupPosition=null;
 	}
-	if (pg.timer.checkImages !== null) { clearInterval(pg.timer.checkImages); pg.timer.checkImages=null; }
-	if (pg.timer.image !== null) { clearInterval(pg.timer.image); pg.timer.image=null; }
 	return true; // preserve default action
 }
 // ENDFILE: actions.js
@@ -1484,8 +1476,9 @@ function setupLivePreview() {
 
 	    paths: {
 		articles: pg.wiki.articlePath + '/',
-		math: '/math/', // FIXME
-		images: ( window.getImageUrlStart ? getImageUrlStart(pg.wiki.hostname) : ''),
+		// Only used for Insta previews with images. (not in popups)
+		math: '/math/',
+		images: 'http://upload.wikimedia.org/wikipedia/en/', // FIXME ( window.getImageUrlStart ? getImageUrlStart(pg.wiki.hostname) : ''),
 		images_fallback: 'http://upload.wikimedia.org/wikipedia/commons/',
 		magnify_icon: 'skins/common/images/magnify-clip.png'
 	    },
@@ -3525,7 +3518,6 @@ function setPopupHTML (str, elementId, popupId, onSuccess, append) {
 }
 
 //<NOLITE>
-function setImageStatus(str, id) {return; } // setPopupHTML(str, 'popupImageStatus', id);}
 function setPopupTrailer(str,id) {return setPopupHTML(str, 'popupData', id);}
 //</NOLITE>
 
@@ -4597,184 +4589,89 @@ function setupDebugging() {
 }
 // ENDFILE: debug.js
 // STARTFILE: images.js
-//<NOLITE>
-// FIXME rewrite ALL of this
-// How the URLs for images in the popup come about
 
-//   loadPreview
-//          |
-//       getWiki
-//          |<----------------see other schematic for details
-//    insertPreview      (insertPreview = onComplete)
-//          |
-//          |            insertPreview gets a wikiText fragment from
-//          |                       the wikiText downloaded by getWiki
-//          |
-//  [wikiMarkupToAddressFragment]
-//       |
-//       |                     mouseOverWikiLink  (gets an "address fragment",
-//       |                            |            no processing needed)
-//       \->-*loadThisImage---<----loadImages
-//                  |
-//           [image(Thumb)URL]-->--hopefully valid image urls
+// load image of type Title.
+function loadImage(image, navpop) {
+	if (typeof image.stripNamespace != 'function') { alert('loadImages bad'); }
+    // API call to retrieve image info.
 
-// FIXME get rid of pg.idNumber
+	if (!getValueOf('popupImages') || !window.wgEnableAPI || !wgEnableAPI) return;
+	if (!isValidImageName(image)) return false;
+	
+	var art=image.urlString();
 
-function sequentialLoadThisImage (image) {
-	if (!getValueOf('popupImages')) { return false; }
-	if (!isValidImageName(image)) { return false; }
-
-	var imageUrls=getImageUrls(image);
-	if (!imageUrls) { return null; }
-
-	var img=new Image();
-	img.isNew=true;
-	img.pg.idNumber=pg.idNumber;
-	img.counter=1;
-
-	img.onload = function () {
-		// clear status thingy
-		setImageStatus('');
-
-		var i=findThis(imageUrls, this.src);
-		var goodSrc=this.src;
-
-		var setPopupImage=function () {
-			var popupImage=document.getElementById("popupImage"+this.pg.idNumber);
-			if (popupImage && typeof popupImage.src != 'undefined') {
-				clearInterval(pg.timer.image);
-				popupImage.src=goodSrc;
-				popupImage.width=getValueOf('popupImageSize');
-				popupImage.style.display='inline';
-				setPopupImageLink(image, pg.wiki.imageSources[i].wiki);
-				return true;
-			} else { return false; }
-		};
-		pg.timer.image=setInterval(setPopupImage, 250);
-		pg.cache.images.push(goodSrc);
+	var url=pg.wiki.apiwikibase + '?format=json&action=query';
+	url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + getValueOf('popupImageSizeLarge');;
+	url += '&titles=' + art;
+	
+	pendingNavpopTask(navpop);
+	var callback=function(d){
+		popupsInsertImage(navpop.idNumber, navpop, d);
 	};
-
-	img.onerror = function () {
-		pg.cache.badImageUrls.push(this.src);
-	};
-
-	img.setNext = function () {
-		var currentSrc=null;
-		var newSrc;
-		if (!this.isNew) { currentSrc=this.src; }
-		this.isNew=false;
-
-		newSrc= (currentSrc) ? nextOne(imageUrls, currentSrc) : imageUrls[0];
-
-		while (findThis(pg.cache.badImageUrls, newSrc))  {
-			newSrc=nextOne(imageUrls, newSrc);
-			if (!newSrc) {
-				setImageStatus (' :-(');
-				return;
-			}
-		}
-		setImageStatus(' '+findThis(imageUrls, newSrc));
-		this.src=newSrc;
-	};
-
-	// start the ball rolling
-	img.setNext();
+	var go = function(){
+	    getPageWithCaching(url, callback, navpop);
+		return true;
+	}
+	if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
+	else { navpop.addHook(go, 'unhide', 'after', 'DOWNLOAD_IMAGE_QUERY_DATA'); }
 
 }
 
-function loadThisImageAtThisUrl(image, url) {
-	log('loading "best" image:\n'+url);
-	pg.misc.gImage=new Title(image.toString());
-	pg.misc.imageArray = [];
-	pg.misc.imageArray[0] = new Image();
-	pg.misc.imageArray[0].src=url;
-	if (pg.timer.image || pg.timer.image===0) {
-		clearInterval(pg.timer.image);
-		pg.counter.checkImages=0;
-	}
-	pg.timer.image=setInterval(checkImages, 250);
-	return;
-}
-
-// methinks this is unbelievably silly
-// it dovetails with the parallel image loader function
-function checkImages() {
-	//log('checkImages: pg.counter.loop='+pg.counter.loop+'; pg.counter.checkImages='+pg.counter.checkImages);
-	if (pg.timer.checkImages || pg.timer.checkImages===0) {
-		clearInterval(pg.timer.checkImages);
-		pg.timer.checkImages=null;
-		if (pg.counter.loop > 10) {pg.counter.loop=0; log('too many iterations of checkImages'); return;}
-		pg.counter.loop++;
-	} else pg.counter.checkImages++;
-
-	var status =  ( pg.counter.checkImages % 2 ) ? ':' : '.' ;
-	setImageStatus(status);
-
-	if (pg.counter.checkImages > 100) {
-		pg.counter.checkImages = 0;
-		log ('pg.counter.checkImages too big in checkImages; returning');
-		clearInterval(pg.timer.image);
-	}
-
-	var popupImage=null;
-	popupImage=document.getElementById("popupImg"+pg.idNumber);
-	if (popupImage == null) {
-		// this doesn't seem to happen any more in practise for some reason
-		// still, I'll leave it in
-		log('checkImages: document.getElementById("popupImg'+pg.idNumber+'") is null! retrying in 333ms...');
-		pg.timer.checkImages=setInterval("checkImages()",333);
+function popupsInsertImage(id, navpop, download) {
+	log( "popupsInsertImage");
+	try {
+		var jsObj=getJsObj(download.data);
+		var imagepage=anyChild(jsObj.query.pages);
+		var imageinfo = imagepage.imageinfo[0];
+	} catch (someError) {
+		log( "popupsInsertImage failed :(" );
 		return;
 	}
 
-	log('checkImages: found element popupImg'+pg.idNumber+', and src='+popupImage.src);
-
-	// get the first image to successfully load
-	// and put it in the popupImage
-	for(var i = 0; i < pg.misc.imageArray.length; ++i) {
-		if(isImageOk(pg.misc.imageArray[i])) {
-			// stop all the gubbins, assign the image and return
-
-			log('checkImages: got at pos '+i+', src='+pg.misc.imageArray[i].src);
-			clearInterval(pg.timer.image);
-
-			if(pg.misc.gImage && pg.misc.gImage.namespace() == pg.ns.image) {
-				popupImage.src=pg.misc.imageArray[i].src;
-				popupImage.width=getValueOf('popupImageSize');
-				popupImage.style.display='inline';
-				// should we check to see if it's already there? maybe...
-				pg.cache.images.push(pg.misc.imageArray[i].src);
-
-				setPopupImageLink(pg.misc.gImage, pg.wiki.imageSources[i].wiki);
-				stopImagesDownloading();
-			}
-
-			setImageStatus('');
-
-			// reset evil nonconstant globals
-			delete pg.misc.imageArray; pg.misc.imageArray=[];
-			pg.timer.image=null;
-
-			pg.counter.checkImages=0;
-			pg.counter.loop=0;
-
-			return popupImage.src;
-		}
+	var popupImage = document.getElementById("popupImg"+id);
+	if (!popupImage) {
+		log( "could not find insertion point for image");
+		return;
 	}
-	log('checkImages: no good image found. retrying in a tic...');
-	pg.timer.checkImages=setInterval("checkImages()",333);
+
+	popupImage.width=getValueOf('popupImageSize');
+	popupImage.style.display='inline';
+
+	// Set the source for the image.
+	if( imageinfo.thumburl )
+		popupImage.src=imageinfo.thumburl;
+	else if( imageinfo.mime.indexOf("image") == 0 ){
+		popupImage.src=imageinfo.url;
+		log( "a thumb could not be found, using original image" );
+	} else log( "fullsize imagethumb, but not sure if it's an image");
+
+
+	var a=document.getElementById("popupImageLink"+id);
+	if (a === null) { return null; }
+
+    // Determine the action of the surrouding imagelink.
+	switch (getValueOf('popupThumbAction')) {
+	case 'imagepage':
+		if (pg.current.article.namespace()!=pg.ns.image) {
+			a.href=imageinfo.descriptionurl;
+			// FIXME: unreliable pg.idNumber
+			popTipsSoonFn('popupImage' + id)();
+			break;
+		} // else fall through
+	case 'sizetoggle':
+		a.onclick=toggleSize;
+		a.title=popupString('Toggle image size');
+		return;
+	case 'linkfull':
+		a.href = imageinfo.url;
+		a.title=popupString('Open full-size image');
+		return;
+	}
+
 }
 
-function stopImagesDownloading() {
-	pg.misc.gImage=null;
-	if (pg.misc.imageArray == null) { return null; }
-	for (var i=0; i<pg.misc.imageArray.length; ++i) {
-		//pg.misc.imageArray[i].src=''; // this is a REALLY BAD IDEA
-		delete pg.misc.imageArray[i];
-		//pg.misc.imageArray[i] = new Image();
-	}
-	pg.misc.imageArray = [];
-}
-
+// Toggles the image between inline small and navpop fullwidth.
+// It's the same image, no actual sizechange occurs, only display width.
 function toggleSize() {
 	var imgContainer=this;
 	if (!imgContainer) { alert('imgContainer is null :/'); return;}
@@ -4784,158 +4681,8 @@ function toggleSize() {
 	else { img.style.width=''; }
 }
 
-function setPopupImageLink (img, wiki) {
-	if( wiki === null || img === null ) { return null; }
-
-	var a=document.getElementById("popupImageLink"+pg.idNumber);
-	if (a === null) { return null; }
-
-	switch (getValueOf('popupThumbAction')) {
-	case 'imagepage':
-		if (pg.current.article.namespace()!=pg.ns.image) {
-			a.href=pg.wiki.titlebase + img.urlString();
-			// FIXME: unreliable pg.idNumber
-			popTipsSoonFn('popupImage' + pg.idNumber)();
-			break;
-		} // else fall through
-	case 'sizetoggle':
-		a.onclick=toggleSize;
-		a.title=popupString('Toggle image size');
-		return;
-	case 'linkfull':
-		var linkURL = imageURL(img, wiki);
-		if (linkURL) {
-			a.href = linkURL;
-			a.title=popupString('Open full-size image');
-		}
-		return;
-	}
-}
-
-function isImageOk(img) {
-	// IE test
-	if (!img.complete) { return false; }
-
-	// gecko test
-	if (typeof img.naturalWidth != "undefined" && img.naturalWidth == 0) { return false; }
-
-	// test for konqueror and opera
-
-	// note that img.width must not be defined in the html with a width="..."
-	// for this to work.
-
-	// konq seems to give "broken images" width 16, presumably an icon width
-	// this test would probably work in gecko too, *except for very small images*
-	if (typeof img.width == 'undefined' || img.width <=  16) { return false; }
-
-	// No other way of checking: assume it's ok.
-	return true;
-}
-
-// those odd a/a5/ bits of image urls
-function imagePathComponent(article) { // article is string, no namespace
-	// FIXME needs testing with odd characters
-	var forhash=article.split(' ').join('_');
-	var hash=hex_md5(forhash);
-	return hash.substring(0,1) + '/' + hash.substring(0,2) + '/';
-}
-
-function getImageUrlStart(wiki) { // this returns a trailing slash
-	switch (wiki) {
-	case 'en.wikipedia.org':  return 'http://upload.wikimedia.org/wikipedia/en/';
-	case pg.wiki.commons:     return 'http://upload.wikimedia.org/wikipedia/commons/';
-	default: // unsupported - take a guess
-		if (pg.wiki.wikimedia) {
-			return 'http://upload.wikimedia.org/wikipedia/' + pg.wiki.lang +'/';
-		}
-		/* this should work for wikicities */
-		return 'http://' + wiki + '/images/';
-	}
-}
-
-function imageURL(img, wiki) {
-	if (getValueOf('popupImagesFromThisWikiOnly') && wiki != pg.wiki.hostname) return null;
-	var imgurl=null;
-	var pathcpt = imagePathComponent(img.stripNamespace());
-	imgurl=getImageUrlStart(wiki) + pathcpt + img.stripNamespace().split(' ').join('_');
-	return imgurl;
-}
-
-function imageThumbURL(img, wiki, width) {
-	//
-	// eg http://upload.wikimedia.org/wikipedia/en/thumb/6/61/
-	//           Rubiks_cube_solved.jpg/120px-Rubiks_cube_solved.jpg
-	//           ^^^^^^^^^^^^^^^^^^^^^^^
-	//          wikicities omits this bit
-	//  AND wikicities needs a new pathcpt for each filename including thumbs
-
-	if (getValueOf('popupImagesFromThisWikiOnly') && wiki != pg.wiki.hostname) return null;
-	if (getValueOf('popupNeverGetThumbs')) return null;
-
-	var imgurl=null;
-	var stripped=img.stripNamespace();
-	var pathcpt;
-	if (pg.wiki.wikimedia) pathcpt = imagePathComponent(stripped);
-	else pathcpt = imagePathComponent(width+'px-'+stripped);
-	imgurl=getImageUrlStart(wiki) +  "thumb/" + pathcpt;
-	if (pg.wiki.wikimedia) imgurl += stripped + '/';
-	imgurl += width +"px-" + stripped;
-	return imgurl;
-}
-
-function loadImages(image) {
-	if (typeof image.stripNamespace != 'function') { alert('loadImages bad'); }
-	if (getValueOf('popupLoadImagesSequentially')) { return sequentialLoadThisImage(image); }
-	return parallelLoadThisImage(image);
-}
-
-function getImageUrls(image) {
-	if (typeof image.stripNamespace != 'function') { alert('getImageUrls bad'); }
-	var imageUrls=[];
-	for (var i=0; i<pg.wiki.imageSources.length; ++i) {
-		var url;
-		if (pg.wiki.imageSources[i].thumb) {
-			url=imageThumbURL(image, pg.wiki.imageSources[i].wiki, pg.wiki.imageSources[i].width);
-		} else { url=imageURL(image, pg.wiki.imageSources[i].wiki); }
-		for (var j=0; j<pg.cache.images.length; ++j) {
-			if (url == pg.cache.images[j]) {
-				loadThisImageAtThisUrl(image, url);
-				return null;
-			}
-		}
-		if (url!=null) imageUrls.push(url);
-	}
-	return imageUrls;
-}
-
-
-// this is probably very wasteful indeed of bandwidth
-// hey ho
-
-function parallelLoadThisImage (image) {
-	if (typeof image.stripNamespace != 'function') { alert('parallelLoadThisImage bad'); }
-	if (!getValueOf('popupImages')) return;
-	if (!isValidImageName(image)) return false;
-
-	var imageUrls=getImageUrls(image);
-	if (!imageUrls) return null;
-
-	for (var i=0; i<imageUrls.length; ++i) {
-		var url = imageUrls[i];
-		pg.misc.imageArray[i]=new Image();
-		pg.misc.imageArray[i].src=url;
-	}
-	if (pg.timer.image != null) {
-		clearInterval(pg.timer.image);
-		pg.counter.checkImages=0;
-	}
-	pg.misc.gImage=new Title(image.toString());
-	pg.timer.image=setInterval("checkImages()", 250);
-	return true;
-}
-
+// Returns one title of an image from wikiText.
 function getValidImageFromWikiText(wikiText) {
-	var imagePage=null;
 	// nb in pg.re.image we're interested in the second bracketed expression
 	// this may change if the regex changes :-(
 	//var match=pg.re.image.exec(wikiText);
@@ -4948,9 +4695,7 @@ function getValidImageFromWikiText(wikiText) {
 	while ( match = pg.re.image.exec(t) ) {
 		// now find a sane image name - exclude templates by seeking {
 		var m = match[2] || match[6];
-		var pxWidth=match[4];
-		if ( isValidImageName(m) &&
-		     (!pxWidth || parseInt(pxWidth,10) >= getValueOf('popupMinImageWidth')) ) {
+		if ( isValidImageName(m) ) {
 			matched=m;
 			break;
 		}
@@ -6106,54 +5851,12 @@ function setRegexps() {
 }
 
 
-//<NOLITE>
-//////////////////////////////////////////////////
-// Image sources
-
-function setImageSources() {
-	pg.wiki.imageSources=[];
-
-	// frequently seen thumbs
-	pg.wiki.imageSources.push(
-	{wiki: pg.wiki.hostname, thumb: true,  width: 180}, // default
-	{wiki: pg.wiki.hostname, thumb: true,  width: 120} // gallery
-		);
-
-	// frequently seen thumbs on commons
-	if (pg.wiki.commons) {
-		pg.wiki.imageSources.push(
-		{wiki: pg.wiki.commons, thumb: true,  width: 180},
-		{wiki: pg.wiki.commons, thumb: true,  width: 120}
-			);
-	}
-
-	// unusual thumb sizes and full-size
-	pg.wiki.imageSources.push(
-	{wiki: pg.wiki.hostname, thumb: true,  width: 200}, // common?
-	{wiki: pg.wiki.hostname, thumb: true,  width: 250}, // common?
-	{wiki: pg.wiki.hostname, thumb: true,  width: 300},
-	{wiki: pg.wiki.hostname, thumb: true,  width: 210},
-	{wiki: pg.wiki.hostname, thumb: true,  width: 230},
-	{wiki: pg.wiki.hostname, thumb: false, width: 0} // no comma
-		);
-
-	// full-size on commons
-	if (pg.wiki.commons) {
-		pg.wiki.imageSources.push({wiki: pg.wiki.commons, thumb: false, width: 0});
-	}
-}
-//</NOLITE>
-
 //////////////////////////////////////////////////
 // miscellany
 
 function setupCache() {
 	// page caching
 	pg.cache.pages = [];
-	pg.cache.images = [];
-
-	// global array for 404'ed image urls
-	pg.cache.badImageUrls=[];
 }
 
 function setMisc() {
@@ -6161,19 +5864,8 @@ function setMisc() {
 	pg.current.links=[];
 	pg.current.linksHash={};
 
-	// downloading images are put here
-	pg.misc.imageArray=[];
-
 	setupCache();
-	// FIXME what is this for?
-	pg.misc.gImage=null; // global for image
 
-	// check to see if images are done with this timer
-	pg.timer.image=null;
-
-	// These are for checkImages()
-	pg.counter.checkImages=0;
-	pg.timer.checkImages=null;
 	pg.timer.checkPopupPosition=null;
 	pg.counter.loop=0;
 
@@ -6242,7 +5934,6 @@ function setupPopups() {
 	setRedirs();
 
 	// other stuff
-	window.setImageSources && setImageSources();
 	setBrowserHacks();
 	setMisc();
 	setupLivePreview();
@@ -7532,12 +7223,10 @@ function setOptions() {
 	newOption('popupImages',                 true);
 	newOption('imagePopupsForImages',        true);
 	newOption('popupNeverGetThumbs',         false);
-	newOption('popupImagesFromThisWikiOnly', false);
-	newOption('popupMinImageWidth',          50);
-	newOption('popupLoadImagesSequentially', false);
 	//newOption('popupImagesToggleSize',       true);
 	newOption('popupThumbAction',            'imagepage'); //'sizetoggle');
 	newOption('popupImageSize',              60);
+	newOption('popupImageSizeLarge',         200);
 
 	// redirs, dabs, reversion
 	newOption('popupFixRedirs',             false);
