@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-01-22 01:08:21 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-02-09 13:17:31 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -3908,7 +3908,7 @@ Previewmaker.prototype.killImages = function () {
 */
 Previewmaker.prototype.killHTML = function () {
 	// kill <ref ...>...</ref>
-	this.kill(/<ref\b.*?>/i, /<\/ref>/i);
+	this.kill(/<ref\b[^/>]*?>/i, /<\/ref>/i);
 
 	// let's also delete entire lines starting with <. it's worth a try.
 	this.data=this.data.replace(RegExp('(^|\\n) *<.*', 'g'), '\n');
