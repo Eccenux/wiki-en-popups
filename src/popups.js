@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-02-09 13:17:31 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-02-09 14:17:50 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -6933,6 +6933,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	var currentArticleRegexBit=encodeURIComponent(chs+cA.substring(1));
 	currentArticleRegexBit=currentArticleRegexBit
 		.split(RegExp('[_ ]+', 'g')).join('[_ ]+')
+		.split( "%20" ).join('[_ ]+')
 		.split('\\(').join('(?:%2528|\\()')
 		.split('\\)').join('(?:%2529|\\))');
 	// leading and trailing space should be ignored, and anchor bits optional:
