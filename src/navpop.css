@@ -27,7 +27,9 @@ del.popupDiff { background: #FFE6E6; }
 }
 
 .popupDragHandle {
-                   cursor: move; }
+ cursor: move;
+ position: relative;
+}
 
 /* menu magic - many thanks to [[User:Zocky]]! */
 
