@@ -18,7 +18,13 @@ del.popupDiff { background: #FFE6E6; }
   /* opacity: 0.9; */
 }
 
-.popupDragHandle {  /* background-color: #D2FEFA; */
+/* Configure Drag bar color */
+.popupDrag {
+  background-color: #FFBE20;
+  height: 5px;
+}
+
+.popupDragHandle {
                    cursor: move; }
 
 /* menu magic - many thanks to [[User:Zocky]]! */
