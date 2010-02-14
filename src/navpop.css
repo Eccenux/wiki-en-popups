@@ -22,6 +22,8 @@ del.popupDiff { background: #FFE6E6; }
 .popupDrag {
   background-color: #FFBE20;
   height: 5px;
+  margin-top: -5px;
+  margin-bottom: 5px;
 }
 
 .popupDragHandle {
