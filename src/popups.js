@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-02-09 14:17:50 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-03-08 14:21:31 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -5804,7 +5804,7 @@ function setTitleBase() {
 
 function setMainRegex() {
 	var reStart='[^:]*://';
-	var preTitles = joinPath([literalizeRegex(wgScriptPath), '(?:index[.]php|wiki[.]phtml)[?]title=']);
+	var preTitles = literalizeRegex(wgScriptPath) + '/(?:index[.]php|wiki[.]phtml)[?]title=';
 	// slightly ugly hack when pg.wiki.articlePath is empty
 	preTitles += '|' + literalizeRegex( ( pg.wiki.articlePath ? pg.wiki.articlePath + '/': ''));
 
