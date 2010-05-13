@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-05-13 01:27:24 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-05-13 01:40:31 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7581,4 +7581,4 @@ function tprintf(str,subs) {
 ////////////////////////////////////////////////////////////////////
 
 hookEvent('load', setupPopups);
-addOnloadHook(autoEdit);
+hookEvent('load', autoEdit);
