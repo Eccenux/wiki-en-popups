@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-05-13 01:47:04 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-05-18 10:21:03 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7582,3 +7582,18 @@ function tprintf(str,subs) {
 
 hookEvent('load', setupPopups);
 addOnloadHook(autoEdit);
+
+//support for MediaWiki's live preview
+addOnloadHook( function() {
+   	if(typeof doLivePreview != "function" || typeof $j != "function") return;
+	$j("#wpPreview").click(function(){
+		var i = setInterval(function(){
+			var p = document.getElementById("wikiPreview");
+			if(p.previousSibling.className == "mw-ajax-loader") return;
+
+			p.ranSetupTooltipsAlready = false;
+			setupTooltips(p);
+			clearInterval(i);
+		}, 500);
+	});
+});
