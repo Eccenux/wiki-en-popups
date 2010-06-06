@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-05-26 11:48:27 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-06-06 19:48:54 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4092,7 +4092,7 @@ Previewmaker.prototype.esWiki2HtmlPart = function(data) {
   {
     //FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
     result += escapeQuotesHTML(data.substring(postfixIndex, match.index)) + 
-              "<a href='"+Insta.conf.paths.articles+match[1]+"'>"+escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
+              '<a href="'+Insta.conf.paths.articles+escapeQuotesHTML(match[1])+'">'+escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
     postfixIndex = reLinks.lastIndex;
   }
   //append the rest
@@ -4122,8 +4122,8 @@ Previewmaker.prototype.editSummaryPreview=function() {
 
 		var t=new Title().fromURL(this.baseUrl);
 		t.anchorFromUtf(section);
-		var sectionLink = Insta.conf.paths.articles + t.toString(true).split("'").join('%27') + '#' + t.anchor.split("'").join('%27');
-		return start + "<a href='"+sectionLink+"'>&rarr;</a> "+escapeQuotesHTML(section) + end;
+		var sectionLink = Insta.conf.paths.articles + escapeQuotesHTML(t.toString(true)) + '#' + escapeQuotesHTML(t.anchor);
+		return start + '<a href="'+sectionLink+'">&rarr;</a> '+escapeQuotesHTML(section) + end;
 	}
 	
 	//else there's no section link, htmlify the whole thing.
