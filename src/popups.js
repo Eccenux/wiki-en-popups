@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-06-06 19:48:54 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-06-14 14:43:02 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4862,6 +4862,7 @@ function setRedirs() {
 		'it':  [ R, 'RINVIA', 'Rinvia'],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
+		'nl': [ R, 'DOORVERWIJZING' ],
 		'nn':  [ r, 'omdiriger' ],
 		'pl':  [ R, 'PATRZ', 'PRZEKIERUJ', 'TAM' ],
 		'pt':  [ R, 'redir' ],
