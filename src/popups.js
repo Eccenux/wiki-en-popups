@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-06-14 14:43:02 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-06-14 16:12:49 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7368,7 +7368,7 @@ pg.string = {
 	'popupsMenu': 'popups',
 	'togglePreviewsHint': 'Toggle preview generation in popups on this page',
 	'enable previews': 'enable previews',
-	'disable preview': 'disable previews',
+	'disable previews': 'disable previews',
 	'toggle previews': 'toggle previews',
 	'show preview': 'show preview',
 	'reset': 'reset',
