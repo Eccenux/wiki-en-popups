@@ -74,7 +74,7 @@ del.popupDiff { background: #FFE6E6; }
 .popup_menu a:hover {background:#CCf; color:#44f}
 .popup_mainlink {font-size: 140%; font-weight: bold}
 
-.popup_change_title_link { color: #152; }
+a.popup_change_title_link { color: #152; }
 
 .popup_diff_dates { 
                     font-style: italic; 
