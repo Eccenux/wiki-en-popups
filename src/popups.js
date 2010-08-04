@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-08-04 15:44:38 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-08-04 16:04:46 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4472,11 +4472,12 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	}
 	if (page && page.imagerepository == "shared" ) {
 		var art=new Title(article).urlString();
+                var encart = encodeURIComponent( "File:" + art.stripNamespace() );
 		var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=APIsharedImagePagePreviewHTML' +
 							'&requestid=' + navpop.idNumber +
-							'&action=query&prop=revisions&rvprop=content&titles=' + art;
+							'&action=query&prop=revisions&rvprop=content&titles=' + encart;
 		ret = ret +'<hr>' + popupString( 'Image from Commons') +
-				': <a href="' + pg.wiki.commonsbase + '?title=' + art + '">' +
+				': <a href="' + pg.wiki.commonsbase + '?title=' + encart + '">' +
 				popupString( 'Description page') + '</a>';
 		importScriptURI( shared_url );
 	}
