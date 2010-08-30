@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-08-04 16:04:46 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-08-30 16:11:49 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4763,6 +4763,7 @@ function setNamespaceList() {
 		"fur": [m, "Speciâl", "Discussion", "Utent", "Discussion utent", "Vichipedie", "Discussion Vichipedie", "Figure", "Discussion figure", "MediaWiki", "Discussion MediaWiki", "Model", "Discussion model", "Jutori", "Discussion jutori", "Categorie", "Discussion categorie"],
 		"fy": [m, "Wiki", "Oerlis", "Meidogger", "Meidogger oerlis", "Wikipedy", "Wikipedy oerlis", "Ofbyld", "Ofbyld oerlis", "MediaWiki", "MediaWiki oerlis", "Berjocht", "Berjocht oerlis", "Hulp", "Hulp oerlis", "Kategory", "Kategory oerlis"],
 		"ga": ["Meán", "Speisialta", "Plé", "Úsáideoir", "Plé úsáideora", "Vicipéid", "Plé Vicipéide", "Íomhá", "Plé íomhá", "MediaWiki", "Plé MediaWiki", "Teimpléad", "Plé teimpléid", "Cabhair", "Plé cabhrach", "Catagóir", "Plé catagóire"],
+		"gl": [m, "Especial", "Conversa", "Usuario", "Conversa usuario", "Wikipedia", "Conversa Wikipedia", "Ficheiro", "Conversa ficheiro", "MediaWiki", "Conversa MediaWiki", "Modelo", "Conversa modelo", "Axuda", "Conversa axuda", "Categoría", "Conversa categoría", "Portal", "Portal talk"],
 		"gu": [m, "Special", "Talk", "User", "User talk", "વિકિપીડિયા", "વિકિપીડિયા talk", "Image", "Image talk", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
 		"he": [m, "מיוחד", "שיחה", "משתמש", "שיחת משתמש", "ויקיפדיה", "שיחת ויקיפדיה", "תמונה", "שיחת תמונה", "MediaWiki", "שיחת MediaWiki", "תבנית", "שיחת תבנית", "עזרה", "שיחת עזרה", "קטגוריה", "שיחת קטגוריה"],
 		"hi": [m, "विशेष", "वार्ता", "सदस्य", "सदस्य वार्ता", "विकिपीडिया", "विकिपीडिया वार्ता", "चित्र", "चित्र वार्ता", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "श्रेणी", "श्रेणी वार्ता", "Help", "Help talk"],
@@ -4857,13 +4858,14 @@ function setRedirs() {
 		'eo':  [ R, 'ALIDIREKTU', 'ALIDIREKTI' ],
 		'et':  [ r, 'suuna' ],
 		'ga':  [ r, 'athsheoladh' ],
+		'gl':  [ r, 'REDIRECCIÓN', 'REDIRECIONAMENTO'],
 		'he':  [ R, 'הפניה' ],
 		'hu':  [ R, 'ÁTIRÁNYÍTÁS' ],
 		'is':  [ r, 'tilvísun', 'TILVÍSUN' ],
 		'it':  [ R, 'RINVIA', 'Rinvia'],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
-		'nl': [ R, 'DOORVERWIJZING' ],
+		'nl':  [ R, 'DOORVERWIJZING' ],
 		'nn':  [ r, 'omdiriger' ],
 		'pl':  [ R, 'PATRZ', 'PRZEKIERUJ', 'TAM' ],
 		'pt':  [ R, 'redir' ],
