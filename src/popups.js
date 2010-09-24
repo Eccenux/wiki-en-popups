@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-08-30 16:11:49 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-09-24 15:21:38 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -77,9 +77,9 @@ function setupTooltips(container, remove, force, popData) {
 
 function defaultPopupsContainer() {
     if (getValueOf('popupOnlyArticleLinks')) {
-	    return document.getElementById('article') ||
-		    document.getElementById('content') || 
-		    document.getElementById('mw_content') || document;
+	    return document.getElementById('mw_content') || 
+		    document.getElementById('content') ||
+		    document.getElementById('article') || document;
     }
     return  document;
 }
