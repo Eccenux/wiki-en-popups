@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-09-24 15:21:38 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-09-30 12:20:41 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -7076,7 +7076,9 @@ function googleLink(l) {
 function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
-	var base='http://toolserver.org/~tim/cgi-bin/contribution-counter?page=';
+        var theWiki=pg.wiki.hostname.split('.');
+        var base='http://toolserver.org/~soxred93/articleinfo/index.php?&uselang=' + wgUserLanguage +
+            'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article='
 	return generalNavLink({url:base+article.urlString(),
 				title: tprintf('editorListHint', [article]),
 				newWin:l.newWin, text: l.text, noPopup:1});
