@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-09-30 12:20:41 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-10-16 11:30:50 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4423,7 +4423,7 @@ function APIbacklinksPreviewHTML(article, download, navpop) {
 	} catch (someError) { return 'backlinksPreviewHTML went wonky'; }
 	var html=[];
 	if (!list) { return popupString('No backlinks found'); }
-	for ( i in list ) {
+	for ( var i=0; i < list.length; i++ ) {
 		var t=new Title(list[i]['title']);
 		html.push('<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t + '</a>');
 	}
