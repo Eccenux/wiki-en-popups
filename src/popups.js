@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-10-16 11:30:50 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-10-18 16:27:22 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -570,7 +570,7 @@ function prepPreviewmaker(data, article, navpop) {
 // Try to imitate the way mediawiki generates HTML anchors from section titles
 function anchorize(d, anch) {
 	if (!anch) { return d; }
-	var anchRe=RegExp('=+\\s*' + literalizeRegex(anch).replace(/[_ ]/g, '[_ ]') + '\\s*=+');
+	var anchRe=RegExp('(?:=+\\s*' + literalizeRegex(anch).replace(/[_ ]/g, '[_ ]') + '\\s*=+|\\{\\{\\s*'+getValueOf('popupAnchorRegexp')+'\\s*(?:\\|[^|}]*)*?\\s*'+literalizeRegex(anch)+'\\s*(?:\\|[^}]*)?\}\})');
 	var match=d.match(anchRe);
 	if(match && match.length > 0 && match[0]) { return d.substring(d.indexOf(match[0])); }
 
@@ -7322,6 +7322,7 @@ function setOptions() {
 
 	// regexps
 	newOption('popupDabRegexp', '([{][{]\\s*disambig|disambig\\s*[}][}]|disamb\\s*[}][}]|dab\\s*[}][}])|[{][{]\\s*(((geo|hn|road?|school|number)dis)|[234][lc][acw]|shipindex)(\\s*[|][^}]*)?\\s*[}][}]|is a .*disambiguation.*page');
+	newOption('popupAnchorRegexp', 'anchors?'); //how to identify an anchors template
 	newOption('popupStubRegexp', '(sect)?stub[}][}]|This .*-related article is a .*stub');
 	newOption('popupImageVarsRegexp', 'image|image_(?:file|skyline|name|flag|seal)|cover|badge|logo');
 }
