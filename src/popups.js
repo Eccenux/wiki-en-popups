@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-10-18 16:27:22 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-10-29 17:41:18 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -144,15 +144,14 @@ function removeTooltip(a) {
 }
 
 function removeTitle(a) {
+	a.title='';
 	if (a.originalTitle) { return; }
 	a.originalTitle=a.title;
-	a.title='';
 }
 
 function restoreTitle(a) {
 	if ( a.title || !a.originalTitle ) { return; }
 	a.title = a.originalTitle;
-	a.originalTitle='';
 }
 
 function registerHooks(np) {
@@ -3690,6 +3689,7 @@ function mouseOutWikiLink () {
 		a.navpopup.banish();
 		return;
 	}
+        restoreTitle(a);
 	Navpopup.tracker.addHook(posCheckerHook(a.navpopup));
 }
 
