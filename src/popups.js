@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-10-29 17:41:18 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2010-11-06 14:52:47 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4352,8 +4352,13 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		var col3url='', col3txt='';
 		if (!reallyContribs) {
 			var user=h[i]['user'];
-			col3url=pg.wiki.titlebase + pg.ns.user + ':' + new Title(user).urlString();
-			col3txt=escapeQuotesHTML(user);
+			if( typeof h[i]['userhidden'] == "undefined" ) {
+				col3url=pg.wiki.titlebase + pg.ns.user + ':' + new Title(user).urlString();
+				col3txt=escapeQuotesHTML(user);
+			} else {
+				col3url=getValueOf('popupRevDelUrl');
+				col3txt=escapeQuotesHTML( popupString('revdel'));
+			}
 		} else {
 			col3url=pg.wiki.titlebase + curart.urlString();
 			col3txt=escapeQuotesHTML(page);
@@ -4364,6 +4369,8 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		var c=h[i].comment || h[i]['*'];
 		if (c) {
 			comment=new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
+		} else if (typeof h[i]['commenthidden'] != "undefined" ) {
+			comment=popupString('revdel');
 		}
 		html.push('<td>' + (!reallyContribs ? minor : '') + comment + '</td>');
 		html.push('</tr>');
@@ -7314,6 +7321,7 @@ function setOptions() {
 	newOption('popupUserInfo',            true);
 	newOption('popupHistoryPreviewLimit', 25);
 	newOption('popupContribsPreviewLimit',25);
+	newOption('popupRevDelUrl',          'http://en.wikipedia.org/wiki/Wikipedia:Revision_deletion');
 //</NOLITE>
 
 	// new windows
@@ -7507,6 +7515,7 @@ pg.string = {
 	'No image found': 'No image found',
 	'Image from Commons': 'Image from Commons',
 	'Description page': 'Description page',
+	'revdel':'Hidden revision',
 	/////////////////////////////////////
 	// user-related actions and info
 	/////////////////////////////////////
