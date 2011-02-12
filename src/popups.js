@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-02-12 20:00:07 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-02-12 20:03:30 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -77,9 +77,9 @@ function setupTooltips(container, remove, force, popData) {
 
 function defaultPopupsContainer() {
     if (getValueOf('popupOnlyArticleLinks')) {
-	    return document.getElementById('article') ||
-		    document.getElementById('content') || 
-		    document.getElementById('mw_content') || document;
+	    return document.getElementById('mw_content') || 
+		    document.getElementById('content') ||
+		    document.getElementById('article') || document;
     }
     return  document;
 }
@@ -144,15 +144,14 @@ function removeTooltip(a) {
 }
 
 function removeTitle(a) {
+	a.title='';
 	if (a.originalTitle) { return; }
 	a.originalTitle=a.title;
-	a.title='';
 }
 
 function restoreTitle(a) {
 	if ( a.title || !a.originalTitle ) { return; }
 	a.title = a.originalTitle;
-	a.originalTitle='';
 }
 
 function registerHooks(np) {
@@ -570,7 +569,7 @@ function prepPreviewmaker(data, article, navpop) {
 // Try to imitate the way mediawiki generates HTML anchors from section titles
 function anchorize(d, anch) {
 	if (!anch) { return d; }
-	var anchRe=RegExp('=+\\s*' + literalizeRegex(anch).replace(/[_ ]/g, '[_ ]') + '\\s*=+');
+	var anchRe=RegExp('(?:=+\\s*' + literalizeRegex(anch).replace(/[_ ]/g, '[_ ]') + '\\s*=+|\\{\\{\\s*'+getValueOf('popupAnchorRegexp')+'\\s*(?:\\|[^|}]*)*?\\s*'+literalizeRegex(anch)+'\\s*(?:\\|[^}]*)?\}\})');
 	var match=d.match(anchRe);
 	if(match && match.length > 0 && match[0]) { return d.substring(d.indexOf(match[0])); }
 
@@ -3690,6 +3689,7 @@ function mouseOutWikiLink () {
 		a.navpopup.banish();
 		return;
 	}
+        restoreTitle(a);
 	Navpopup.tracker.addHook(posCheckerHook(a.navpopup));
 }
 
@@ -4092,7 +4092,7 @@ Previewmaker.prototype.esWiki2HtmlPart = function(data) {
   {
     //FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
     result += escapeQuotesHTML(data.substring(postfixIndex, match.index)) + 
-              "<a href='"+Insta.conf.paths.articles+match[1]+"'>"+escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
+              '<a href="'+Insta.conf.paths.articles+escapeQuotesHTML(match[1])+'">'+escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
     postfixIndex = reLinks.lastIndex;
   }
   //append the rest
@@ -4122,8 +4122,8 @@ Previewmaker.prototype.editSummaryPreview=function() {
 
 		var t=new Title().fromURL(this.baseUrl);
 		t.anchorFromUtf(section);
-		var sectionLink = Insta.conf.paths.articles + t.toString(true).split("'").join('%27') + '#' + t.anchor.split("'").join('%27');
-		return start + "<a href='"+sectionLink+"'>&rarr;</a> "+escapeQuotesHTML(section) + end;
+		var sectionLink = Insta.conf.paths.articles + escapeQuotesHTML(t.toString(true)) + '#' + escapeQuotesHTML(t.anchor);
+		return start + '<a href="'+sectionLink+'">&rarr;</a> '+escapeQuotesHTML(section) + end;
 	}
 	
 	//else there's no section link, htmlify the whole thing.
@@ -4352,8 +4352,13 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		var col3url='', col3txt='';
 		if (!reallyContribs) {
 			var user=h[i]['user'];
-			col3url=pg.wiki.titlebase + pg.ns.user + ':' + new Title(user).urlString();
-			col3txt=escapeQuotesHTML(user);
+			if( typeof h[i]['userhidden'] == "undefined" ) {
+				col3url=pg.wiki.titlebase + pg.ns.user + ':' + new Title(user).urlString();
+				col3txt=escapeQuotesHTML(user);
+			} else {
+				col3url=getValueOf('popupRevDelUrl');
+				col3txt=escapeQuotesHTML( popupString('revdel'));
+			}
 		} else {
 			col3url=pg.wiki.titlebase + curart.urlString();
 			col3txt=escapeQuotesHTML(page);
@@ -4364,6 +4369,8 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		var c=h[i].comment || h[i]['*'];
 		if (c) {
 			comment=new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
+		} else if (typeof h[i]['commenthidden'] != "undefined" ) {
+			comment=popupString('revdel');
 		}
 		html.push('<td>' + (!reallyContribs ? minor : '') + comment + '</td>');
 		html.push('</tr>');
@@ -4423,7 +4430,7 @@ function APIbacklinksPreviewHTML(article, download, navpop) {
 	} catch (someError) { return 'backlinksPreviewHTML went wonky'; }
 	var html=[];
 	if (!list) { return popupString('No backlinks found'); }
-	for ( i in list ) {
+	for ( var i=0; i < list.length; i++ ) {
 		var t=new Title(list[i]['title']);
 		html.push('<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t + '</a>');
 	}
@@ -4472,11 +4479,12 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	}
 	if (page && page.imagerepository == "shared" ) {
 		var art=new Title(article).urlString();
+                var encart = encodeURIComponent( "File:" + art.stripNamespace() );
 		var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=APIsharedImagePagePreviewHTML' +
 							'&requestid=' + navpop.idNumber +
-							'&action=query&prop=revisions&rvprop=content&titles=' + art;
+							'&action=query&prop=revisions&rvprop=content&titles=' + encart;
 		ret = ret +'<hr>' + popupString( 'Image from Commons') +
-				': <a href="' + pg.wiki.commonsbase + '?title=' + art + '">' +
+				': <a href="' + pg.wiki.commonsbase + '?title=' + encart + '">' +
 				popupString( 'Description page') + '</a>';
 		importScriptURI( shared_url );
 	}
@@ -4751,7 +4759,7 @@ function setNamespaceList() {
 		"da": [m, "Speciel", "Diskussion", "Bruger", "Brugerdiskussion", "Wikipedia", "Wikipedia-diskussion", "Billede", "Billeddiskussion", "MediaWiki", "MediaWiki-diskussion", "Skabelon", "Skabelondiskussion", "Hjælp", "Hjælpdiskussion", "Kategori", "Kategoridiskussion", "Portal", "Portaldiskussion"],
 		"de": [m, "Spezial", "Diskussion", "Benutzer", "Benutzer Diskussion", "Wikipedia", "Wikipedia Diskussion", "Bild", "Bild Diskussion", "MediaWiki", "MediaWiki Diskussion", "Vorlage", "Vorlage Diskussion", "Hilfe", "Hilfe Diskussion", "Kategorie", "Kategorie Diskussion", "Portal", "Portal Diskussion"],
 		"el": ["Μέσον", "Ειδικό", "Συζήτηση", "Χρήστης", "Συζήτηση χρήστη", "Βικιπαίδεια", "Βικιπαίδεια συζήτηση", "Εικόνα", "Συζήτηση εικόνας", "MediaWiki", "MediaWiki talk", "Πρότυπο", "Συζήτηση προτύπου", "Βοήθεια", "Συζήτηση βοήθειας", "Κατηγορία", "Συζήτηση κατηγορίας"],
-		"eo": [m, "Speciala", "Diskuto", "Vikipediisto", "Vikipediista diskuto", "Vikipedio", "Vikipedio diskuto", "Dosiero", "Dosiera diskuto", "MediaWiki", "MediaWiki diskuto", "Ŝablono", "Ŝablona diskuto", "Helpo", "Helpa diskuto", "Kategorio", "Kategoria diskuto"],
+		"eo": [m, "Speciala", "Diskuto", "Uzanto", "Uzanta diskuto", "Vikipedio", "Vikipedio diskuto", "Dosiero", "Dosiera diskuto", "MediaWiki", "MediaWiki diskuto", "Ŝablono", "Ŝablona diskuto", "Helpo", "Helpa diskuto", "Kategorio", "Kategoria diskuto"],
 		"es": [m, "Especial", "Discusión", "Usuario", "Usuario Discusión", "Wikipedia", "Wikipedia Discusión", "Imagen", "Imagen Discusión", "MediaWiki", "MediaWiki Discusión", "Plantilla", "Plantilla Discusión", "Ayuda", "Ayuda Discusión", "Categoría", "Categoría Discusión"],
 		"et": ["Meedia", "Eri", "Arutelu", "Kasutaja", "Kasutaja arutelu", "Vikipeedia", "Vikipeedia arutelu", "Pilt", "Pildi arutelu", "MediaWiki", "MediaWiki arutelu", "Mall", "Malli arutelu", "Juhend", "Juhendi arutelu", "Kategooria", "Kategooria arutelu"],
 		"eu": [m, "Aparteko", "Eztabaida", "Lankide", "Lankide eztabaida", "Wikipedia", "Wikipedia eztabaida", "Irudi", "Irudi eztabaida", "MediaWiki", "MediaWiki eztabaida", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
@@ -4762,6 +4770,7 @@ function setNamespaceList() {
 		"fur": [m, "Speciâl", "Discussion", "Utent", "Discussion utent", "Vichipedie", "Discussion Vichipedie", "Figure", "Discussion figure", "MediaWiki", "Discussion MediaWiki", "Model", "Discussion model", "Jutori", "Discussion jutori", "Categorie", "Discussion categorie"],
 		"fy": [m, "Wiki", "Oerlis", "Meidogger", "Meidogger oerlis", "Wikipedy", "Wikipedy oerlis", "Ofbyld", "Ofbyld oerlis", "MediaWiki", "MediaWiki oerlis", "Berjocht", "Berjocht oerlis", "Hulp", "Hulp oerlis", "Kategory", "Kategory oerlis"],
 		"ga": ["Meán", "Speisialta", "Plé", "Úsáideoir", "Plé úsáideora", "Vicipéid", "Plé Vicipéide", "Íomhá", "Plé íomhá", "MediaWiki", "Plé MediaWiki", "Teimpléad", "Plé teimpléid", "Cabhair", "Plé cabhrach", "Catagóir", "Plé catagóire"],
+		"gl": [m, "Especial", "Conversa", "Usuario", "Conversa usuario", "Wikipedia", "Conversa Wikipedia", "Ficheiro", "Conversa ficheiro", "MediaWiki", "Conversa MediaWiki", "Modelo", "Conversa modelo", "Axuda", "Conversa axuda", "Categoría", "Conversa categoría", "Portal", "Portal talk"],
 		"gu": [m, "Special", "Talk", "User", "User talk", "વિકિપીડિયા", "વિકિપીડિયા talk", "Image", "Image talk", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
 		"he": [m, "מיוחד", "שיחה", "משתמש", "שיחת משתמש", "ויקיפדיה", "שיחת ויקיפדיה", "תמונה", "שיחת תמונה", "MediaWiki", "שיחת MediaWiki", "תבנית", "שיחת תבנית", "עזרה", "שיחת עזרה", "קטגוריה", "שיחת קטגוריה"],
 		"hi": [m, "विशेष", "वार्ता", "सदस्य", "सदस्य वार्ता", "विकिपीडिया", "विकिपीडिया वार्ता", "चित्र", "चित्र वार्ता", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "श्रेणी", "श्रेणी वार्ता", "Help", "Help talk"],
@@ -4783,7 +4792,7 @@ function setNamespaceList() {
 		"mt": [m, "Special", "Talk", "User", "User talk", "Wikipedija", "Wikipedija talk", "Image", "Image talk", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
 		"nap": [m, "Speciale", "Discussione", "Utente", "Discussioni utente", "Wikipedia", "Discussioni Wikipedia", "Immagine", "Discussioni immagine", "MediaWiki", "Discussioni MediaWiki", "Template", "Discussioni template", "Aiuto", "Discussioni aiuto", "Categoria", "Discussioni categoria"],
 		"nds": [m, "Spezial", "Diskuschoon", "Bruker", "Bruker Diskuschoon", "Wikipedia", "Wikipedia Diskuschoon", "Bild", "Bild Diskuschoon", "MediaWiki", "MediaWiki Diskuschoon", "Vörlaag", "Vörlaag Diskuschoon", "Hülp", "Hülp Diskuschoon", "Kategorie", "Kategorie Diskuschoon"],
-		"nl": [m, "Speciaal", "Overleg", "Gebruiker", "Overleg gebruiker", "Wikipedia", "Overleg Wikipedia", "Afbeelding", "Overleg afbeelding", "MediaWiki", "Overleg MediaWiki", "Sjabloon", "Overleg sjabloon", "Help", "Overleg help", "Categorie", "Overleg categorie"],
+		"nl": [m, "Speciaal", "Overleg", "Gebruiker", "Overleg gebruiker", "Wikipedia", "Overleg Wikipedia", "Bestand", "Overleg bestand", "MediaWiki", "Overleg MediaWiki", "Sjabloon", "Overleg sjabloon", "Help", "Overleg help", "Categorie", "Overleg categorie"],
 		"nn": ["Filpeikar", "Spesial", "Diskusjon", "Brukar", "Brukardiskusjon", "Wikipedia", "Wikipedia-diskusjon", "Fil", "Fildiskusjon", "MediaWiki", "MediaWiki-diskusjon", "Mal", "Maldiskusjon", "Hjelp", "Hjelpdiskusjon", "Kategori", "Kategoridiskusjon"],
 		"no": ["Medium", "Spesial", "Diskusjon", "Bruker", "Brukerdiskusjon", "Wikipedia", "Wikipedia-diskusjon", "Bilde", "Bildediskusjon", "MediaWiki", "MediaWiki-diskusjon", "Mal", "Maldiskusjon", "Hjelp", "Hjelpdiskusjon", "Kategori", "Kategoridiskusjon"],
 		"nv": [m, "Special", "Naaltsoos baa yinísht'į́", "Choinish'įįhí", "Choinish'įįhí baa yinísht'į́", "Wikiibíídiiya", "Wikiibíídiiya baa yinísht'į́", "E'elyaaígíí", "E'elyaaígíí baa yinísht'į́", "MediaWiki", "MediaWiki baa yinísht'į́", "Template", "Template talk", "Aná'álwo'", "Aná'álwo' baa yinísht'į́", "T'ááłáhági át'éego", "T'ááłáhági át'éego baa yinísht'į́"],
@@ -4854,15 +4863,16 @@ function setRedirs() {
 		'cy':  [ r, 'ail-cyfeirio' ],
 		'de':  [ R, 'WEITERLEITUNG' ],
 		'eo':  [ R, 'ALIDIREKTU', 'ALIDIREKTI' ],
-		'es':  [ R, 'REDIRECCIÓN' ],
 		'et':  [ r, 'suuna' ],
 		'ga':  [ r, 'athsheoladh' ],
+		'gl':  [ r, 'REDIRECCIÓN', 'REDIRECIONAMENTO'],
 		'he':  [ R, 'הפניה' ],
 		'hu':  [ R, 'ÁTIRÁNYÍTÁS' ],
 		'is':  [ r, 'tilvísun', 'TILVÍSUN' ],
 		'it':  [ R, 'RINVIA', 'Rinvia'],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
+		'nl':  [ R, 'DOORVERWIJZING' ],
 		'nn':  [ r, 'omdiriger' ],
 		'pl':  [ R, 'PATRZ', 'PRZEKIERUJ', 'TAM' ],
 		'pt':  [ R, 'redir' ],
@@ -7073,7 +7083,9 @@ function googleLink(l) {
 function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
-	var base='http://toolserver.org/~tim/cgi-bin/contribution-counter?page=';
+        var theWiki=pg.wiki.hostname.split('.');
+        var base='http://toolserver.org/~soxred93/articleinfo/index.php?&uselang=' + wgUserLanguage +
+            'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article='
 	return generalNavLink({url:base+article.urlString(),
 				title: tprintf('editorListHint', [article]),
 				newWin:l.newWin, text: l.text, noPopup:1});
@@ -7309,6 +7321,7 @@ function setOptions() {
 	newOption('popupUserInfo',            true);
 	newOption('popupHistoryPreviewLimit', 25);
 	newOption('popupContribsPreviewLimit',25);
+	newOption('popupRevDelUrl',          'http://en.wikipedia.org/wiki/Wikipedia:Revision_deletion');
 //</NOLITE>
 
 	// new windows
@@ -7317,6 +7330,7 @@ function setOptions() {
 
 	// regexps
 	newOption('popupDabRegexp', '([{][{]\\s*disambig|disambig\\s*[}][}]|disamb\\s*[}][}]|dab\\s*[}][}])|[{][{]\\s*(((geo|hn|road?|school|number)dis)|[234][lc][acw]|shipindex)(\\s*[|][^}]*)?\\s*[}][}]|is a .*disambiguation.*page');
+	newOption('popupAnchorRegexp', 'anchors?'); //how to identify an anchors template
 	newOption('popupStubRegexp', '(sect)?stub[}][}]|This .*-related article is a .*stub');
 	newOption('popupImageVarsRegexp', 'image|image_(?:file|skyline|name|flag|seal)|cover|badge|logo');
 }
@@ -7368,7 +7382,7 @@ pg.string = {
 	'popupsMenu': 'popups',
 	'togglePreviewsHint': 'Toggle preview generation in popups on this page',
 	'enable previews': 'enable previews',
-	'disable preview': 'disable previews',
+	'disable previews': 'disable previews',
 	'toggle previews': 'toggle previews',
 	'show preview': 'show preview',
 	'reset': 'reset',
@@ -7501,6 +7515,7 @@ pg.string = {
 	'No image found': 'No image found',
 	'Image from Commons': 'Image from Commons',
 	'Description page': 'Description page',
+	'revdel':'Hidden revision',
 	/////////////////////////////////////
 	// user-related actions and info
 	/////////////////////////////////////
