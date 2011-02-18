@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-02-18 12:05:55 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-02-18 12:55:37 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -5831,7 +5831,7 @@ function setRegexps() {
 	var sp=nsRe('Special');
 	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9])') ;
 	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + pg.ns.user+':)(.*)') ;
-	pg.re.email     =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'     + '(&wpTarget=|/|/(?:' + pg.ns.user+':)?)(.*)') ;
+	pg.re.email     =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'     + '(&target=|/|/(?:' + pg.ns.user+':)?)(.*)') ;
 	pg.re.backlinks =RegExp('(title=|/)'  + sp + '(?:%3A|:)WhatLinksHere' + '(&target=|/)([^&]*)');
 
 //<NOLITE>
