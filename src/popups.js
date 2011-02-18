@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-02-12 21:10:16 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-02-18 09:59:16 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -6237,7 +6237,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'move':           this.print=specialLink; this.specialpage='Movepage'; break;
 	case 'contribs':       this.print=specialLink; this.specialpage='Contributions'; break;
 	case 'deletedContribs':this.print=specialLink; this.specialpage='Deletedcontributions'; break;
-	case 'email':          this.print=specialLink; this.specialpage='Emailuser'; break;
+	case 'email':          this.print=specialLink; this.specialpage='EmailUser'; this.sep='/'; break;
 	case 'block':          this.print=specialLink; this.specialpage='Blockip'; this.sep='&ip='; break;
 	case 'unblock':        this.print=specialLink; this.specialpage='Ipblocklist'; this.sep='&action=unblock&ip='; break;
 	case 'userlog':        this.print=specialLink; this.specialpage='Log'; this.sep='&user='; break;
