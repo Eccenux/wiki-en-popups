@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-02-21 17:35:36 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-03-08 08:29:00 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4538,7 +4538,7 @@ function APIuserInfoPreviewHTML(article, download) {
 		ret.push('<b>' + popupString('BLOCKED') + '</b>');
 	for( var i=0; (user.groups && i < user.groups.length); i++)
 	{
-		ret.push( user.groups[i] );
+                if (user.groups[i] != "*" && user.groups[i] != "user") { ret.push( user.groups[i] ); }
 	}
 	if( user.editcount || user.registration )
 		ret.push( (user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'') );
