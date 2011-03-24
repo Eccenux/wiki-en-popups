@@ -3,7 +3,7 @@ a.popupMoreLink { display: block; text-align: right; cursor: pointer; }
 ins.popupDiff { background: #AFE; }
 del.popupDiff { background: #FFE6E6; }
 
-#selectionPreview { /* overflow: auto; max-height: 16ex; */
+#selectionPreview { /*  overflow: auto; max-height: 16ex; */
                     border: 2px solid #DDD;
                     background-color: #EEF;
                     padding: 6px;
