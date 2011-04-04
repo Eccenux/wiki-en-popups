@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-03-10 09:53:37 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-04-04 19:17:41 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4262,7 +4262,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		break;
 	case 'userinfo':
 		var usernameart = encodeURIComponent( new Title( article ).userName() );
-		url += 'list=users&usprop=blockinfo|groups|editcount|registration&ususers=' + usernameart;
+		url += 'list=users&usprop=blockinfo|groups|editcount|registration&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups&guiuser="+ usernameart;
 		htmlGenerator=APIuserInfoPreviewHTML;
 		break;
 	case 'contribs':
@@ -4527,6 +4527,7 @@ function APIuserInfoPreviewHTML(article, download) {
 	try{
 		var jsobj=getJsObj(download.data);
 		var user=anyChild(jsobj.query.users);
+		var globaluserinfo=jsobj.query.globaluserinfo;
 	} catch(someError) { return 'Userinfo preview failed :('; }
 	if (!user || user.invalid == '') {
 		return '<hr>' + popupString( 'Invalid or IP user');
@@ -4545,6 +4546,9 @@ function APIuserInfoPreviewHTML(article, download) {
 			default:
 				ret.push( user.groups[i] );
 		}
+	}
+	for( var i=0; (globaluserinfo && globaluserinfo.groups && i < globaluserinfo.groups.length); i++) {
+		ret.push( '<i>'+globaluserinfo.groups[i]+'</i>' );
 	}
 	if( user.editcount || user.registration )
 		ret.push( (user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'') );
