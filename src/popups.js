@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-04-14 17:22:23 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-04-14 17:45:46 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -3772,8 +3772,8 @@ Previewmaker.prototype.setData=function() {
     @private
 */
 Previewmaker.prototype.killComments = function () {
-	// this also kills trailing spaces and one trailing newline, eg [[diamyo]]
-	this.data=this.data.replace(RegExp('<!--[\\s\\S]*?-->*\\n?', 'g'), '');
+	// this also kills one trailing newline, eg [[diamyo]]
+	this.data=this.data.replace(RegExp('<!--[\\s\\S]*?-->\\n?', 'g'), ''); 
 };
 /**
    @private
@@ -4544,14 +4544,14 @@ function APIuserInfoPreviewHTML(article, download) {
 			case 'autoconfirmed':
 				break;
 			default:
-				ret.push( user.groups[i] );
+				ret.push( escapeQuotesHTML(user.groups[i]) );
 		}
 	}
 	for( var i=0; (globaluserinfo && globaluserinfo.groups && i < globaluserinfo.groups.length); i++) {
-		ret.push( '<i>'+globaluserinfo.groups[i]+'</i>' );
+		ret.push( '<i>'+escapeQuotesHTML(globaluserinfo.groups[i])+'</i>' );
 	}
 	if( user.editcount || user.registration )
-		ret.push( (user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'') );
+		ret.push( escapeQuotesHTML(user.editcount?user.editcount:'') + popupString(' edits since: ') + escapeQuotesHTML(user.registration?dayFormat(getDateFromTimestamp(user.registration)):'') );
 	ret = '<hr>' + ret.join( ', ' );
 	return ret;
 }
