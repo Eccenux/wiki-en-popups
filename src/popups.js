@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-04-14 17:45:46 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-04-14 20:10:44 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4551,7 +4551,7 @@ function APIuserInfoPreviewHTML(article, download) {
 		ret.push( '<i>'+escapeQuotesHTML(globaluserinfo.groups[i])+'</i>' );
 	}
 	if( user.editcount || user.registration )
-		ret.push( escapeQuotesHTML(user.editcount?user.editcount:'') + popupString(' edits since: ') + escapeQuotesHTML(user.registration?dayFormat(getDateFromTimestamp(user.registration)):'') );
+		ret.push( escapeQuotesHTML((user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
 	ret = '<hr>' + ret.join( ', ' );
 	return ret;
 }
