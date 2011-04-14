@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-04-04 19:17:41 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-04-14 17:22:23 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -3773,7 +3773,7 @@ Previewmaker.prototype.setData=function() {
 */
 Previewmaker.prototype.killComments = function () {
 	// this also kills trailing spaces and one trailing newline, eg [[diamyo]]
-	this.data=this.data.replace(RegExp('<!--[\\s\\S]*?--> *\\n?', 'g'), '');
+	this.data=this.data.replace(RegExp('<!--[\\s\\S]*?-->*\\n?', 'g'), '');
 };
 /**
    @private
