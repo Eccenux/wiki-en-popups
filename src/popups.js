@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-04-14 20:10:44 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-05-15 10:06:30 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -5679,10 +5679,20 @@ function shortenDiffString(str, context) {
 function diffString( o, n, simpleSplit ) {
 	var splitRe=RegExp('([[]{2}|[\]]{2}|[{]{2,3}|[}]{2,3}|[|]|=|[*:]+|\\s|\\b)');
 
-	o=o.entify(); n=n.entify();
-	var out, i;
-	if (simpleSplit) { out = diff( o.split(/\b/), n.split(/\b/) ); }
-	else { out = diff( o.parenSplit(splitRe), n.parenSplit(splitRe) ); }
+	//  We need to split the strings o and n first, and entify() the parts
+	//  individually, so that the HTML entities are never cut apart. (AxelBoldt)
+	var out, i, oSplitted, nSplitted;
+	if (simpleSplit) { 
+		oSplitted=o.split(/\b/); 
+		nSplitted=n.split(/\b/); 
+	} else { 
+		oSplitted=o.parenSplit(splitRe); 
+		nSplitted=n.parenSplit(splitRe); 
+	}
+	for (i=0; i<oSplitted.length; ++i) {oSplitted[i]=oSplitted[i].entify();}
+	for (i=0; i<nSplitted.length; ++i) {nSplitted[i]=nSplitted[i].entify();}
+		
+	out = diff (oSplitted, nSplitted);
 	var str = "";
 	var acc=[]; // accumulator for prettier output
 
