@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-05-23 15:12:57 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-05-24 11:29:06 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4895,6 +4895,7 @@ function setRedirs() {
 		'sk':  [ r, 'presmeruj' ],
 		'sr':  [ r, 'Преусмери', 'преусмери', 'ПРЕУСМЕРИ', 'Preusmeri', 'preusmeri', 'PREUSMERI' ],
 		'tt':  [ R, 'yünältü', 'перенаправление', 'перенапр' ],
+		'uk':  [ R, 'ПЕРЕНАПРАВЛЕННЯ', 'ПЕРЕНАПР' ],
 		'vi':  [ r, 'đổi' ] // no comma
 //</NOLITE>
 	};
