@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-05-24 11:29:06 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-05-31 18:25:41 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4471,6 +4471,11 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 		return 'API imagepage preview failed :(';
 	}
 	var ret='';
+	var alt='';
+	try{alt=navpop.parentAnchor.childNodes[0].alt;} catch(e){}
+	if (alt) {
+		ret = ret + '<hr><b>' + popupString('Alt text:') + '</b> ' + escapeQuotesHTML(alt);
+	}
 	if (content) {
 		var p=prepPreviewmaker(content, article, navpop);
 		p.makePreview();
@@ -4483,7 +4488,7 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	}
 	if (page && page.imagerepository == "shared" ) {
 		var art=new Title(article);
-                var encart = encodeURIComponent( "File:" + art.stripNamespace() );
+		var encart = encodeURIComponent( "File:" + art.stripNamespace() );
 		var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=APIsharedImagePagePreviewHTML' +
 							'&requestid=' + navpop.idNumber +
 							'&action=query&prop=revisions&rvprop=content&titles=' + encart;
@@ -4895,7 +4900,7 @@ function setRedirs() {
 		'sk':  [ r, 'presmeruj' ],
 		'sr':  [ r, 'Преусмери', 'преусмери', 'ПРЕУСМЕРИ', 'Preusmeri', 'preusmeri', 'PREUSMERI' ],
 		'tt':  [ R, 'yünältü', 'перенаправление', 'перенапр' ],
-		'uk':  [ R, 'ПЕРЕНАПРАВЛЕННЯ', 'ПЕРЕНАПР' ],
+		'uk': [ R, 'ПЕРЕНАПРАВЛЕННЯ', 'ПЕРЕНАПР' ],
 		'vi':  [ r, 'đổi' ] // no comma
 //</NOLITE>
 	};
@@ -7542,6 +7547,7 @@ pg.string = {
 	'No image found': 'No image found',
 	'Image from Commons': 'Image from Commons',
 	'Description page': 'Description page',
+	'Alt text:': 'Alt text:',
 	'revdel':'Hidden revision',
 	/////////////////////////////////////
 	// user-related actions and info
