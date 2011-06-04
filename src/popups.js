@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-04 12:07:28 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-04 20:47:40 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4293,6 +4293,9 @@ function loadAPIPreview(queryType, article, navpop) {
 	    log( "callback of API functions was hit" );
 		showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
 	};
+	if (pg.flag.isIE) {
+		url = url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
+	}
 	var go = function(){
 	    getPageWithCaching(url, callback, navpop);
 		return true;
@@ -4354,7 +4357,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			var user=h[i]['user'];
 			if( typeof h[i]['userhidden'] == "undefined" ) {
 				if( pg.re.ipUser.test(user) ) {
-					col3url=pg.wiki.titlebase + pg.ns.special +':Contributions&target=' + new Title(user).urlString();
+					col3url=pg.wiki.titlebase + pg.ns.special + ':Contributions&target=' + new Title(user).urlString();
 				} else {
 					col3url=pg.wiki.titlebase + pg.ns.user + ':' + new Title(user).urlString();
 				}
@@ -4492,6 +4495,10 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 		var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=APIsharedImagePagePreviewHTML' +
 							'&requestid=' + navpop.idNumber +
 							'&action=query&prop=revisions&rvprop=content&titles=' + encart;
+		if (pg.flag.isIE) {
+			shared_url = shared_url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
+		}
+
 		ret = ret +'<hr>' + popupString( 'Image from Commons') +
 				': <a href="' + pg.wiki.commonsbase + '?title=' + encart + '">' +
 				popupString( 'Description page') + '</a>';
@@ -4630,7 +4637,10 @@ function loadImage(image, navpop) {
 	var url=pg.wiki.apiwikibase + '?format=json&action=query';
 	url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + getValueOf('popupImageSizeLarge');;
 	url += '&titles=' + art;
-	
+	if (pg.flag.isIE) {
+		url = url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
+	}
+
 	pendingNavpopTask(navpop);
 	var callback=function(d){
 		popupsInsertImage(navpop.idNumber, navpop, d);
@@ -5949,10 +5959,12 @@ function setBrowserHacks() {
 		if (webkit < 420) { useOriginal=true; }
 	} else if (navigator.appName.indexOf("Microsoft")!=-1) {
 		setDefault('popupNavLinkSeparator', ' &#183; ');
-		useOriginal=true;
 		var ver=+navigator.userAgent.replace(RegExp('^.*MSIE (\\d+).*'), '$1');
 		pg.flag.isIE=true;
 		pg.flag.IEVersion=ver;
+	}
+	if (pg.flag.isIE && pg.flag.IEVersion < 8) {
+		useOriginal=true;
 	}
 	if ((pg.flag.isIE && pg.flag.IEVersion < 7) || pg.flag.isKonq || (pg.flag.isSafari && webkit < 420)) {
 		pg.flag.linksLikeIE6=true;
@@ -7149,6 +7161,9 @@ function getHistory(wikipage, onComplete) {
 	var url = pg.wiki.apiwikibase + '?format=json&action=query&prop=revisions&titles=' +
 			new Title(wikipage).urlString() + '&rvlimit=' + getValueOf('popupHistoryLimit');
 	log('getHistory: url='+url);
+	if (pg.flag.isIE) {
+		url = url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
+	}
 	return startDownload(url, pg.idNumber+'history', onComplete);
 }
 
