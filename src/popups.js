@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-04 20:47:40 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-08 13:34:17 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -5542,7 +5542,9 @@ Navpopup.prototype.makeDraggable=function(handleName) {
 		return true;
 	    };
 	}
-	var dragHandle = document.getElementById(handleName) || this.mainDiv;
+	var dragHandle;
+	if (handleName) dragHandle = document.getElementById(handleName);
+	if (!dragHandle) dragHandle = this.mainDiv;
 	var np=this;
 	drag.endHook=function(x,y) {
 		Navpopup.tracker.dirty=true;
