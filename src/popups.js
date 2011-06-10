@@ -1,4 +1,4 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-08 13:34:17 (UTC)" /*/}}/*/;
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-10 09:47:57 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4262,7 +4262,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		break;
 	case 'userinfo':
 		var usernameart = encodeURIComponent( new Title( article ).userName() );
-		url += 'list=users&usprop=blockinfo|groups|editcount|registration&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups&guiuser="+ usernameart;
+		url += 'list=users&usprop=blockinfo|groups|editcount|registration&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups|unattached&guiuser="+ usernameart;
 		htmlGenerator=APIuserInfoPreviewHTML;
 		break;
 	case 'contribs':
@@ -4540,19 +4540,29 @@ function APIcategoryPreviewHTML(article, download) {
 }
 
 function APIuserInfoPreviewHTML(article, download) {
+	var ret=[];
 	try{
 		var jsobj=getJsObj(download.data);
 		var user=anyChild(jsobj.query.users);
 		var globaluserinfo=jsobj.query.globaluserinfo;
 	} catch(someError) { return 'Userinfo preview failed :('; }
 	if (!user || user.invalid == '') {
-		return '<hr>' + popupString( 'Invalid or IP user');
+		ret.push( popupString( 'Invalid or IP user') );
 	} else if (user.missing == '') {
-		return '<hr>' + popupString( 'Not a registered username');
+		ret.push( popupString( 'Not a registered username') );
 	}
-	var ret=[];
 	if( user.blockedby )
 		ret.push('<b>' + popupString('BLOCKED') + '</b>');
+	if( globaluserinfo && (globaluserinfo.locked != null || globaluserinfo.hidden != null) ) {
+		var lockedSulAccountIsAttachedToThis = true;
+		for( var i=0; globaluserinfo.unattached && i < globaluserinfo.unattached.length; i++) {
+			if (globaluserinfo.unattached[i].wiki===wgDBname) { lockedSulAccountIsAttachedToThis=false; break; }
+		}
+		if (lockedSulAccountIsAttachedToThis) {
+			if (globaluserinfo.locked != null) ret.push('<b><i>' + popupString('LOCKED') + '</i></b>');
+			if (globaluserinfo.hidden != null) ret.push('<b><i>' + popupString('HIDDEN') + '</i></b>');
+		}
+	}
 	for( var i=0; (user.groups && i < user.groups.length); i++) {
 		switch (user.groups[i]) {
 			case '*':
