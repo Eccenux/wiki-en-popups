@@ -1,4 +1,3 @@
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-10 09:47:57 (UTC)" /*/}}/*/;
 // STARTFILE: main.js
 // **********************************************************************
 // **                                                                  **
@@ -4261,12 +4260,17 @@ function loadAPIPreview(queryType, article, navpop) {
 		htmlGenerator=APIcategoryPreviewHTML;
 		break;
 	case 'userinfo':
-		var usernameart = encodeURIComponent( new Title( article ).userName() );
-		url += 'list=users&usprop=blockinfo|groups|editcount|registration&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups|unattached&guiuser="+ usernameart;
+	  var username = new Title( article ).userName();
+		var usernameart = encodeURIComponent( username );
+		if (pg.re.ipUser.test(username)) {
+			url += 'list=blocks&bkprop=range&bkip=' + usernameart;
+		} else {
+			url += 'list=users&usprop=blockinfo|groups|editcount|registration&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups|unattached&guiuser="+ usernameart;
+		}
 		htmlGenerator=APIuserInfoPreviewHTML;
 		break;
 	case 'contribs':
-	    var usernameart = encodeURIComponent( new Title( article ).userName() );
+		var usernameart = encodeURIComponent( new Title( article ).userName() );
 		url += 'list=usercontribs&meta=userinfo&uiprop=options&ucuser=' + usernameart +
 			'&uclimit=' + getValueOf('popupContribsPreviewLimit');
 		htmlGenerator=APIcontribsPreviewHTML;
@@ -4542,42 +4546,53 @@ function APIcategoryPreviewHTML(article, download) {
 function APIuserInfoPreviewHTML(article, download) {
 	var ret=[];
 	try{
-		var jsobj=getJsObj(download.data);
-		var user=anyChild(jsobj.query.users);
-		var globaluserinfo=jsobj.query.globaluserinfo;
+		var queryobj=getJsObj(download.data).query;
 	} catch(someError) { return 'Userinfo preview failed :('; }
-	if (!user || user.invalid == '') {
-		ret.push( popupString( 'Invalid or IP user') );
-	} else if (user.missing == '') {
-		ret.push( popupString( 'Not a registered username') );
-	}
-	if( user.blockedby )
-		ret.push('<b>' + popupString('BLOCKED') + '</b>');
-	if( globaluserinfo && (globaluserinfo.locked != null || globaluserinfo.hidden != null) ) {
-		var lockedSulAccountIsAttachedToThis = true;
-		for( var i=0; globaluserinfo.unattached && i < globaluserinfo.unattached.length; i++) {
-			if (globaluserinfo.unattached[i].wiki===wgDBname) { lockedSulAccountIsAttachedToThis=false; break; }
+	
+	var user=anyChild(queryobj.users);
+	if (user) {
+		var globaluserinfo=queryobj.globaluserinfo;
+		if (user.invalid == '') {
+			ret.push( popupString( 'Invalid user') );
+		} else if (user.missing == '') {
+			ret.push( popupString( 'Not a registered username') );
 		}
-		if (lockedSulAccountIsAttachedToThis) {
-			if (globaluserinfo.locked != null) ret.push('<b><i>' + popupString('LOCKED') + '</i></b>');
-			if (globaluserinfo.hidden != null) ret.push('<b><i>' + popupString('HIDDEN') + '</i></b>');
+		if( user.blockedby )
+			ret.push('<b>' + popupString('BLOCKED') + '</b>');
+		if( globaluserinfo && (globaluserinfo.locked != null || globaluserinfo.hidden != null) ) {
+			var lockedSulAccountIsAttachedToThis = true;
+			for( var i=0; globaluserinfo.unattached && i < globaluserinfo.unattached.length; i++) {
+				if (globaluserinfo.unattached[i].wiki===wgDBname) { lockedSulAccountIsAttachedToThis=false; break; }
+			}
+			if (lockedSulAccountIsAttachedToThis) {
+				if (globaluserinfo.locked != null) ret.push('<b><i>' + popupString('LOCKED') + '</i></b>');
+				if (globaluserinfo.hidden != null) ret.push('<b><i>' + popupString('HIDDEN') + '</i></b>');
+			}
+		}
+		for( var i=0; (user.groups && i < user.groups.length); i++) {
+			switch (user.groups[i]) {
+				case '*':
+				case 'user':
+				case 'autoconfirmed':
+					break;
+				default:
+					ret.push( escapeQuotesHTML(user.groups[i]) );
+			}
+		}
+		for( var i=0; (globaluserinfo && globaluserinfo.groups && i < globaluserinfo.groups.length); i++) {
+			ret.push( '<i>'+escapeQuotesHTML(globaluserinfo.groups[i])+'</i>' );
+		}
+		if( user.editcount || user.registration )
+			ret.push( escapeQuotesHTML((user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
+	}
+	
+	if (queryobj.blocks) {
+		ret.push( popupString( 'IP user') ); //we only request list=blocks for IPs
+		for (var i=0; i<queryobj.blocks.length; i++) {
+			ret.push('<b>' + popupString(queryobj.blocks[i].rangestart===queryobj.blocks[i].rangeend ? 'BLOCKED' : 'RANGEBLOCKED') + '</b>' );
 		}
 	}
-	for( var i=0; (user.groups && i < user.groups.length); i++) {
-		switch (user.groups[i]) {
-			case '*':
-			case 'user':
-			case 'autoconfirmed':
-				break;
-			default:
-				ret.push( escapeQuotesHTML(user.groups[i]) );
-		}
-	}
-	for( var i=0; (globaluserinfo && globaluserinfo.groups && i < globaluserinfo.groups.length); i++) {
-		ret.push( '<i>'+escapeQuotesHTML(globaluserinfo.groups[i])+'</i>' );
-	}
-	if( user.editcount || user.registration )
-		ret.push( escapeQuotesHTML((user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
+	
 	ret = '<hr>' + ret.join( ', ' );
 	return ret;
 }
@@ -7656,6 +7671,7 @@ function tprintf(str,subs) {
 ////////////////////////////////////////////////////////////////////
 // Run things
 ////////////////////////////////////////////////////////////////////
+var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-08 13:34:17 (UTC)" /*/}}/*/;
 
 hookEvent('load', setupPopups);
 addOnloadHook(autoEdit);
