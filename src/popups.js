@@ -6976,7 +6976,7 @@ function generalLink(l) {
 	var url=l.url.split('"').join('%22');
 
 	var ret='<a href="' + url + '"';
-	if (typeof l.title!='undefined' && l.title) { ret += ' title="' + l.title + '"'; }
+	if (typeof l.title!='undefined' && l.title) { ret += ' title="' + escapeQuotesHTML(l.title) + '"'; }
 	if (l.noPopup) { ret += ' noPopup=1'; }
 	var newWin;
 	if (typeof l.newWin=='undefined' || l.newWin===null) { newWin=getValueOf('popupNewWindows'); }
