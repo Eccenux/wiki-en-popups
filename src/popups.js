@@ -1156,7 +1156,7 @@ function autoEdit2(d) {
 }
 
 function autoClickToken() {
-    return (window.mw && mw.user && mw.user.sessionId) ? mw.user.sessionId() : document.cookie.substr(document.cookie.indexOf("session=")+8,4);
+    return mw.user.sessionId();
 }
 
 function autoEdit3() {
