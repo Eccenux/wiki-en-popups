@@ -95,7 +95,7 @@ function setupTooltipsLoop(anchors,begin,howmany,sleep, remove, popData) {
 	if (j > 0) {
 		do {
 			var a=anchors[loopend - j];
-			if (!a || !a.href) {
+			if (typeof a=='undefined' || !a || !a.href) {
 				log('got null anchor at index ' + loopend - j);
 				continue;
 			}
