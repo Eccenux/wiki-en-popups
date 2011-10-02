@@ -7395,7 +7395,7 @@ function setOptions() {
 	newOption('popupUserInfo',            true);
 	newOption('popupHistoryPreviewLimit', 25);
 	newOption('popupContribsPreviewLimit',25);
-	newOption('popupRevDelUrl',          'http://en.wikipedia.org/wiki/Wikipedia:Revision_deletion');
+	newOption('popupRevDelUrl',          '//en.wikipedia.org/wiki/Wikipedia:Revision_deletion');
 //</NOLITE>
 
 	// new windows
