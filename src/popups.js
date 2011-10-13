@@ -432,17 +432,17 @@ function nonsimplePopupContent(a, article) {
 	} else if ( pg.re.backlinks.test(a.href) ) {
 		loadAPIPreview('backlinks', article, a.navpopup);
     } else if ( // FIXME should be able to get all preview combinations with options
-		article.namespace()==pg.ns.image &&
+		article.namespaceId()==pg.nsImageId &&
 		( getValueOf('imagePopupsForImages') || ! anchorContainsImage(a) )
 		) {
 		loadAPIPreview('imagepagepreview', article, a.navpopup);
 		loadImage(article, a.navpopup);
 //</NOLITE>
 	} else {
-		if (article.namespace() == pg.ns.category &&
+		if (article.namespaceId() == pg.nsCategoryId &&
 				getValueOf('popupCategoryMembers')) {
 			loadAPIPreview('category', article, a.navpopup);
-		} else if ((article.namespace() == pg.ns.user || article.namespace() == pg.ns.usertalk) &&
+		} else if ((article.namespaceId() == pg.nsUserId || article.namespaceId() == pg.nsUsertalkId) &&
 				getValueOf('popupUserInfo')) {
 			loadAPIPreview('userinfo', article, a.navpopup);
 		}
@@ -533,7 +533,7 @@ function insertPreviewNow(download) {
 	}
 
 	var imagePage='';
-	if (art.namespace()==pg.ns.image) { imagePage=art.toString(); }
+	if (art.namespaceId()==pg.nsImageId) { imagePage=art.toString(); }
 	else { imagePage=getValidImageFromWikiText(wikiText); }
 	if(imagePage) { loadImage(Title.fromWikiText(imagePage), navpop); }
 //</NOLITE>
@@ -544,7 +544,7 @@ function insertPreviewNow(download) {
 
 function insertArticlePreview(download, art, navpop) {
 	if (download && typeof download.data == typeof ''){
-		if (art.namespace()==pg.ns.template && getValueOf('popupPreviewRawTemplates')) {
+		if (art.namespaceId()==pg.nsTemplateId && getValueOf('popupPreviewRawTemplates')) {
 			// FIXME compare/consolidate with diff escaping code for wikitext
 			var h='<hr><tt>' + download.data.entify().split('\\n').join('<br>\\n') + '</tt>';
 			setPopupHTML(h, 'popupPreview', navpop.idNumber);
@@ -1482,9 +1482,9 @@ function setupLivePreview() {
 	    },
 
 	    locale: {
-		user: pg.ns.user,
-		image: pg.ns.image,
-		category: pg.ns.category,
+		user: mw.config.get('wgFormattedNamespaces')[pg.nsUserId],
+		image: mw.config.get('wgFormattedNamespaces')[pg.nsImageId],
+		category: mw.config.get('wgFormattedNamespaces')[pg.nsCategoryId],
 		// shouldn't be used in popup previews, i think
 		months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 	    }
@@ -2299,13 +2299,13 @@ Title.prototype.fromURL=function(h) {
 	if (contribs !== null) {
 		if (contribs[1]=='title=') { contribs[3]=contribs[3].split('+').join(' '); }
 		var u=new Title(contribs[3]);
-		this.setUtf(this.decodeNasties(pg.ns.user + ':' + u.stripNamespace()));
+		this.setUtf(this.decodeNasties(mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + u.stripNamespace()));
 		return this;
 	}
 
 	var email=pg.re.email.exec(h);
 	if (email !== null) {
-		this.setUtf(this.decodeNasties(pg.ns.user + ':' + new Title(email[3]).stripNamespace()));
+		this.setUtf(this.decodeNasties(mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + new Title(email[3]).stripNamespace()));
 		return this;
 	}
 
@@ -2371,11 +2371,11 @@ Title.prototype.hintValue=function(){
 };
 //<NOLITE>
 Title.prototype.toUserName=function(withNs) {
-	if (this.namespace() != pg.ns.user && this.namespace() != pg.ns.usertalk) {
+	if (this.namespaceId() != pg.nsUserId && this.namespaceId() != pg.nsUsertalkId) {
 		this.value=null;
 		return;
 	}
-	this.value = (withNs ? pg.ns.user + ':' : '') + this.stripNamespace().split('/')[0];
+	this.value = (withNs ? mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' : '') + this.stripNamespace().split('/')[0];
 };
 Title.prototype.userName=function(withNs) {
 	var t=(new Title(this.value));
@@ -2384,38 +2384,41 @@ Title.prototype.userName=function(withNs) {
 	return null;
 };
 Title.prototype.toTalkPage=function() {
-	// convert article to a talk page, or if we can't return null
-	// or, in other words, return null if this ALREADY IS a talk page
+	// convert article to a talk page, or if we can't, return null
+	// In other words: return null if this ALREADY IS a talk page
 	// and return the corresponding talk page otherwise
+	//
+	// Per http://www.mediawiki.org/wiki/Manual:Namespace#Subject_and_talk_namespaces
+	// * All discussion namespaces have odd-integer indices
+	// * The discussion namespace index for a specific namespace with index n is n + 1
 	if (this.value===null) { return null; }
-	var talkRegex=namespaceListToRegex(pg.ns.talkList);
-	if (talkRegex.exec(this.value)) { this.value=null; return null;}
-
-	var nsReg=namespaceListToRegex(pg.ns.withTalkList);
-	var splitted=this.value.parenSplit(nsReg);
-	if (splitted.length<2) {
-		this.value= (pg.ns.talkList[0]+':'+this.value).split(' ').join('_');
-		return this.value;
-	}
-	for (var i=0; i< pg.ns.withTalkList.length; ++i) {
-		if (splitted[1]==pg.ns.withTalkList[i]) {
-			splitted[1]=pg.ns.talkList[i];
-			this.value=splitted.join(':').substring(1).split(' ').join('_');
+	
+	var namespaceId = this.namespaceId();
+	if (namespaceId>=0 && namespaceId % 2 == 0) //non-special and subject namespace
+	{
+		var localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId+1];
+		if (typeof localizedNamespace!=='undefined')
+		{
+			if (localizedNamespace==='') return this.stripNamespace();
+			this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
 			return this.value;
 		}
 	}
+
 	this.value=null;
 	return null;
 };
 //</NOLITE>
+// Return canonical, localized namespace
 Title.prototype.namespace=function() {
+	return mw.config.get('wgFormattedNamespaces')[this.namespaceId()];
+};
+Title.prototype.namespaceId=function() {
 	var n=this.value.indexOf(':');
-	if (n<0) { return ''; }
-	var list=pg.ns.list;
-	for (var i=0; i<list.length; ++i) {
-		if (upcaseFirst(list[i]) == this.value.substring(0,n)) { return list[i]; }
-	}
-	return '';
+	if (n<0) { return 0; } //mainspace
+	var namespaceId = mw.config.get('wgNamespaceIds')[this.value.substring(0,n).split(' ').join('_').toLowerCase()];
+	if (typeof namespaceId=='undefined') return 0; //mainspace
+	return namespaceId;
 };
 //<NOLITE>
 Title.prototype.talkPage=function() {
@@ -2429,23 +2432,23 @@ Title.prototype.isTalkPage=function() {
 	return false;
 };
 Title.prototype.toArticleFromTalkPage=function() {
-	var talkRegex=namespaceListToRegex(pg.ns.talkList);
-	var splitted=this.value.parenSplit(talkRegex);
-	if (splitted.length < 2 || splitted[0].length > 0) { this.value=null; return null; }
-	if (splitted[1]==pg.ns.talkList[0]) {
-		splitted[1]='';
-		this.value=splitted.join(':').substring(2).split(' ').join('_');
-		return this.value;
-	}
-	for (var i=1; i< pg.ns.talkList.length; ++i) {
-		if (splitted[1]==pg.ns.talkList[i] || splitted[1]==pg.ns.talkList[i].split(' ').join('_')) {
-			splitted[1]=pg.ns.withTalkList[i];
-			this.value= splitted.join(':').substring(1).split(' ').join('_');
+	//largely copy/paste from toTalkPage above.
+	if (this.value===null) { return null; }
+	
+	var namespaceId = this.namespaceId();
+	if (namespaceId>=0 && namespaceId % 2 == 1) //non-special and talk namespace
+	{
+		var localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId-1];
+		if (typeof localizedNamespace!=='undefined')
+		{
+			if (localizedNamespace==='') return this.stripNamespace();
+			this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
 			return this.value;
-		    }
+		}
 	}
+
 	this.value=null;
-	return this.value;
+	return null;
 };
 Title.prototype.articleFromTalkPage=function() {
 	var t=new Title(this.value);
@@ -2465,11 +2468,9 @@ Title.prototype.isIpUser=function() {
 Title.prototype.stripNamespace=function(){ // returns a string, not a Title
 	var n=this.value.indexOf(':');
 	if (n<0) { return this.value; }
-	var list=pg.ns.list;
-	for (var i=0; i<list.length; ++i) {
-		if (upcaseFirst(list[i]) == this.value.substring(0,n)) { return this.value.substring(n+1); }
-	}
-	return this.value;
+	var namespaceId = this.namespaceId();
+	if (typeof namespaceId==='undefined') return this.value;
+	return this.value.substring(n+1);
 };
 Title.prototype.setUtf=function(value){
 	if (!value) { this.value=''; return; }
@@ -2585,7 +2586,8 @@ function isValidImageName(str){ // extend as needed...
 }
 
 function isInStrippableNamespace(article) {
-	return ( findInArray( pg.ns.nonArticleList, article.namespace() ) > -1 );
+	//I believe that this method means to return whether the given article is in a namspace without subpages. Meaning, it's broken.
+	return ( article.namespace() !== '' );
 }
 
 function isInMainNamespace(article) { return !isInStrippableNamespace(article); }
@@ -3464,7 +3466,7 @@ function makeFixDab(data, navpop) {
 
 function makeFixDabs(wikiText, navpop) {
 	if (getValueOf('popupFixDabs') && isDisambig(wikiText, navpop.article) &&
-	    Title.fromURL(location.href).namespace() != pg.ns.special &&
+	    Title.fromURL(location.href).namespaceId() != pg.nsSpecialId &&
 	    navpop.article.talkPage() ) {
 		setPopupHTML(makeFixDab(wikiText, navpop), 'popupFixDab', navpop.idNumber);
 	}
@@ -3898,8 +3900,14 @@ Previewmaker.prototype.killTables = function () {
    @private
 */
 Previewmaker.prototype.killImages = function () {
+	var forbiddenNamespaceAliases = [];
+	jQuery.each(mw.config.get('wgNamespaceIds'), function(_localizedNamespaceLc, _namespaceId) {
+		if (_namespaceId!=pg.nsImageId && _namespaceId!=pg.nsCategoryId) return;
+		forbiddenNamespaceAliases.push(_localizedNamespaceLc.split(' ').join('[ _]')); //todo: escape regexp fragments!
+	});
+	
 	// images and categories are a nono
-	this.kill(RegExp('[[][[]\\s*(Image|File|' + pg.ns.image + '|' + pg.ns.category + ')\\s*:', 'i'),
+	this.kill(RegExp('[[][[]\\s*(' + forbiddenNamespaceAliases.join('|') + ')\\s*:', 'i'),
 		  /\]\]\s*/, '[', ']');
 };
 /**
@@ -4048,8 +4056,8 @@ Previewmaker.prototype.killBadWhitespace = function() {
    @private
 */
 Previewmaker.prototype.makePreview = function() {
-	if (this.owner.article.namespace()!=pg.ns.template &&
-				this.owner.article.namespace()!=pg.ns.image ) {
+	if (this.owner.article.namespaceId()!=pg.nsTemplateId &&
+				this.owner.article.namespaceId()!=pg.nsImageId ) {
 		this.killComments();
 		this.killDivs();
 		this.killGalleries();
@@ -4145,7 +4153,7 @@ function previewSteps(txt) {
 	txt=txt.substring(0,10000);
 	var base=pg.wiki.articlebase + Title.fromURL(document.location.href).urlString();
 	var p=new Previewmaker(txt, base, pg.current.link.navpopup);
-	if (this.owner.article.namespace() != pg.ns.template) {
+	if (this.owner.article.namespaceId() != pg.nsTemplateId) {
 		p.killComments(); if (!confirm('done killComments(). Continue?\n---\n' + p.data)) { return; }
 		p.killDivs(); if (!confirm('done killDivs(). Continue?\n---\n' + p.data)) { return; }
 		p.killGalleries(); if (!confirm('done killGalleries(). Continue?\n---\n' + p.data)) { return; }
@@ -4361,9 +4369,9 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			var user=h[i]['user'];
 			if( typeof h[i]['userhidden'] == "undefined" ) {
 				if( pg.re.ipUser.test(user) ) {
-					col3url=pg.wiki.titlebase + pg.ns.special + ':Contributions&target=' + new Title(user).urlString();
+					col3url=pg.wiki.titlebase + mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] + ':Contributions&target=' + new Title(user).urlString();
 				} else {
-					col3url=pg.wiki.titlebase + pg.ns.user + ':' + new Title(user).urlString();
+					col3url=pg.wiki.titlebase + mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + new Title(user).urlString();
 				}
 				col3txt=escapeQuotesHTML(user);
 			} else {
@@ -4684,6 +4692,7 @@ function popupsInsertImage(id, navpop, download) {
 	try {
 		var jsObj=getJsObj(download.data);
 		var imagepage=anyChild(jsObj.query.pages);
+		if (typeof imagepage.imageinfo === 'undefined') return;
 		var imageinfo = imagepage.imageinfo[0];
 	} catch (someError) {
 		log( "popupsInsertImage failed :(" );
@@ -4714,7 +4723,7 @@ function popupsInsertImage(id, navpop, download) {
     // Determine the action of the surrouding imagelink.
 	switch (getValueOf('popupThumbAction')) {
 	case 'imagepage':
-		if (pg.current.article.namespace()!=pg.ns.image) {
+		if (pg.current.article.namespaceId()!=pg.nsImageId) {
 			a.href=imageinfo.descriptionurl;
 			// FIXME: unreliable pg.idNumber
 			popTipsSoonFn('popupImage' + id)();
@@ -4764,7 +4773,7 @@ function getValidImageFromWikiText(wikiText) {
 	}
 	pg.re.image.lastIndex=0;
 	if (!matched) { return null; }
-	return pg.ns.image+':'+upcaseFirst(matched);
+	return mw.config.get('wgFormattedNamespaces')[pg.nsImageId]+':'+upcaseFirst(matched);
 }
 
 function removeMatchesUnless(str, re1, parencount, re2) {
@@ -4783,124 +4792,16 @@ function removeMatchesUnless(str, re1, parencount, re2) {
 // Set up namespaces and other non-strings.js localization
 // (currently that means redirs too)
 
-// Put the right namespace list into pg.ns.list, based on pg.wiki.lang
-// Default to english if nothing seems to fit
-function setNamespaceList() {
-	var m="Media";
-	var list = [m, "Special", "Talk", "User", "User talk", "Wikipedia", "Wikipedia talk", "File", "File talk", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk", "Portal", "Portal talk"];
-	var nsIndex = { '': 0, 'Special': 1,
-			'Talk': 2, 'User': 3, 'User talk': 4, 'Wikipedia': 5,
-			'Wikipedia talk': 6, 'Image': 7, 'File': 7, 'Image talk': 8, 'File talk' : 8, 'MediaWiki': 9,
-			'MediaWiki talk': 10, 'Template': 11, 'Template talk': 12,
-			'Help': 13, 'Help talk': 14, 'Category': 15, 'Category talk':16,
-			'Portal': 17, 'Portal talk': 18};
-	var nsLists = {
-//<NOLITE>
-		"af": [m, "Spesiaal", "Bespreking", "Gebruiker", "Gebruikerbespreking", "Wikipedia", "Wikipediabespreking", "Beeld", "Beeldbespreking", "MediaWiki", "MediaWikibespreking", "Sjabloon", "Sjabloonbespreking", "Hulp", "Hulpbespreking", "Kategorie", "Kategoriebespreking"],
-		"als": [m, "Spezial", "Diskussion", "Benutzer", "Benutzer Diskussion", "Wikipedia", "Wikipedia Diskussion", "Bild", "Bild Diskussion", "MediaWiki", "MediaWiki Diskussion", "Vorlage", "Vorlage Diskussion", "Hilfe", "Hilfe Diskussion", "Kategorie", "Kategorie Diskussion"],
-		"ar": ["ملف", "خاص", "نقاش", "مستخدم", "نقاش المستخدم", "ويكيبيديا", "نقاش ويكيبيديا", "صورة", "نقاش الصورة", "ميدياويكي", "نقاش ميدياويكي", "Template", "نقاش Template", "مساعدة", "نقاش المساعدة", "تصنيف", "نقاش التصنيف"],
-		"ast": [m, "Especial", "Discusión", "Usuariu", "Usuariu discusión", "Uiquipedia", "Uiquipedia discusión", "Imaxen", "Imaxen discusión", "MediaWiki", "MediaWiki discusión", "Plantilla", "Plantilla discusión", "Ayuda", "Ayuda discusión", "Categoría", "Categoría discusión"],
-		"be": ["Мэдыя", "Спэцыяльныя", "Абмеркаваньне", "Удзельнік", "Гутаркі ўдзельніка", "Вікіпэдыя", "Абмеркаваньне Вікіпэдыя", "Выява", "Абмеркаваньне выявы", "MediaWiki", "Абмеркаваньне MediaWiki", "Шаблён", "Абмеркаваньне шаблёну", "Дапамога", "Абмеркаваньне дапамогі", "Катэгорыя", "Абмеркаваньне катэгорыі"],
-		"bg": ["Медия", "Специални", "Беседа", "Потребител", "Потребител беседа", "Уикипедия", "Уикипедия беседа", "Картинка", "Картинка беседа", "МедияУики", "МедияУики беседа", "Шаблон", "Шаблон беседа", "Помощ", "Помощ беседа", "Категория", "Категория беседа"],
-		"bm": [m, "Special", "Discuter", "Utilisateur", "Discussion Utilisateur", "Wikipedia", "Discussion Wikipedia", "Image", "Discussion Image", "MediaWiki", "Discussion MediaWiki", "Modèle", "Discussion Modèle", "Aide", "Discussion Aide", "Catégorie", "Discussion Catégorie"],
-		"bn": ["বিশেষ", "আলাপ", "ব্যবহারকারী", "ব্যবহারকারী আলাপ", "উইকিপেডিয়া", "উইকিপেডিয়া আলাপ", "চিত্র", "চিত্র আলাপ", "MediaWik i আলাপ", m, "MediaWiki", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"br": [m, "Dibar", "Kaozeal", "Implijer", "Kaozeadenn Implijer", "Wikipedia", "Kaozeadenn Wikipedia", "Skeudenn", "Kaozeadenn Skeudenn", "MediaWiki", "Kaozeadenn MediaWiki", "Patrom", "Kaozeadenn Patrom", "Skoazell", "Kaozeadenn Skoazell", "Rummad", "Kaozeadenn Rummad"],
-		"ca": [m, "Especial", "Discussió", "Usuari", "Usuari Discussió", "Viquipèdia", "Viquipèdia Discussió", "Imatge", "Imatge Discussió", "MediaWiki", "MediaWiki Discussió", "Template", "Template Discussió", "Ajuda", "Ajuda Discussió", "Categoria", "Categoria Discussió"],
-		"cs": ["Média", "Speciální", "Diskuse", "Wikipedista", "Wikipedista diskuse", "Wikipedie", "Wikipedie diskuse", "Soubor", "Soubor diskuse", "MediaWiki", "MediaWiki diskuse", "Šablona", "Šablona diskuse", "Nápověda", "Nápověda diskuse", "Kategorie", "Kategorie diskuse"],
-		"csb": [m, "Specjalnô", "Diskùsëjô", "Brëkòwnik", "Diskùsëjô brëkòwnika", "Wiki", "Diskùsëjô Wiki", "Òbrôzk", "Diskùsëjô òbrôzków", "MediaWiki", "Diskùsëjô MediaWiki", "Szablóna", "Diskùsëjô Szablónë", "Pòmòc", "Diskùsëjô Pòmòcë", "Kategòrëjô", "Diskùsëjô Kategòrëji"],
-		"cv": ["Медиа", "Ятарлă", "Сӳтсе явасси", "Хутшăнакан", "Хутшăнаканăн канашлу страници", "Wikipedia", "0", "Ӳкерчĕк", "Ӳкерчĕке сӳтсе явмалли", "MediaWiki", "MediaWiki сӳтсе явмалли", "Шаблон", "Шаблона сӳтсе явмалли", "Пулăшу", "Пулăшăва сӳтсе явмалли", "Категори", "Категорине сӳтсе явмалли"],
-		"cy": [m, "Arbennig", "Sgwrs", "Defnyddiwr", "Sgwrs Defnyddiwr", "Wicipedia", "Sgwrs Wicipedia", "Delwedd", "Sgwrs Delwedd", "MediaWiki", "Sgwrs MediaWiki", "Nodyn", "Sgwrs Nodyn", "Help", "Help talk", "Category", "Category talk"],
-		"da": [m, "Speciel", "Diskussion", "Bruger", "Brugerdiskussion", "Wikipedia", "Wikipedia-diskussion", "Billede", "Billeddiskussion", "MediaWiki", "MediaWiki-diskussion", "Skabelon", "Skabelondiskussion", "Hjælp", "Hjælpdiskussion", "Kategori", "Kategoridiskussion", "Portal", "Portaldiskussion"],
-		"de": [m, "Spezial", "Diskussion", "Benutzer", "Benutzer Diskussion", "Wikipedia", "Wikipedia Diskussion", "Bild", "Bild Diskussion", "MediaWiki", "MediaWiki Diskussion", "Vorlage", "Vorlage Diskussion", "Hilfe", "Hilfe Diskussion", "Kategorie", "Kategorie Diskussion", "Portal", "Portal Diskussion"],
-		"el": ["Μέσον", "Ειδικό", "Συζήτηση", "Χρήστης", "Συζήτηση χρήστη", "Βικιπαίδεια", "Βικιπαίδεια συζήτηση", "Εικόνα", "Συζήτηση εικόνας", "MediaWiki", "MediaWiki talk", "Πρότυπο", "Συζήτηση προτύπου", "Βοήθεια", "Συζήτηση βοήθειας", "Κατηγορία", "Συζήτηση κατηγορίας"],
-		"eo": [m, "Speciala", "Diskuto", "Uzanto", "Uzanta diskuto", "Vikipedio", "Vikipedio diskuto", "Dosiero", "Dosiera diskuto", "MediaWiki", "MediaWiki diskuto", "Ŝablono", "Ŝablona diskuto", "Helpo", "Helpa diskuto", "Kategorio", "Kategoria diskuto"],
-		"es": [m, "Especial", "Discusión", "Usuario", "Usuario discusión", "Wikipedia", "Wikipedia discusión", "Archivo", "Archivo discusión", "MediaWiki", "MediaWiki discusión", "Plantilla", "Plantilla discusión", "Ayuda", "Ayuda discusión", "Categoría", "Categoría discusión"],
-		"et": ["Meedia", "Eri", "Arutelu", "Kasutaja", "Kasutaja arutelu", "Vikipeedia", "Vikipeedia arutelu", "Pilt", "Pildi arutelu", "MediaWiki", "MediaWiki arutelu", "Mall", "Malli arutelu", "Juhend", "Juhendi arutelu", "Kategooria", "Kategooria arutelu"],
-		"eu": [m, "Aparteko", "Eztabaida", "Lankide", "Lankide eztabaida", "Wikipedia", "Wikipedia eztabaida", "Irudi", "Irudi eztabaida", "MediaWiki", "MediaWiki eztabaida", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"fa": ["مدیا", "ویژه", "بحث", "کاربر", "بحث کاربر", "ویکی‌پدیا", "بحث ویکی‌پدیا", "تصویر", "بحث تصویر", "مدیاویکی", "بحث مدیاویکی", "الگو", "بحث الگو", "راهنما", "بحث راهنما", "رده", "بحث رده"],
-		"fi": [m, "Toiminnot", "Keskustelu", "Käyttäjä", "Keskustelu käyttäjästä", "Wikipedia", "Keskustelu Wikipediasta", "Kuva", "Keskustelu kuvasta", "MediaWiki", "MediaWiki talk", "Malline", "Keskustelu mallineesta", "Ohje", "Keskustelu ohjeesta", "Luokka", "Keskustelu luokasta"],
-		"fo": ["Miðil", "Serstakur", "Kjak", "Brúkari", "Brúkari kjak", "Wikipedia", "Wikipedia kjak", "Mynd", "Mynd kjak", "MidiaWiki", "MidiaWiki kjak", "Fyrimynd", "Fyrimynd kjak", "Hjálp", "Hjálp kjak", "Bólkur", "Bólkur kjak"],
-		"fr": [m, "Spécial", "Discuter", "Utilisateur", "Discussion Utilisateur", "Wikipédia", "Discussion Wikipédia", "Image", "Discussion Image", "MediaWiki", "Discussion MediaWiki", "Modèle", "Discussion Modèle", "Aide", "Discussion Aide", "Catégorie", "Discussion Catégorie", "Portail", "Discussion Portail"],
-		"fur": [m, "Speciâl", "Discussion", "Utent", "Discussion utent", "Vichipedie", "Discussion Vichipedie", "Figure", "Discussion figure", "MediaWiki", "Discussion MediaWiki", "Model", "Discussion model", "Jutori", "Discussion jutori", "Categorie", "Discussion categorie"],
-		"fy": [m, "Wiki", "Oerlis", "Meidogger", "Meidogger oerlis", "Wikipedy", "Wikipedy oerlis", "Ofbyld", "Ofbyld oerlis", "MediaWiki", "MediaWiki oerlis", "Berjocht", "Berjocht oerlis", "Hulp", "Hulp oerlis", "Kategory", "Kategory oerlis"],
-		"ga": ["Meán", "Speisialta", "Plé", "Úsáideoir", "Plé úsáideora", "Vicipéid", "Plé Vicipéide", "Íomhá", "Plé íomhá", "MediaWiki", "Plé MediaWiki", "Teimpléad", "Plé teimpléid", "Cabhair", "Plé cabhrach", "Catagóir", "Plé catagóire"],
-		"gl": [m, "Especial", "Conversa", "Usuario", "Conversa usuario", "Wikipedia", "Conversa Wikipedia", "Ficheiro", "Conversa ficheiro", "MediaWiki", "Conversa MediaWiki", "Modelo", "Conversa modelo", "Axuda", "Conversa axuda", "Categoría", "Conversa categoría", "Portal", "Portal talk"],
-		"gu": [m, "Special", "Talk", "User", "User talk", "વિકિપીડિયા", "વિકિપીડિયા talk", "Image", "Image talk", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"he": [m, "מיוחד", "שיחה", "משתמש", "שיחת משתמש", "ויקיפדיה", "שיחת ויקיפדיה", "תמונה", "שיחת תמונה", "MediaWiki", "שיחת MediaWiki", "תבנית", "שיחת תבנית", "עזרה", "שיחת עזרה", "קטגוריה", "שיחת קטגוריה"],
-		"hi": [m, "विशेष", "वार्ता", "सदस्य", "सदस्य वार्ता", "विकिपीडिया", "विकिपीडिया वार्ता", "चित्र", "चित्र वार्ता", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "श्रेणी", "श्रेणी वार्ता", "Help", "Help talk"],
-		"hr": ["Mediji", "Posebno", "Razgovor", "Suradnik", "Razgovor sa suradnikom", "Wikipedia", "Razgovor Wikipedia", "Slika", "Razgovor o slici", "MediaWiki", "MediaWiki razgovor", "Predložak", "Razgovor o predlošku", "Pomoć", "Razgovor o pomoći", "Kategorija", "Razgovor o kategoriji"],
-		"hu": [ "Média", "Speciális", "Vita", "Szerkesztő", "Szerkesztővita", "Wikipédia", "Wikipédia-vita", "Kép", "Képvita", "MediaWiki", "MediaWiki-vita", "Sablon", "Sablonvita", "Segítség", "Segítségvita", "Kategória", "Kategóriavita", "Portál", "Portálvita"],
-		"ia": [m, "Special", "Discussion", "Usator", "Discussion Usator", "Wikipedia", "Discussion Wikipedia", "Imagine", "Discussion Imagine", "MediaWiki", "Discussion MediaWiki", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"id": [m, "Istimewa", "Pembicaraan", "Pengguna", "Pembicaraan Pengguna", "Wikipedia", "Pembicaraan Wikipedia", "Berkas", "Pembicaraan Berkas", "MediaWiki", "Pembicaraan MediaWiki", "Templat", "Pembicaraan Templat", "Bantuan", "Pembicaraan Bantuan", "Kategori", "Pembicaraan Kategori", "Portal", "Pembicaraan Portal"],
-		"is": ["Miðill", "Kerfissíða", "Spjall", "Notandi", "Notandaspjall", "Wikipedia", "Wikipediaspjall", "Mynd", "Myndaspjall", "Melding", "Meldingarspjall", "Snið", "Sniðaspjall", "Hjálp", "Hjálparspjall", "Flokkur", "Flokkaspjall"],
-		"it": [m, "Speciale", "Discussione", "Utente", "Discussioni utente", "Wikipedia", "Discussioni Wikipedia", "File", "Discussioni file", "MediaWiki", "Discussioni MediaWiki", "Template", "Discussioni template", "Aiuto", "Discussioni aiuto", "Categoria", "Discussioni categoria", "Portale", "Discussioni portale", "Progetto", "Discussioni progetto"],
-		"ja": [m, "特別", "ノート", "利用者", "利用者‐会話", "Wikipedia", "Wikipedia‐ノート", "画像", "画像‐ノート", "MediaWiki", "MediaWiki‐ノート", "Template", "Template‐ノート", "Help", "Help‐ノート", "Category", "Category‐ノート"],
-		"ka": ["მედია", "სპეციალური", "განხილვა", "მომხმარებელი", "მომხმარებელი განხილვა", "ვიკიპედია", "ვიკიპედია განხილვა", "სურათი", "სურათი განხილვა", "მედიავიკი", "მედიავიკი განხილვა", "თარგი", "თარგი განხილვა", "დახმარება", "დახმარება განხილვა", "კატეგორია", "კატეგორია განხილვა"],
-		"ko": [m, "특수기능", "토론", "사용자", "사용자토론", "위키백과", "위키백과토론", "그림", "그림토론", "분류", "분류토론", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk"],
-		"ku": ["Medya", "Taybet", "Nîqaş", "Bikarhêner", "Bikarhêner nîqaş", "Wîkîpediya", "Wîkîpediya nîqaş", "Wêne", "Wêne nîqaş", "MediaWiki", "MediaWiki nîqaş", "Şablon", "Şablon nîqaş", "Alîkarî", "Alîkarî nîqaş", "Kategorî", "Kategorî nîqaş"],
-		"la": ["Specialis", "Disputatio", "Usor", "Disputatio Usoris", "Vicipaedia", "Disputatio Vicipaediae", "Imago", "Disputatio Imaginis", "MediaWiki", "Disputatio MediaWiki", "Formula", "Disputatio Formulae", "Auxilium", "Disputatio Auxilii", "Categoria", "Disputatio Categoriae", m],
-		"li": [m, "Speciaal", "Euverlik", "Gebroeker", "Euverlik gebroeker", "Wikipedia", "Euverlik Wikipedia", "Aafbeilding", "Euverlik afbeelding", "MediaWiki", "Euverlik MediaWiki", "Sjabloon", "Euverlik sjabloon", "Help", "Euverlik help", "Kategorie", "Euverlik kategorie"],
-		"lt": ["Medija", "Specialus", "Aptarimas", "Naudotojas", "Naudotojo aptarimas", "Wikipedia", "Wikipedia aptarimas", "Vaizdas", "Vaizdo aptarimas", "MediaWiki", "MediaWiki aptarimas", "Šablonas", "Šablono aptarimas", "Pagalba", "Pagalbos aptarimas", "Kategorija", "Kategorijos aptarimas"],
-		"mk": ["Медија", "Специјални", "Разговор", "Корисник", "Корисник разговор", "Wikipedia", "Wikipedia разговор", "Слика", "Слика разговор", "МедијаВики", "МедијаВики разговор", "Шаблон", "Шаблон разговор", "Помош", "Помош разговор", "Категорија", "Категорија разговор"],
-		"ms": [m, "Istimewa", "Perbualan", "Pengguna", "Perbualan Pengguna", "Wikipedia", "Perbualan Wikipedia", "Imej", "Imej Perbualan", "MediaWiki", "MediaWiki Perbualan", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"mt": [m, "Special", "Talk", "User", "User talk", "Wikipedija", "Wikipedija talk", "Image", "Image talk", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"nap": [m, "Speciale", "Discussione", "Utente", "Discussioni utente", "Wikipedia", "Discussioni Wikipedia", "Immagine", "Discussioni immagine", "MediaWiki", "Discussioni MediaWiki", "Template", "Discussioni template", "Aiuto", "Discussioni aiuto", "Categoria", "Discussioni categoria"],
-		"nds": [m, "Spezial", "Diskuschoon", "Bruker", "Bruker Diskuschoon", "Wikipedia", "Wikipedia Diskuschoon", "Bild", "Bild Diskuschoon", "MediaWiki", "MediaWiki Diskuschoon", "Vörlaag", "Vörlaag Diskuschoon", "Hülp", "Hülp Diskuschoon", "Kategorie", "Kategorie Diskuschoon"],
-		"nl": [m, "Speciaal", "Overleg", "Gebruiker", "Overleg gebruiker", "Wikipedia", "Overleg Wikipedia", "Bestand", "Overleg bestand", "MediaWiki", "Overleg MediaWiki", "Sjabloon", "Overleg sjabloon", "Help", "Overleg help", "Categorie", "Overleg categorie"],
-		"nn": ["Filpeikar", "Spesial", "Diskusjon", "Brukar", "Brukardiskusjon", "Wikipedia", "Wikipedia-diskusjon", "Fil", "Fildiskusjon", "MediaWiki", "MediaWiki-diskusjon", "Mal", "Maldiskusjon", "Hjelp", "Hjelpdiskusjon", "Kategori", "Kategoridiskusjon"],
-		"no": ["Medium", "Spesial", "Diskusjon", "Bruker", "Brukerdiskusjon", "Wikipedia", "Wikipedia-diskusjon", "Bilde", "Bildediskusjon", "MediaWiki", "MediaWiki-diskusjon", "Mal", "Maldiskusjon", "Hjelp", "Hjelpdiskusjon", "Kategori", "Kategoridiskusjon"],
-		"nv": [m, "Special", "Naaltsoos baa yinísht'į́", "Choinish'įįhí", "Choinish'įįhí baa yinísht'į́", "Wikiibíídiiya", "Wikiibíídiiya baa yinísht'į́", "E'elyaaígíí", "E'elyaaígíí baa yinísht'į́", "MediaWiki", "MediaWiki baa yinísht'į́", "Template", "Template talk", "Aná'álwo'", "Aná'álwo' baa yinísht'į́", "T'ááłáhági át'éego", "T'ááłáhági át'éego baa yinísht'į́"],
-		"oc": ["Especial", "Discutir", "Utilisator", "Discutida Utilisator", "Oiquipedià", "Discutida Oiquipedià", "Image", "Discutida Image", "MediaWiki", "MediaWiki talk", "Template", "Template talk", m, "Help", "Help talk", "Category", "Category talk"],
-		"os": [m, "Сæрмагонд", "Дискусси", "Архайæг", "Архайæджы дискусси", "Wikipedia", "0", "Ныв", "Нывы тыххæй дискусси", "MediaWiki", "Дискусси MediaWiki", "Шаблон", "Шаблоны тыххæй дискусси", "Æххуыс", "Æххуысы тыххæй дискусси", "Категори", "Категорийы тыххæй дискусси"],
-		"pa": ["ਮੀਡੀਆ", "ਖਾਸ", "ਚਰਚਾ", "ਮੈਂਬਰ", "ਮੈਂਬਰ ਚਰਚਾ", "Wikipedia", "Wikipedia ਚਰਚਾ", "ਤਸਵੀਰ", "ਤਸਵੀਰ ਚਰਚਾ", "ਮੀਡੀਆਵਿਕਿ", "ਮੀਡੀਆਵਿਕਿ ਚਰਚਾ", "ਨਮੂਨਾ", "ਨਮੂਨਾ ਚਰਚਾ", "ਮਦਦ", "ਮਦਦ ਚਰਚਾ", "ਸ਼੍ਰੇਣੀ", "ਸ਼੍ਰੇਣੀ ਚਰਚਾ"],
-		"pl": [m, "Specjalna", "Dyskusja", "Wikipedysta", "Dyskusja wikipedysty", "Wikipedia", "Dyskusja Wikipedii", "Plik", "Dyskusja pliku", "MediaWiki", "Dyskusja MediaWiki", "Szablon", "Dyskusja szablonu", "Pomoc", "Dyskusja pomocy", "Kategoria", "Dyskusja kategorii", "Portal", "Dyskusja portalu","Wikiprojekt","Dyskusja Wikiprojektu"],
-		"pt": [m, "Especial", "Discussão", "Usuário", "Usuário Discussão", "Wikipédia", "Wikipédia Discussão", "Ficheiro", "Ficheiro Discussão", "MediaWiki", "MediaWiki Discussão", "Predefinição", "Predefinição Discussão", "Ajuda", "Ajuda Discussão", "Categoria", "Categoria Discussão"],
-		"ro": [m, "Special", "Discuţie", "Utilizator", "Discuţie Utilizator", "Wikipedia", "Discuţie Wikipedia", "Imagine", "Discuţie Imagine", "MediaWiki", "Discuţie MediaWiki", "Format", "Discuţie Format", "Ajutor", "Discuţie Ajutor", "Categorie", "Discuţie Categorie"],
-		"ru": ["Медиа", "Служебная", "Обсуждение", "Участник", "Обсуждение участника", "Википедия", "Обсуждение Википедии", "Изображение", "Обсуждение изображения", "MediaWiki", "Обсуждение MediaWiki", "Шаблон", "Обсуждение шаблона", "Справка", "Обсуждение справки", "Категория", "Обсуждение категории"],
-		"sc": ["Speciale", "Contièndha", "Utente", "Utente discussioni", "Wikipedia", "Wikipedia discussioni", "Immàgini", "Immàgini contièndha", m, "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"sk": ["Médiá", "Špeciálne", "Diskusia", "Redaktor", "Diskusia s redaktorom", "Wikipédia", "Diskusia k Wikipédii", "Obrázok", "Diskusia k obrázku", "MediaWiki", "Diskusia k MediaWiki", "Šablóna", "Diskusia k šablóne", "Pomoc", "Diskusia k pomoci", "Kategória", "Diskusia ku kategórii"],
-		"sl": [m, "Posebno", "Pogovor", "Uporabnik", "Uporabniški pogovor", "Wikipedija", "Pogovor k Wikipediji", "Slika", "Pogovor k sliki", "MediaWiki", "MediaWiki talk", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"sq": [m, "Speciale", "Diskutim", "Përdoruesi", "Përdoruesi diskutim", "Wikipedia", "Wikipedia diskutim", "Figura", "Figura diskutim", "MediaWiki", "MediaWiki diskutim", "Stampa", "Stampa diskutim", "Ndihmë", "Ndihmë diskutim", "Category", "Category talk"],
-		"sr": [m, "Посебно", "Разговор", "Корисник", "Разговор са корисником", "Википедија", "Разговор о Википедији", "Слика", "Разговор о слици", "МедијаВики", "Разговор о МедијаВикију", "Шаблон", "Разговор о шаблону", "Помоћ", "Разговор о помоћи", "Категорија", "Разговор о категорији", "Портал", "Разговор о порталу"],
-		"sv": [m, "Special", "Diskussion", "Användare", "Användardiskussion", "Wikipedia", "Wikipediadiskussion", "Bild", "Bilddiskussion", "MediaWiki", "MediaWiki diskussion", "Mall", "Malldiskussion", "Hjälp", "Hjälp diskussion", "Kategori", "Kategoridiskussion"],
-		"ta": ["ஊடகம்", "சிறப்பு", "பேச்சு", "பயனர்", "பயனர் பேச்சு", "Wikipedia", "Wikipedia பேச்சு", "படிமம்", "படிமப் பேச்சு", "மீடியாவிக்கி", "மீடியாவிக்கி பேச்சு", "வார்ப்புரு", "வார்ப்புரு பேச்சு", "உதவி", "உதவி பேச்சு", "பகுப்பு", "பகுப்பு பேச்சு"],
-		"th": [m, "พิเศษ", "พูดคุย", "ผู้ใช้", "คุยเกี่ยวกับผู้ใช้", "Wikipedia", "Wikipedia talk", "ภาพ", "คุยเกี่ยวกับภาพ", "MediaWiki", "คุยเกี่ยวกับ MediaWiki", "Template", "Template talk", "Help", "Help talk", "Category", "Category talk"],
-		"tlh": ["Doch", "le'", "ja'chuq", "lo'wI'", "lo'wI' ja'chuq", "wIqIpe'DIya", "wIqIpe'DIya ja'chuq", "nagh beQ", "nagh beQ ja'chuq", "MediaWiki", "MediaWiki ja'chuq", "chen'ay'", "chen'ay' ja'chuq", "QaH", "QaH ja'chuq", "Segh", "Segh ja'chuq"],
-		"tr": [m, "Özel", "Tartışma", "Kullanıcı", "Kullanıcı mesaj", "Vikipedi", "Vikipedi tartışma", "Resim", "Resim tartışma", "MedyaViki", "MedyaViki tartışma", "Şablon", "Şablon tartışma", "Yardım", "Yardım tartışma", "Kategori", "Kategori tartışma"],
-		"tt": [m, "Maxsus", "Bäxäs", "Äğzä", "Äğzä bäxäse", "Wikipedia", "Wikipedia bäxäse", "Räsem", "Räsem bäxäse", "MediaWiki", "MediaWiki bäxäse", "Ürnäk", "Ürnäk bäxäse", "Yärdäm", "Yärdäm bäxäse", "Törkem", "Törkem bäxäse"],
-		"uk": ["Медіа", "Спеціальні", "Обговорення", "Користувач", "Обговорення користувача", "Wikipedia", "Обговорення Wikipedia", "Зображення", "Обговорення зображення", "MediaWiki", "Обговорення MediaWiki", "Шаблон", "Обговорення шаблону", "Довідка", "Обговорення довідки", "Категорія", "Обговорення категорії"],
-		"vi": ["Phương tiện", "Đặc biệt", "Thảo luận", "Thành viên", "Thảo luận Thành viên", "Wikipedia", "Thảo luận Wikipedia", "Hình", "Thảo luận Hình", "MediaWiki", "Thảo luận MediaWiki", "Tiêu bản", "Thảo luận Tiêu bản", "Trợ giúp", "Thảo luận Trợ giúp", "Thể loại", "Thảo luận Thể loại"],
-		"wa": [m, "Sipeciås", "Copene", "Uzeu", "Uzeu copene", "Wikipedia", "Wikipedia copene", "Imådje", "Imådje copene", "MediaWiki", "MediaWiki copene", "Modele", "Modele copene", "Aidance", "Aidance copene", "Categoreye", "Categoreye copene"]
-//</NOLITE>
-	};
-	pg.ns.list = nsLists[pg.wiki.lang] || list;
-	pg.ns.index = nsIndex;
-}
 
 function namespaceListToRegex(list) {return RegExp('^('+list.join('|').split(' ').join('[ _]')+'):');};
-// function setNamespaceList is ugly as sin, moved to later in the code
 
 function setNamespaces() {
-	setNamespaceList();
-	pg.ns.withTalkList=[null]; // NB root (article) corresponds with this entry, null
-	pg.ns.talkList=[pg.ns.list[2]];
-
-	// if the number of namespaces changes then this will have to be changed
-	// maybe the easiest way is to specify the arrays by hand as in the comments following the loop
-
-	for (var i=3; i+1<pg.ns.list.length; i=i+2) {
-		pg.ns.withTalkList.push(pg.ns.list[i]);
-		pg.ns.talkList.push(pg.ns.list[i+1]);
-	}
-
-	// ALERT! SILLY HARDCODED VALUES FOLLOW!
-	pg.ns.special   = pg.ns.list[pg.ns.index.Special];
-	pg.ns.image     = pg.ns.list[pg.ns.index.File];
-	pg.ns.user      = pg.ns.list[pg.ns.index.User];
-	pg.ns.usertalk  = pg.ns.list[pg.ns.index['User talk']];
-	pg.ns.category  = pg.ns.list[pg.ns.index.Category];
-	pg.ns.template  = pg.ns.list[pg.ns.index.Template];
-	pg.ns.nonArticleList=pg.ns.list.slice(0,2).concat(pg.ns.list.slice(2));
+	pg.nsSpecialId   = -1;
+	pg.nsImageId     = 6;
+	pg.nsUserId      = 2;
+	pg.nsUsertalkId  = 3;
+	pg.nsCategoryId  = 14;
+	pg.nsTemplateId  = 10;
 }
 
 
@@ -4955,23 +4856,24 @@ function setInterwiki() {
 	}
 }
 
-function nsRe(label) {
-	var l=upcaseFirst(label);
-	return nsRegexString(pg.ns.list[pg.ns.index[l]], l);
+// return a regexp pattern matching all variants to write the given namespace
+function nsRe(namespaceId) {
+	var imageNamespaceVariants = [];
+	jQuery.each(mw.config.get('wgNamespaceIds'), function(_localizedNamespaceLc, _namespaceId) {
+		if (_namespaceId!=namespaceId) return;
+		//todo: escape regexp fragments!
+		_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);
+		imageNamespaceVariants.push(_localizedNamespaceLc.split(' ').join('[ _]'));
+		imageNamespaceVariants.push(encodeURI(_localizedNamespaceLc));
+	});
+
+	return '(?:' + imageNamespaceVariants.join('|') + ')';
 }
 
 function nsReImage() {
-	var str = pg.ns.list[pg.ns.index["File"]];
-	return '(?:' + str + '|' + encodeURI(str) + '|' + upcaseFirst(str) + '|Image|' + upcaseFirst('Image') + ')';
+	return nsRe(pg.nsImageId);
 }
 
-function nsRegexString(str, extra) {
-	return '(?:' + str + '|' + encodeURI(str) + (extra ? '|' + extra : '') + ')';
-}
-
-function nsRegex(str, extra) {
-	return RegExp(nsRegexString(str, extra));
-}
 // ENDFILE: namespaces.js
 // STARTFILE: selpop.js
 //<NOLITE>
@@ -5896,10 +5798,10 @@ function setMainRegex() {
 
 function setRegexps() {
 	setMainRegex();
-	var sp=nsRe('Special');
+	var sp=nsRe(pg.nsSpecialId);
 	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9])') ;
-	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + pg.ns.user+':)(.*)') ;
-	pg.re.email     =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'     + '(&target=|/|/(?:' + pg.ns.user+':)?)(.*)') ;
+	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)(.*)') ;
+	pg.re.email     =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'     + '(&target=|/|/(?:' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)?)(.*)') ;
 	pg.re.backlinks =RegExp('(title=|/)'  + sp + '(?:%3A|:)WhatLinksHere' + '(&target=|/)([^&]*)');
 
 //<NOLITE>
@@ -5915,11 +5817,11 @@ function setRegexps() {
 			     '([^|]*?)(?:\\]\\])? *[|]? *\\n', 'img') ;
 	pg.re.imageBracketCount = 6;
 
-	pg.re.category = RegExp('\\[\\[' +nsRe('Category') +
+	pg.re.category = RegExp('\\[\\[' +nsRe(pg.nsCategoryId) +
 				': *([^|\\]]*[^|\\] ]) *', 'i');
 	pg.re.categoryBracketCount = 1;
 
-	pg.re.ipUser=RegExp('('+nsRe('User')+':)?' +
+	pg.re.ipUser=RegExp('('+nsRe(pg.nsUserId)+':)?' +
 			    '((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\.){3}' +
 			    '(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])');
 
@@ -6323,7 +6225,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 
 	case 'delete':
 	this.print=wikiLink; this.action='delete';
-	if (this.article.namespace()==pg.ns.image) {
+	if (this.article.namespaceId()==pg.nsImageId) {
 	    var img=this.article.stripNamespace();
 	    this.action+='&image='+img;
 	}
@@ -6944,7 +6846,7 @@ function popupMenuLink(l) {
 function specialLink(l) {
 	// properties: article, specialpage, text, sep
 	if (typeof l.specialpage=='undefined'||!l.specialpage) return null;
-	var base = pg.wiki.titlebase +  pg.ns.special+':'+l.specialpage;
+	var base = pg.wiki.titlebase +  mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId]+':'+l.specialpage;
 	if (typeof l.sep == 'undefined' || l.sep===null) l.sep='&target=';
 	var article=l.article.urlString({keepSpaces: l.specialpage=='Search'});
 	var hint=popupString(l.specialpage+'Hint');
@@ -7671,7 +7573,6 @@ function tprintf(str,subs) {
 ////////////////////////////////////////////////////////////////////
 // Run things
 ////////////////////////////////////////////////////////////////////
-var popupVersion="en:MediaWiki:Gadget-popups.js " + /*/{{subst:Selfsubst/now string|js|/*/ "2011-06-08 13:34:17 (UTC)" /*/}}/*/;
 
 hookEvent('load', setupPopups);
 addOnloadHook(autoEdit);
