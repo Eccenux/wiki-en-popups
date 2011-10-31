@@ -2399,7 +2399,7 @@ Title.prototype.toTalkPage=function() {
 		var localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId+1];
 		if (typeof localizedNamespace!=='undefined')
 		{
-			if (localizedNamespace==='') return this.stripNamespace();
+			if (localizedNamespace==='') return this.value = this.stripNamespace();
 			this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
 			return this.value;
 		}
@@ -2441,7 +2441,7 @@ Title.prototype.toArticleFromTalkPage=function() {
 		var localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId-1];
 		if (typeof localizedNamespace!=='undefined')
 		{
-			if (localizedNamespace==='') return this.stripNamespace();
+			if (localizedNamespace==='') return this.value = this.stripNamespace();
 			this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
 			return this.value;
 		}
