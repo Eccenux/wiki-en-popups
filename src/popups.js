@@ -1476,8 +1476,8 @@ function setupLivePreview() {
 		articles: pg.wiki.articlePath + '/',
 		// Only used for Insta previews with images. (not in popups)
 		math: '/math/',
-		images: 'http://upload.wikimedia.org/wikipedia/en/', // FIXME ( window.getImageUrlStart ? getImageUrlStart(pg.wiki.hostname) : ''),
-		images_fallback: 'http://upload.wikimedia.org/wikipedia/commons/',
+		images: '//upload.wikimedia.org/wikipedia/en/', // FIXME ( window.getImageUrlStart ? getImageUrlStart(pg.wiki.hostname) : ''),
+		images_fallback: '//upload.wikimedia.org/wikipedia/commons/',
 		magnify_icon: 'skins/common/images/magnify-clip.png'
 	    },
 
@@ -1494,7 +1494,7 @@ function setupLivePreview() {
     with (Insta.conf) {
 	user.name = user.name || 'Wikipedian'
 	user.signature = '[['+locale.user+':'+user.name+'|'+user.name+']]'
-	//paths.images = 'http://upload.wikimedia.org/wikipedia/' + wiki.lang + '/'
+	//paths.images = '//upload.wikimedia.org/wikipedia/' + wiki.lang + '/'
     }
 
     // define constants
@@ -7011,8 +7011,8 @@ function editCounterLink(l) {
 	var uN=l.article.userName();
 	var tool=getValueOf('popupEditCounterTool');
 	var url;
-	var soxredToolUrl='http://toolserver.org/~soxred93/count/index.php?name=$1&lang=$2&wiki=$3';
-	var kateToolUrl='http://toolserver.org/~$3/cgi-bin/Tool1/wannabe_kate?username=$1&site=en.wikipedia.org&$2';
+	var soxredToolUrl='//toolserver.org/~soxred93/count/index.php?name=$1&lang=$2&wiki=$3';
+	var kateToolUrl='//toolserver.org/~$3/cgi-bin/Tool1/wannabe_kate?username=$1&site=en.wikipedia.org&$2';
 
 	switch(tool) {
 	case 'custom':
@@ -7057,7 +7057,7 @@ function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
         var theWiki=pg.wiki.hostname.split('.');
-        var base='http://toolserver.org/~soxred93/articleinfo/index.php?&uselang=' + wgUserLanguage +
+        var base='//toolserver.org/~soxred93/articleinfo/index.php?&uselang=' + wgUserLanguage +
             'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article='
 	return generalNavLink({url:base+article.urlString(),
 				title: tprintf('editorListHint', [article]),
