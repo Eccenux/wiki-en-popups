@@ -6219,7 +6219,9 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'deletelog':      this.print=specialLink; this.specialpage='Log'; this.sep='&type=delete&page='; break;
 	case 'userSpace':      this.print=specialLink; this.specialpage='PrefixIndex'; this.sep='&namespace=2&prefix='; break;
 	case 'search':         this.print=specialLink; this.specialpage='Search'; this.sep='&fulltext=Search&search='; break;
-	case 'history': case 'historyfeed': case 'unwatch': case 'watch':
+	case 'unwatch': case 'watch':
+	this.print=magicWatchLink; this.action=this.id; break;
+	case 'history': case 'historyfeed': 
 	case 'unprotect': case 'protect':
 	this.print=wikiLink; this.action=this.id; break;
 
@@ -6712,7 +6714,7 @@ function wikiLink(l) {
 	}
 
 	return titledWikiLink({article: l.article, action: l.action, text: l.text, newWin:l.newWin,
-				title: hint, oldid: l.oldid, noPopup: l.noPopup});
+				title: hint, oldid: l.oldid, noPopup: l.noPopup, onclick: l.onclick});
 }
 
 function revertSummary(oldid, diff) {
@@ -6751,7 +6753,7 @@ function titledWikiLink(l) {
 	return generalNavLink({url: url, newWin: l.newWin,
 				title: (typeof l.title != 'undefined') ? l.title : null,
 				text: (typeof l.text!='undefined')?l.text:null,
-				className: cssClass, noPopup:l.noPopup});
+				className: cssClass, noPopup:l.noPopup, onclick:l.onclick});
 }
 
 function getLastContrib(wikipage, newWin) {
@@ -6816,6 +6818,33 @@ function togglePreviews() {
 	abortAllDownloads();
 }
 
+function magicWatchLink(l) {
+	//Yuck!! Would require a thorough redesign to add this as a click even though ...
+	l.onclick = simplePrintf( 'modifyWatchlist(\'%s\',\'%s\');return false;', [l.article.toString(true).split("\\").join("\\\\").split("'").join("\\'"), this.id] );
+	return wikiLink(l);
+}
+
+function modifyWatchlist(title, action) {
+		var reqData = {
+			'action': 'watch',
+			'format': 'json',
+			'title': title,
+			'token': mw.user.tokens.get('watchToken'),
+			'uselang': mw.config.get('wgUserLanguage')
+		};
+		if (action==='unwatch') reqData.unwatch = '';
+
+		jQuery.ajax({
+			url: mw.util.wikiScript('api'),
+			dataType: 'json',
+			type: 'POST',
+			data: reqData,
+			success: function( data, textStatus, xhr ) {
+				mw.util.jsMessage( data.watch.message, 'watch' );
+			}
+		});
+}
+
 function magicHistoryLink(l) {
 	// FIXME use onclick change href trick to sort this out instead of window.open
 
@@ -6823,12 +6852,12 @@ function magicHistoryLink(l) {
 	switch(l.id) {
 	case 'lastContrib':
 		jsUrl=simplePrintf('javascript:getLastContrib(\'%s\',%s)',
-			[l.article.toString(true).split("'").join("\\'"), l.newWin]);
+			[l.article.toString(true).split("\\").join("\\\\").split("'").join("\\'"), l.newWin]);
 		title=popupString('lastContribHint');
 		break;
 	case 'sinceMe':
 		jsUrl=simplePrintf('javascript:getDiffSinceMyEdit(\'%s\',%s)',
-			[l.article.toString(true).split("'").join("\\'"), l.newWin]);
+			[l.article.toString(true).split("\\").join("\\\\").split("'").join("\\'"), l.newWin]);
 		title=popupString('sinceMeHint');
 		break;
 	}
@@ -6871,7 +6900,7 @@ function specialLink(l) {
 }
 
 function generalLink(l) {
-	// l.url, l.text, l.title, l.newWin, l.className, l.noPopup
+	// l.url, l.text, l.title, l.newWin, l.className, l.noPopup, l.onclick
 	if (typeof l.url=='undefined') return null;
 
 	// only quotation marks in the url can screw us up now... I think
@@ -6879,6 +6908,7 @@ function generalLink(l) {
 
 	var ret='<a href="' + url + '"';
 	if (typeof l.title!='undefined' && l.title) { ret += ' title="' + escapeQuotesHTML(l.title) + '"'; }
+	if (typeof l.onclick!='undefined' && l.onclick) { ret += ' onclick="' + escapeQuotesHTML(l.onclick) + '"'; }
 	if (l.noPopup) { ret += ' noPopup=1'; }
 	var newWin;
 	if (typeof l.newWin=='undefined' || l.newWin===null) { newWin=getValueOf('popupNewWindows'); }
