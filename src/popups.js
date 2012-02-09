@@ -1101,7 +1101,9 @@ function setCheckbox(param, box) {
 
 function autoEdit() {
 	if (!setupPopups.completed) { setupPopups(); }
-	if (!document.editform || !window.wgEnableAPI || !wgEnableAPI ) { return false; }
+	if (!window.wgEnableAPI || !wgEnableAPI ) { return false; }
+	if (getParamValue('autowatchlist') && getParamValue('actoken')===autoClickToken()) modifyWatchlist(getParamValue('title'), getParamValue('action'));
+	if (!document.editform) { return false; }
 	if (window.autoEdit.alreadyRan) { return false; }
 	window.autoEdit.alreadyRan=true;
 	var cmdString=getParamValue('autoedit');
@@ -6220,7 +6222,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'userSpace':      this.print=specialLink; this.specialpage='PrefixIndex'; this.sep='&namespace=2&prefix='; break;
 	case 'search':         this.print=specialLink; this.specialpage='Search'; this.sep='&fulltext=Search&search='; break;
 	case 'unwatch': case 'watch':
-	this.print=magicWatchLink; this.action=this.id; break;
+	this.print=magicWatchLink; this.action=this.id+'&autowatchlist=1&actoken='+autoClickToken(); break;
 	case 'history': case 'historyfeed': 
 	case 'unprotect': case 'protect':
 	this.print=wikiLink; this.action=this.id; break;
@@ -6819,7 +6821,7 @@ function togglePreviews() {
 }
 
 function magicWatchLink(l) {
-	//Yuck!! Would require a thorough redesign to add this as a click even though ...
+	//Yuck!! Would require a thorough redesign to add this as a click event though ...
 	l.onclick = simplePrintf( 'modifyWatchlist(\'%s\',\'%s\');return false;', [l.article.toString(true).split("\\").join("\\\\").split("'").join("\\'"), this.id] );
 	return wikiLink(l);
 }
