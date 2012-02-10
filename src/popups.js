@@ -2471,7 +2471,7 @@ Title.prototype.stripNamespace=function(){ // returns a string, not a Title
 	var n=this.value.indexOf(':');
 	if (n<0) { return this.value; }
 	var namespaceId = this.namespaceId();
-	if (typeof namespaceId==='undefined') return this.value;
+	if (namespaceId===pg.nsMainspaceId) return this.value;
 	return this.value.substring(n+1);
 };
 Title.prototype.setUtf=function(value){
@@ -4799,6 +4799,7 @@ function namespaceListToRegex(list) {return RegExp('^('+list.join('|').split(' '
 
 function setNamespaces() {
 	pg.nsSpecialId   = -1;
+	pg.nsMainspaceId  = 0;
 	pg.nsImageId     = 6;
 	pg.nsUserId      = 2;
 	pg.nsUsertalkId  = 3;
