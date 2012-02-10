@@ -7043,7 +7043,7 @@ function editCounterLink(l) {
 	var uN=l.article.userName();
 	var tool=getValueOf('popupEditCounterTool');
 	var url;
-	var soxredToolUrl='//toolserver.org/~soxred93/count/index.php?name=$1&lang=$2&wiki=$3';
+	var soxredToolUrl='//toolserver.org/~tparis/pcount/index.php?name=$1&lang=$2&wiki=$3';
 	var kateToolUrl='//toolserver.org/~$3/cgi-bin/Tool1/wannabe_kate?username=$1&site=en.wikipedia.org&$2';
 
 	switch(tool) {
