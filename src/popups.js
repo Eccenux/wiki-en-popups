@@ -7045,7 +7045,6 @@ function editCounterLink(l) {
 	var tool=getValueOf('popupEditCounterTool');
 	var url;
 	var soxredToolUrl='//toolserver.org/~tparis/pcount/index.php?name=$1&lang=$2&wiki=$3';
-	var kateToolUrl='//toolserver.org/~$3/cgi-bin/Tool1/wannabe_kate?username=$1&site=en.wikipedia.org&$2';
 
 	switch(tool) {
 	case 'custom':
@@ -7053,8 +7052,6 @@ function editCounterLink(l) {
 		break;
 	case 'kate':
 	case 'interiot':
-		url=simplePrintf(kateToolUrl, [ encodeURIComponent(uN), toolDbName(), tool ]);
-		break;
 	default:
 	    var theWiki=pg.wiki.hostname.split('.');
 		url=simplePrintf(soxredToolUrl, [ encodeURIComponent(uN), theWiki[0], theWiki[1] ]);
@@ -7090,7 +7087,7 @@ function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
         var theWiki=pg.wiki.hostname.split('.');
-        var base='//toolserver.org/~soxred93/articleinfo/index.php?&uselang=' + wgUserLanguage +
+        var base='//toolserver.org/~tparis/articleinfo/index.php?&uselang=' + wgUserLanguage +
             'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article='
 	return generalNavLink({url:base+article.urlString(),
 				title: tprintf('editorListHint', [article]),
