@@ -2608,7 +2608,7 @@ function isPopupLink(a) {
 	// they should be stripped out later
 
 	if (!markNopopupSpanLinks.done) { markNopopupSpanLinks(); }
-	if (a.inNopopupSpan || a.className=='sortheader') { return false; }
+	if (a.inNopopupSpan) { return false; }
 
 	// FIXME is this faster inline?
 	if (a.onmousedown || a.getAttribute('nopopup')) { return false; }
