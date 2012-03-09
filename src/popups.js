@@ -2613,8 +2613,9 @@ function isPopupLink(a) {
 	// FIXME is this faster inline?
 	if (a.onmousedown || a.getAttribute('nopopup')) { return false; }
 	var h=a.href;
+	if (h===document.location.href+'#') { return false; }
 	if (!pg.re.basenames.test(h)) { return false; }
-	if ( !pg.re.urlNoPopup.test(h) ) { return true;	}
+	if (!pg.re.urlNoPopup.test(h)) { return true;	}
 	return (
 		(pg.re.email.test(h) || pg.re.contribs.test(h) || pg.re.backlinks.test(h)) &&
 		h.indexOf('&limit=') == -1 );
@@ -5802,7 +5803,7 @@ function setMainRegex() {
 function setRegexps() {
 	setMainRegex();
 	var sp=nsRe(pg.nsSpecialId);
-	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9])') ;
+	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9]|^#$)') ;
 	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)(.*)') ;
 	pg.re.email     =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'     + '(&target=|/|/(?:' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)?)(.*)') ;
 	pg.re.backlinks =RegExp('(title=|/)'  + sp + '(?:%3A|:)WhatLinksHere' + '(&target=|/)([^&]*)');
