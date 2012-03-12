@@ -5862,9 +5862,9 @@ function setRegexps() {
 				': *([^|\\]]*[^|\\] ]) *', 'i');
 	pg.re.categoryBracketCount = 1;
 
-	pg.re.ipUser=RegExp('('+nsRe(pg.nsUserId)+':)?' +
+	pg.re.ipUser=RegExp('^' +
 			    '((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\.){3}' +
-			    '(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])');
+			    '(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$');
 
 	pg.re.stub= RegExp(getValueOf('popupStubRegexp'), 'im');
 	pg.re.disambig=RegExp(getValueOf('popupDabRegexp'), 'im');
