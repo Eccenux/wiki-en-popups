@@ -1845,9 +1845,9 @@ Insta.convert = function(wiki)
 
 		if (width) width = "width='" + width + "px'";
 
-		var img = f("<img onerror=\"this.onerror=null;this.src='?'\" src='?' ? ?>", Insta.conf.paths.images_fallback + source, Insta.conf.paths.images + source, (caption!='')? "alt='" + caption + "'" : '', width);
+		var img = "<img onerror=\""+escapeQuotesHTML("this.onerror=null;this.src='"+pg.jsescape(Insta.conf.paths.images_fallback + source)+"'")+"\" src=\""+escapeQuotesHTML(Insta.conf.paths.images + source)+"\" "+(caption!='' ? "alt=\"" + escapeQuotesHTML(caption) + "\"" : '')+" "+width+">";
 
-		return f("<a class='image' ? href='?'>?</a>", (caption!='')? "title='" + caption + "'" : '', Insta.conf.paths.articles + Insta.conf.locale.image + ':' + filename, img);
+		return f("<a class='image' ? href=\"?\">?</a>", (caption!='')? "title=\"" + escapeQuotesHTML(caption) + "\"" : '', escapeQuotesHTML(Insta.conf.paths.articles + Insta.conf.locale.image + ':' + filename), img);
 //</NOLITE>
 	}
 
@@ -3384,6 +3384,43 @@ function map_object(f,o) {
 	for (var i in o) { ret[o]=f(o[i]); }
 	return ret;
 }
+
+pg.jsescape = function(s)
+{
+	if (typeof s !== "string") throw "Invalid type in pg.jsescape";
+	var res = "";
+	//this can be optimized by copying substrings instead of char by char!
+	for (var i=0; i<s.length; i++)
+	{
+		var c = s[i];
+    switch (c)
+    {
+      case '\b': res += '\\b'; continue;
+      case '\f': res += '\\f'; continue;
+      case '\n': res += '\\n'; continue;
+      case '\0': res += '\\0'; continue;
+      case '\r': res += '\\r'; continue;
+      case '\t': res += '\\t'; continue;
+      case '\v': res += '\\v'; continue;
+      case '\\': res += '\\\\'; continue;
+      case '\"':  res += '\\\"'; continue;
+      case '\'':  res += '\\\''; continue;
+      	 continue;
+      default:
+		    if (c < ' ' || c==='<' || c==='>' || c==="'")
+		    {
+					var unicodeChar = c.charCodeAt(0).toString(16).toUpperCase();
+					res += "\\u" + (unicodeChar.length>1?"00":"000") + unicodeChar;
+		    }
+		    else
+		    {
+		    	res += c;
+		    }
+    }
+  }
+  return res;
+}
+
 // ENDFILE: tools.js
 // STARTFILE: dab.js
 //<NOLITE>
