@@ -3750,8 +3750,8 @@ function posCheckerHook(navpop) {
 		if (t) { t = t * 1000; }
 		if (!t) {
 			if(!mouseOverNavpop) {
-			    if(navpopup.parentAnchor) {
-			        restoreTitle( navpopup.parentAnchor );
+			    if(navpop.parentAnchor) {
+			        restoreTitle( navpop.parentAnchor );
 			    }
 			    navpop.banish();
 			    return true; /* remove this hook */
