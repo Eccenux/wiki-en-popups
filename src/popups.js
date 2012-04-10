@@ -143,9 +143,10 @@ function removeTooltip(a) {
 }
 
 function removeTitle(a) {
-	if (a.originalTitle) { return; }
-	a.originalTitle=a.title;
-	a.title='';
+	if (!a.originalTitle) {
+		a.originalTitle=a.title;
+	}
+        a.title='';
 }
 
 function restoreTitle(a) {
