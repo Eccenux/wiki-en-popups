@@ -5834,8 +5834,7 @@ function setTitleBase() {
 function setMainRegex() {
 	var reStart='[^:]*://';
 	var preTitles = literalizeRegex(wgScriptPath) + '/(?:index[.]php|wiki[.]phtml)[?]title=';
-	// slightly ugly hack when pg.wiki.articlePath is empty
-	preTitles += '|' + literalizeRegex( ( pg.wiki.articlePath ? pg.wiki.articlePath + '/': ''));
+	preTitles += '|' + literalizeRegex( pg.wiki.articlePath + '/' );
 
 	var reEnd='(' + preTitles + ')([^&?#]*)[^#]*(?:#(.+))?';
 	pg.re.main = RegExp(reStart + literalizeRegex(pg.wiki.sitebase) + reEnd);
