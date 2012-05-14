@@ -4413,9 +4413,9 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			var user=h[i]['user'];
 			if( typeof h[i]['userhidden'] == "undefined" ) {
 				if( pg.re.ipUser.test(user) ) {
-					col3url=pg.wiki.titlebase + mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] + ':Contributions&target=' + new Title(user).urlString();
+					col3url=pg.wiki.titlebase + mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] + ':' + mw.util.rawurlencode(popupString('Contributions')) +'&target=' + new Title(user).urlString();
 				} else {
-					col3url=pg.wiki.titlebase + mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + new Title(user).urlString();
+					col3url=pg.wiki.titlebase + mw.util.rawurlencode(mw.config.get('wgFormattedNamespaces')[pg.nsUserId]) + ':' + new Title(user).urlString();
 				}
 				col3txt=escapeQuotesHTML(user);
 			} else {
@@ -5844,7 +5844,7 @@ function setRegexps() {
 	setMainRegex();
 	var sp=nsRe(pg.nsSpecialId);
 	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9]|^#$)') ;
-	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)(.*)') ;
+	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)' + mw.util.rawurlencode(popupString('Contributions')) + '(&target=|/|/' + $.escapeRE(mw.config.get('wgFormattedNamespaces')[pg.nsUserId])+':)(.*)') ;
 	pg.re.email     =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'     + '(&target=|/|/(?:' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)?)(.*)') ;
 	pg.re.backlinks =RegExp('(title=|/)'  + sp + '(?:%3A|:)WhatLinksHere' + '(&target=|/)([^&]*)');
 
@@ -6251,7 +6251,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'whatLinksHere':  this.print=specialLink; this.specialpage='Whatlinkshere'; break;
 	case 'relatedChanges': this.print=specialLink; this.specialpage='Recentchangeslinked'; break;
 	case 'move':           this.print=specialLink; this.specialpage='Movepage'; break;
-	case 'contribs':       this.print=specialLink; this.specialpage='Contributions'; break;
+	case 'contribs':       this.print=specialLink; this.specialpage=mw.util.rawurlencode(popupString('Contributions')); break;
 	case 'deletedContribs':this.print=specialLink; this.specialpage='Deletedcontributions'; break;
 	case 'email':          this.print=specialLink; this.specialpage='EmailUser'; this.sep='/'; break;
 	case 'block':          this.print=specialLink; this.specialpage='Blockip'; this.sep='&ip='; break;
@@ -7582,6 +7582,7 @@ pg.string = {
 	'editCounterLinkHint': 'Count the contributions made by %s',
 	'contribs': 'contribs',
 	'contributions': 'contributions',
+        'Contributions': 'Contributions',
 	'deletedContribs': 'deleted contributions',
 	'DeletedcontributionsHint': 'List deleted edits made by %s',
 	'ContributionsHint': 'List the contributions made by %s',
