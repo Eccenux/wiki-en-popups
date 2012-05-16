@@ -7646,16 +7646,18 @@ function tprintf(str,subs) {
 // Run things
 ////////////////////////////////////////////////////////////////////
 
-hookEvent('load', setupPopups);
-addOnloadHook(autoEdit);
+mw.loader.using( ['mediawiki.util', 'jquery.mwExtension'], function () {
+	hookEvent('load', setupPopups);
+	addOnloadHook(autoEdit);
+});
 
 //support for MediaWiki's live preview
 addOnloadHook( function() {
-   	if(typeof doLivePreview != "function" || typeof $j != "function") return;
-	$j("#wpPreview").click(function(){
+   	if (typeof doLivePreview !== "function" || typeof $ !== "function") return;
+	$("#wpPreview").click(function(){
 		var i = setInterval(function(){
 			var p = document.getElementById("wikiPreview");
-			if(p.previousSibling.className == "mw-ajax-loader") return;
+			if (p.previousSibling.className == "mw-ajax-loader") return;
 
 			p.ranSetupTooltipsAlready = false;
 			setupTooltips(p);
