@@ -3137,9 +3137,9 @@ function bit_rol(num, cnt)
 //////////////////////////////////////////////////
 // parenSplit
 
-// String.prototype.parenSplit should do what ECMAscript says
-// String.prototype.split does, interspersing paren matches between
-// the split elements
+// String.prototype.parenSplit should do what ECMAscript says String.prototype.split does,
+// interspersing paren matches (regex capturing groups) between the split elements.
+// i.e. 'abc'.split(/(b)/)) should return ['a','b','c'], not ['a','c']
 
 if (String('abc'.split(/(b)/))!='a,b,c') {
 	// broken String.split, e.g. konq, IE
@@ -4027,7 +4027,7 @@ Previewmaker.prototype.firstBit = function () {
 	}
 
 
-	// superfluous sentences are RIGHT OUT.
+	// Split sentences. Superfluous sentences are RIGHT OUT.
 	// note: exactly 1 set of parens here needed to make the slice work
 	d = d.parenSplit(RegExp('([!?.]+["'+"'"+']*\\s)','g'));
 	// leading space is bad, mmkay?
