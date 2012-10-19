@@ -19,7 +19,7 @@
 //
 
 // Trying to shove as many of these as possible into the pg (popup globals) object
-function pg(){}; // dummy to stop errors
+function pg(){} // dummy to stop errors
 window.pg = {
 	re: {},               // regexps
 	ns: {},               // namespaces
@@ -36,7 +36,7 @@ window.pg = {
 	current: {},          // state info
 	endoflist: null
 };
-window.pop = {          // wrap various functions in here
+window.pop = {	              // wrap various functions in here
 	init: {},
 	util: {},
 	endoflist: null
@@ -75,12 +75,12 @@ function setupTooltips(container, remove, force, popData) {
 }
 
 function defaultPopupsContainer() {
-    if (getValueOf('popupOnlyArticleLinks')) {
-	    return document.getElementById('mw_content') || 
-		    document.getElementById('content') ||
-		    document.getElementById('article') || document;
-    }
-    return  document;
+	if (getValueOf('popupOnlyArticleLinks')) {
+		return document.getElementById('mw_content') || 
+			document.getElementById('content') ||
+			document.getElementById('article') || document;
+	}
+	return  document;
 }
 
 function setupTooltipsLoop(anchors,begin,howmany,sleep, remove, popData) {
@@ -89,13 +89,13 @@ function setupTooltipsLoop(anchors,begin,howmany,sleep, remove, popData) {
 	var loopend = min(finish, anchors.length);
 	var j=loopend - begin;
 	log ('setupTooltips: anchors.length=' + anchors.length + ', begin=' + begin +
-	     ', howmany=' + howmany + ', loopend=' + loopend + ', remove=' + remove);
+		 ', howmany=' + howmany + ', loopend=' + loopend + ', remove=' + remove);
 	var doTooltip= remove ? removeTooltip : addTooltip;
 	// try a faster (?) loop construct
 	if (j > 0) {
 		do {
 			var a=anchors[loopend - j];
-			if (typeof a=='undefined' || !a || !a.href) {
+			if (typeof a==='undefined' || !a || !a.href) {
 				log('got null anchor at index ' + loopend - j);
 				continue;
 			}
@@ -146,7 +146,7 @@ function removeTitle(a) {
 	if (!a.originalTitle) {
 		a.originalTitle=a.title;
 	}
-        a.title='';
+		a.title='';
 }
 
 function restoreTitle(a) {
@@ -157,12 +157,12 @@ function restoreTitle(a) {
 function registerHooks(np) {
 	var popupMaxWidth=getValueOf('popupMaxWidth');
 
-	if (typeof popupMaxWidth == 'number') {
+	if (typeof popupMaxWidth === 'number') {
 		var setMaxWidth = function () {
 			np.mainDiv.style.maxWidth = popupMaxWidth + 'px';
 			np.maxWidth = popupMaxWidth;
 
-            try {
+			try {
 				// hack for IE
 				// see http://www.svendtofte.com/code/max_width_in_ie/
 				// use setExpression as documented here on msdn: http://tinyurl dot com/dqljn
@@ -172,17 +172,17 @@ function registerHooks(np) {
 						'width', 'document.body.clientWidth > ' +
 						popupMaxWidth + ' ? "' +popupMaxWidth + 'px": "auto"');
 				}
-            }
-            catch (errors) {
-            	errlog( "Running on IE8 are we not?: " + errors );
-            }
+			}
+			catch (errors) {
+				errlog( "Running on IE8 are we not?: " + errors );
+			}
 		};
 		np.addHook(setMaxWidth, 'unhide', 'before');
 	}
 //<NOLITE>
 	if (window.addPopupShortcuts && window.rmPopupShortcuts) {
-	    np.addHook(addPopupShortcuts, 'unhide', 'after');
-	    np.addHook(rmPopupShortcuts, 'hide', 'before');
+		np.addHook(addPopupShortcuts, 'unhide', 'after');
+		np.addHook(rmPopupShortcuts, 'hide', 'before');
 	}
 //</NOLITE>
 }
@@ -190,7 +190,7 @@ function registerHooks(np) {
 
 function mouseOverWikiLink(evt) {
 	if (!window.popupsReady || !window.popupsReady()) { return; }
-	if (!evt && window.event) {evt=window.event};
+	if (!evt && window.event) {evt=window.event;}
 	return mouseOverWikiLink2(this, evt);
 }
 
@@ -198,16 +198,16 @@ function footnoteTarget(a) {
 	var aTitle=Title.fromAnchor(a);
 	// We want ".3A" rather than "%3A" or "?" here, so use the anchor property directly
 	var anch = aTitle.anchor;
-	if ( ! /^(cite_note-|_note-|endnote)/.test(anch) ) { return false;	}
+	if ( ! /^(cite_note-|_note-|endnote)/.test(anch) ) { return false; }
 
 	var lTitle=Title.fromURL(location.href);
-	if ( lTitle.toString(true) != aTitle.toString(true) ) {	return false; }
+	if ( lTitle.toString(true) !== aTitle.toString(true) ) { return false; }
 
 	var el=document.getElementById(anch);
-	while ( el && typeof el.nodeName == 'string') {
+	while ( el && typeof el.nodeName === 'string') {
 		var nt = el.nodeName.toLowerCase();
-		if ( nt == 'li' ) { return el; }
-		else if ( nt == 'body' ) { return false; }
+		if ( nt === 'li' ) { return el; }
+		else if ( nt === 'body' ) { return false; }
 		else if ( el.parentNode ) { el=el.parentNode; }
 		else { return false; }
 	}
@@ -215,10 +215,9 @@ function footnoteTarget(a) {
 }
 
 function footnotePreview(x, navpop) {
-	setPopupHTML('<hr>' + x.innerHTML, 'popupPreview',  navpop.idNumber,
-		     getValueOf('popupSubpopups') ? function() {
-		setupTooltips(document.getElementById('popupPreview' + navpop.idNumber));
-	} : null);
+	setPopupHTML('<hr>' + x.innerHTML, 'popupPreview',  navpop.idNumber, getValueOf('popupSubpopups')
+		? function() { setupTooltips(document.getElementById('popupPreview' + navpop.idNumber)); }
+		: null);
 }
 
 // var modid=0;
@@ -235,7 +234,7 @@ function modifierKeyHandler(a) {
 		var mod=getValueOf('popupModifier');
 		if (!mod) { return true; }
 
-		if (!evt && window.event) {evt=window.event};
+		if (!evt && window.event) {evt=window.event;}
 		//		opera.postError('And now....'+modid);
 		//		opera.postError(''+evt+modid);
 		//		opera.postError(''+evt.ctrlKey+modid);
@@ -244,8 +243,8 @@ function modifierKeyHandler(a) {
 		var action = getValueOf('popupModifierAction');
 
 		// FIXME: probable bug - modifierPressed should be modPressed below?
-		if ( action == 'disable' && modifierPressed ) { return true; }
-		if ( action == 'enable' && !modifierPressed ) { return true; }
+		if ( action === 'disable' && modifierPressed ) { return true; }
+		if ( action === 'enable' && !modifierPressed ) { return true; }
 
 		mouseOverWikiLink2(a, evt);
 	};
@@ -255,7 +254,7 @@ function modifierPressed(evt) {
 		var mod=getValueOf('popupModifier');
 		if (!mod) { return false; }
 
-		if (!evt && window.event) {evt=window.event};
+		if (!evt && window.event) {evt=window.event;}
 //		opera.postError('And now....'+modid);
 //		opera.postError(''+evt+modid);
 //		opera.postError(''+evt.ctrlKey+modid);
@@ -267,8 +266,8 @@ function modifierPressed(evt) {
 function dealWithModifier(a,evt) {
 	if (!getValueOf('popupModifier')) { return false; }
 	var action = getValueOf('popupModifierAction');
-	if ( action == 'enable' && !modifierPressed(evt) ||
-	     action == 'disable' && modifierPressed(evt) ) {
+	if ( action ==  'enable' && !modifierPressed(evt) ||
+	     action == 'disable' &&  modifierPressed(evt) ) {
 		// if the modifier is needed and not pressed, listen for it until
 		// we mouseout of this link.
 		restoreTitle(a);
@@ -291,7 +290,7 @@ function dealWithModifier(a,evt) {
 			document[addHandler](on+'keydown', a.modifierKeyHandler, false);
 			a[addHandler](on+'mouseout', function() {
 					document[rmHandler](on+'keydown',
-							    a.modifierKeyHandler, false);
+								a.modifierKeyHandler, false);
 				}, true);
 			break;
 		case 'disable':
@@ -351,7 +350,7 @@ function mouseOverWikiLink2(a, evt) {
 			s['on' + getValueOf('popupPreviewButtonEvent')] = function() {
 				a.simpleNoMore=true;
 				nonsimplePopupContent(a,article);
-			}
+			};
 			s.innerHTML=popupString('show preview');
 			setPopupHTML(d, 'popupPreview', a.navpopup.idNumber);
 		}
@@ -359,7 +358,7 @@ function mouseOverWikiLink2(a, evt) {
 	}
 
 	if (a.navpopup.pending!==0 ) {
-	    nonsimplePopupContent(a, article);
+		nonsimplePopupContent(a, article);
 	}
 }
 
@@ -388,7 +387,7 @@ function simplePopupContent(a, article) {
 function debugData(navpopup) {
 	if(getValueOf('popupDebugging') && navpopup.idNumber) {
 		setPopupHTML('idNumber='+navpopup.idNumber + ', pending=' + navpopup.pending,
-			     'popupError', navpopup.idNumber);
+				 'popupError', navpopup.idNumber);
 	}
 }
 
@@ -432,7 +431,7 @@ function nonsimplePopupContent(a, article) {
 		loadAPIPreview('contribs', article, a.navpopup);
 	} else if ( pg.re.backlinks.test(a.href) ) {
 		loadAPIPreview('backlinks', article, a.navpopup);
-    } else if ( // FIXME should be able to get all preview combinations with options
+	} else if ( // FIXME should be able to get all preview combinations with options
 		article.namespaceId()==pg.nsImageId &&
 		( getValueOf('imagePopupsForImages') || ! anchorContainsImage(a) )
 		) {
@@ -511,7 +510,7 @@ function insertPreview(download) {
 	}
 
 	if (download.owner.visible || !getValueOf('popupLazyPreviews')) {
-	    insertPreviewNow(download);
+		insertPreviewNow(download);
 	} else {
 		var id=(download.owner.redir) ? 'PREVIEW_REDIR_HOOK' : 'PREVIEW_HOOK';
 		download.owner.addHook( function(){insertPreviewNow(download); return true;},
@@ -655,22 +654,22 @@ Drag.prototype.fixE = function(e) {
    @param {DOMElement} oRoot The object which moves when <code>o</code> is dragged, or <code>o</code> if omitted.
 */
 Drag.prototype.init = function(o, oRoot) {
-	var dragObj      = this;
+	var dragObj	  = this;
 	this.obj = o;
-	o.onmousedown    = function(e) { dragObj.start.apply( dragObj, [e]); };
-	o.dragging       = false;
-	o.popups_draggable      = true;
-	o.hmode          = true;
-	o.vmode          = true;
+	o.onmousedown	= function(e) { dragObj.start.apply( dragObj, [e]); };
+	o.dragging	   = false;
+	o.popups_draggable	  = true;
+	o.hmode		  = true;
+	o.vmode		  = true;
 
 	o.root = oRoot && oRoot !== null ? oRoot : o ;
 
 	if (isNaN(parseInt(o.root.style.left, 10))) { o.root.style.left   = "0px"; }
-	if (isNaN(parseInt(o.root.style.top,  10))) { o.root.style.top    = "0px"; }
+	if (isNaN(parseInt(o.root.style.top,  10))) { o.root.style.top	= "0px"; }
 
 	o.root.onthisStart  = function(){};
-	o.root.onthisEnd    = function(){};
-	o.root.onthis       = function(){};
+	o.root.onthisEnd	= function(){};
+	o.root.onthis	   = function(){};
 };
 
 /**
@@ -686,14 +685,14 @@ Drag.prototype.start = function(e) {
 	var x = parseInt(o.hmode ? o.root.style.left : o.root.style.right,  10);
 	o.root.onthisStart(x, y);
 
-	o.lastMouseX    = e.clientX;
-	o.lastMouseY    = e.clientY;
+	o.lastMouseX	= e.clientX;
+	o.lastMouseY	= e.clientY;
 
-	var dragObj      = this;
-	o.onmousemoveDefault    = document.onmousemove;
-	o.dragging              = true;
-	document.onmousemove    = function(e) { dragObj.drag.apply( dragObj, [e] ); };
-	document.onmouseup      = function(e) { dragObj.end.apply( dragObj, [e] ); };
+	var dragObj	  = this;
+	o.onmousemoveDefault	= document.onmousemove;
+	o.dragging			  = true;
+	document.onmousemove	= function(e) { dragObj.drag.apply( dragObj, [e] ); };
+	document.onmouseup	  = function(e) { dragObj.end.apply( dragObj, [e] ); };
 	return false;
 };
 /**
@@ -705,8 +704,8 @@ Drag.prototype.drag = function(e) {
 	e = this.fixE(e);
 	var o = this.obj;
 
-	var ey    = e.clientY;
-	var ex    = e.clientX;
+	var ey	= e.clientY;
+	var ex	= e.clientX;
 	var y = parseInt(o.vmode ? o.root.style.top  : o.root.style.bottom, 10);
 	var x = parseInt(o.hmode ? o.root.style.left : o.root.style.right,  10 );
 	var nx, ny;
@@ -716,8 +715,8 @@ Drag.prototype.drag = function(e) {
 
 	this.obj.root.style[o.hmode ? "left" : "right"] = nx + "px";
 	this.obj.root.style[o.vmode ? "top" : "bottom"] = ny + "px";
-	this.obj.lastMouseX    = ex;
-	this.obj.lastMouseY    = ey;
+	this.obj.lastMouseX	= ex;
+	this.obj.lastMouseY	= ey;
 
 	this.obj.root.onthis(nx, ny);
 	return false;
@@ -730,10 +729,10 @@ Drag.prototype.drag = function(e) {
 Drag.prototype.end = function()  {
 	document.onmousemove=this.obj.onmousemoveDefault;
 	document.onmouseup   = null;
-	this.obj.dragging    = false;
+	this.obj.dragging	= false;
 	if (this.endHook) {
 		this.endHook( parseInt(this.obj.root.style[this.obj.hmode ? "left" : "right"], 10),
-			      parseInt(this.obj.root.style[this.obj.vmode ? "top" : "bottom"], 10));
+				  parseInt(this.obj.root.style[this.obj.vmode ? "top" : "bottom"], 10));
 	}
 };
 // ENDFILE: domdrag.js
@@ -744,7 +743,7 @@ pg.structures.original.popupLayout=function () {
 	return ['popupError', 'popupImage', 'popupTopLinks', 'popupTitle',
 		'popupData', 'popupOtherLinks',
 		'popupRedir', ['popupWarnRedir', 'popupRedirTopLinks',
-			       'popupRedirTitle', 'popupRedirData', 'popupRedirOtherLinks'],
+				   'popupRedirTitle', 'popupRedirData', 'popupRedirOtherLinks'],
 		'popupMiscTools', ['popupRedlink'],
 		'popupPrePreviewSep', 'popupPreview', 'popupSecondPreview', 'popupPreviewMore', 'popupPostPreview', 'popupFixDab'];
 };
@@ -796,7 +795,7 @@ pg.structures.nostalgia.popupTopLinks=function(x)  {
 	// other page -> edit - history - un|watch - talk|edit|new
 	var editstr='<<edit|shortcut=e>>';
 	var editOldidStr='if(oldid){<<editOld|shortcut=e>>|<<revert|shortcut=v|rv>>|<<edit|cur>>}else{'
-	+ editstr + '}'
+	+ editstr + '}';
 	var historystr='<<history|shortcut=h>>';
 	var watchstr='<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
 
@@ -915,17 +914,17 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	} else {
 		s.push( dropdiv + '<<mainlink>>');
 	}
-	s.push( '<menu>')
-	s.push( editRow + markPatrolled + newTopic + hist + lastedit )
+	s.push( '<menu>');
+	s.push( editRow + markPatrolled + newTopic + hist + lastedit );
 	if (!shorter) { s.push(jsHistory); }
-	s.push( move + linkshere + related)
+	s.push( move + linkshere + related);
 	if (!shorter) { s.push(nullPurge + search); }
 	if (!shorter) { s.push(viewOptions); }
 	s.push('<hr>' + watch + protectDelete);
 	s.push('<hr>' +
-	       'if(talk){<<article|shortcut=a|view article>><<editArticle|edit article>>}' +
-	       'else{<<talk|shortcut=t|talk page>><<editTalk|edit talk>>' +
-	       '<<newTalk|shortcut=+|new topic>>}</menu>' + enddiv);
+		   'if(talk){<<article|shortcut=a|view article>><<editArticle|edit article>>}' +
+		   'else{<<talk|shortcut=t|talk page>><<editTalk|edit talk>>' +
+		   '<<newTalk|shortcut=+|new topic>>}</menu>' + enddiv);
 
 	// user menu starts here
 	var email='<<email|shortcut=E|email user>>';
@@ -937,9 +936,9 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	s.push('<menu>'); +
 	s.push('<menurow><<userPage|shortcut=u|user&nbsp;page>>|<<userSpace|space>></menurow>');
 	s.push('<<userTalk|shortcut=t|user talk>><<editUserTalk|edit user talk>>' +
-	       '<<newUserTalk|shortcut=+|leave comment>>');
-	if(!shorter) { s.push( 'if(ipuser){<<arin>>}else{' + email + '}') }
-	else { s.push( 'if(ipuser){}else{' + email + '}') }
+		   '<<newUserTalk|shortcut=+|leave comment>>');
+	if(!shorter) { s.push( 'if(ipuser){<<arin>>}else{' + email + '}' ); }
+	else { s.push( 'if(ipuser){}else{' + email + '}' ); }
 	s.push('<hr>' + contribs + '<<userlog|shortcut=L|user log>>');
 	s.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
 	s.push('if(admin){<menurow><<unblock|unblockShort>>|<<block|shortcut=b|block user>></menurow>}');
@@ -1103,7 +1102,9 @@ function setCheckbox(param, box) {
 function autoEdit() {
 	if (!setupPopups.completed) { setupPopups(); }
 	if (!window.wgEnableAPI || !wgEnableAPI ) { return false; }
-	if (getParamValue('autowatchlist') && getParamValue('actoken')===autoClickToken()) modifyWatchlist(getParamValue('title'), getParamValue('action'));
+	if (getParamValue('autowatchlist') && getParamValue('actoken')===autoClickToken()) {
+		modifyWatchlist(getParamValue('title'), getParamValue('action'));
+	}
 	if (!document.editform) { return false; }
 	if (window.autoEdit.alreadyRan) { return false; }
 	window.autoEdit.alreadyRan=true;
@@ -1118,7 +1119,7 @@ function autoEdit() {
 		editbox.value=output;
 		// wikEd user script compatibility
 		if (typeof(wikEdUseWikEd) != 'undefined') {
-			if (wikEdUseWikEd == true) {
+			if (wikEdUseWikEd === true) {
 				WikEdUpdateFrame();
 			}
 		}
@@ -1159,11 +1160,11 @@ function autoEdit2(d) {
 }
 
 function autoClickToken() {
-    return mw.user.sessionId();
+	return mw.user.sessionId();
 }
 
 function autoEdit3() {
-    if( getParamValue('actoken') != autoClickToken()) return;
+	if( getParamValue('actoken') != autoClickToken()) { return; }
 
 	var btn=getParamValue('autoclick');
 	if (btn) {
@@ -1176,7 +1177,7 @@ function autoEdit3() {
 			button.click();
 		} else {
 			alert(tprintf('Could not find button %s. Please check the settings in your javascript file.',
-				      [ btn ]));
+					  [ btn ]));
 		}
 	}
 }
@@ -1192,8 +1193,8 @@ function bannerMessage(s) {
 
 function getRvSummary(template, json) {
 	try {
-	    var o=getJsObj(json);
-	    var edit = anyChild(o.query.pages).revisions[0];
+		var o=getJsObj(json);
+		var edit = anyChild(o.query.pages).revisions[0];
 	} catch (badness) {return false;}
 	var timestamp = edit.timestamp.split(/[A-Z]/g).join(' ').replace(/^ *| *$/g, '');
 	return simplePrintf(template, [edit.revid, timestamp, edit.user]);
@@ -1236,36 +1237,36 @@ function Downloader(url) {
 
 	if (! this.http && typeof XMLHttpRequest!='undefined') { this.http = new XMLHttpRequest(); }
 	/**
-	    The url to download
-	    @type String
+		The url to download
+		@type String
 	*/
 	this.url = url;
 	/**
-	    A universally unique ID number
-	    @type integer
+		A universally unique ID number
+		@type integer
 	*/
 	this.id=null;
 	/**
-	    Modification date, to be culled from the incoming headers
-	    @type Date
-	    @private
+		Modification date, to be culled from the incoming headers
+		@type Date
+		@private
 	*/
 	this.lastModified = null;
 	/**
-	    What to do when the download completes successfully
-	    @type Function
-	    @private
+		What to do when the download completes successfully
+		@type Function
+		@private
 	*/
 	this.callbackFunction = null;
 	/**
-	    What to do on failure
-	    @type Function
-	    @private
+		What to do on failure
+		@type Function
+		@private
 	*/
 	this.onFailure = null;
 	/**
-	    Flag set on <code>abort</code>
-	    @type boolean
+		Flag set on <code>abort</code>
+		@type boolean
 	*/
 	this.aborted = false;
 	/**
@@ -1274,8 +1275,8 @@ function Downloader(url) {
 	*/
 	this.method='GET';
 	/**
-	    Async flag.
-	    @type boolean
+		Async flag.
+		@type boolean
 	*/
 	this.async=true;
 }
@@ -1306,7 +1307,7 @@ Downloader.prototype.getReadyState=function () {if (!this.http) { return null; }
 pg.misc.downloadsInProgress = { };
 
 /** Starts the download.
-    Note that setTarget {@link Downloader#setTarget} must be run first
+	Note that setTarget {@link Downloader#setTarget} must be run first
 */
 Downloader.prototype.start=function () {
 	if (!this.http) { return; }
@@ -1315,9 +1316,9 @@ Downloader.prototype.start=function () {
 };
 
 /** Gets the 'Last-Modified' date from the download headers.
-    Should be run after the download completes.
-    Returns <code>null</code> on failure.
-    @return {Date}
+	Should be run after the download completes.
+	Returns <code>null</code> on failure.
+	@return {Date}
 */
 Downloader.prototype.getLastModifiedDate=function () {
 	if(!this.http) { return null; }
@@ -1330,7 +1331,7 @@ Downloader.prototype.getLastModifiedDate=function () {
 };
 
 /** Sets the callback function.
-    @param {Function} f callback function, called as <code>f(this)</code> on success
+	@param {Function} f callback function, called as <code>f(this)</code> on success
 */
 Downloader.prototype.setCallback = function (f) {
 	if(!this.http) { return; }
@@ -1343,10 +1344,10 @@ Downloader.prototype.getStatus = function() { if (!this.http) { return null; } r
 // helper functions
 
 /** Creates a new {@link Downloader} and prepares it for action.
-    @param {String} url The url to download
-    @param {integer} id The ID of the {@link Downloader} object
-    @param {Function} callback The callback function invoked on success
-    @return {String/Downloader} the {@link Downloader} object created, or 'ohdear' if an unsupported browser
+	@param {String} url The url to download
+	@param {integer} id The ID of the {@link Downloader} object
+	@param {Function} callback The callback function invoked on success
+	@return {String/Downloader} the {@link Downloader} object created, or 'ohdear' if an unsupported browser
 */
 function newDownload(url, id, callback, onfailure) {
 	var d=new Downloader(url);
@@ -1379,13 +1380,13 @@ function newDownload(url, id, callback, onfailure) {
 	return d;
 }
 /** Simulates a download from cached data.
-    The supplied data is put into a {@link Downloader} as if it had downloaded it.
-    @param {String} url The url.
-    @param {integer} id The ID.
-    @param {Function} callback The callback, which is invoked immediately as <code>callback(d)</code>,
-    where <code>d</code> is the new {@link Downloader}.
-    @param {String} data The (cached) data.
-    @param {Date} lastModified The (cached) last modified date.
+	The supplied data is put into a {@link Downloader} as if it had downloaded it.
+	@param {String} url The url.
+	@param {integer} id The ID.
+	@param {Function} callback The callback, which is invoked immediately as <code>callback(d)</code>,
+	where <code>d</code> is the new {@link Downloader}.
+	@param {String} data The (cached) data.
+	@param {Date} lastModified The (cached) last modified date.
 */
 function fakeDownload(url, id, callback, data, lastModified, owner) {
 	var d=newDownload(url,callback);
@@ -1458,107 +1459,114 @@ function abortAllDownloads() {
  */
 
 
-var Insta = {}
+var Insta = {};
 
 function setupLivePreview() {
 
-    // options
-    Insta.conf =
+	// options
+	Insta.conf =
 	{
-	    baseUrl: '',
+		baseUrl: '',
 
-	    user: {},
+		user: {},
 
-	    wiki: {
+		wiki: {
 		lang: pg.wiki.lang,
 		interwiki: pg.wiki.interwiki,
 		default_thumb_width: 180
-	    },
+		},
 
-	    paths: {
+		paths: {
 		articles: pg.wiki.articlePath + '/',
 		// Only used for Insta previews with images. (not in popups)
 		math: '/math/',
 		images: '//upload.wikimedia.org/wikipedia/en/', // FIXME ( window.getImageUrlStart ? getImageUrlStart(pg.wiki.hostname) : ''),
 		images_fallback: '//upload.wikimedia.org/wikipedia/commons/',
 		magnify_icon: 'skins/common/images/magnify-clip.png'
-	    },
+		},
 
-	    locale: {
+		locale: {
 		user: mw.config.get('wgFormattedNamespaces')[pg.nsUserId],
 		image: mw.config.get('wgFormattedNamespaces')[pg.nsImageId],
 		category: mw.config.get('wgFormattedNamespaces')[pg.nsCategoryId],
 		// shouldn't be used in popup previews, i think
 		months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
-	    }
+		}
+	};
+
+	// options with default values or backreferences
+	with (Insta.conf) {
+	user.name = user.name || 'Wikipedian';
+	user.signature = '[['+locale.user+':'+user.name+'|'+user.name+']]';
+	//paths.images = '//upload.wikimedia.org/wikipedia/' + wiki.lang + '/';
 	}
 
-    // options with default values or backreferences
-    with (Insta.conf) {
-	user.name = user.name || 'Wikipedian'
-	user.signature = '[['+locale.user+':'+user.name+'|'+user.name+']]'
-	//paths.images = '//upload.wikimedia.org/wikipedia/' + wiki.lang + '/'
-    }
-
-    // define constants
-    Insta.BLOCK_IMAGE = new RegExp('^\\[\\[(?:File|Image|'+Insta.conf.locale.image+
-				       '):.*?\\|.*?(?:frame|thumbnail|thumb|none|right|left|center)', 'i');
+	// define constants
+	Insta.BLOCK_IMAGE = new RegExp('^\\[\\[(?:File|Image|'+Insta.conf.locale.image+
+        '):.*?\\|.*?(?:frame|thumbnail|thumb|none|right|left|center)', 'i');
 
 }
 
 
 Insta.dump = function(from, to)
 {
-	if (typeof from == 'string') from = document.getElementById(from)
-	if (typeof to == 'string') to = document.getElementById(to)
-	to.innerHTML = this.convert(from.value)
-}
+	if (typeof from == 'string') { from = document.getElementById(from); }
+	if (typeof to == 'string') { to = document.getElementById(to); }
+	to.innerHTML = this.convert(from.value);
+};
 
 Insta.convert = function(wiki)
 {
-	var	ll = (typeof wiki == 'string')? wiki.replace(/\r/g,'').split(/\n/): wiki, // lines of wikicode
-		o='',	// output
-		p=0,	// para flag
-		$r	// result of passing a regexp to $()
+	var ll = (typeof wiki == 'string')? wiki.replace(/\r/g,'').split(/\n/): wiki, // lines of wikicode
+		o  = '', // output
+		p  = 0,	 // para flag
+		$r;	 // result of passing a regexp to $()
 
 	// some shorthands
-	function remain() { return ll.length }
-	function sh() { return ll.shift() } // shift
-	function ps(s) { o+=s } // push
+	function remain() { return ll.length; }
+	function sh() { return ll.shift(); } // shift
+	function ps(s) { o += s; } // push
 
-	function f() // similar to C's printf, uses ? as placeholders, ?? to escape question marks
+	// similar to C's printf, uses ? as placeholders, ?? to escape question marks
+	function f()
 	{
-		var i=1,a=arguments,f=a[0],o='',c,p
-		for (;i<a.length; i++) if ((p=f.indexOf('?'))+1) {
-			// allow character escaping
-			i -= c=f.charAt(p+1)=='?'?1:0
-			o += f.substring(0,p)+(c?'?':a[i])
-			f=f.substr(p+1+c)
-		} else break;
-		return o+f
+		var i=1, a=arguments,  f=a[0], o='', c, p;
+		for (; i<a.length; i++) {
+			if ((p=f.indexOf('?'))+1) {
+				// allow character escaping
+				i -= c = f.charAt(p+1)=='?' ? 1 : 0;
+				o += f.substring(0,p) + (c ? '?' : a[i]);
+				f = f.substr(p+1+c);
+			} else { break; }
+		}
+		return o+f;
 	}
 
-	function html_entities(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") }
+	function html_entities(s) {
+		return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+	}
 
-	function max(a,b) { return (a>b)?a:b }
-	function min(a,b) { return (a<b)?a:b }
+	function max(a,b) { return (a>b)?a:b; }
+	function min(a,b) { return (a<b)?a:b; }
 
 	// return the first non matching character position between two strings
 	function str_imatch(a, b)
 	{
-		for (var i=0, l=min(a.length, b.length); i<l; i++) if (a.charAt(i)!=b.charAt(i)) break
-		return i
+		for (var i=0, l=min(a.length, b.length); i<l; i++) {
+			if (a.charAt(i)!=b.charAt(i)) { break; }
+		}
+		return i;
 	}
 
 	// compare current line against a string or regexp
 	// if passed a string it will compare only the first string.length characters
 	// if passed a regexp the result is stored in $r
-	function $(c) { return (typeof c == 'string') ? (ll[0].substr(0,c.length)==c) : ($r = ll[0].match(c)) }
+	function $(c) { return (typeof c == 'string') ? (ll[0].substr(0,c.length)==c) : ($r = ll[0].match(c)); }
 
-	function $$(c) { return ll[0]==c } // compare current line against a string
-	function _(p) { return ll[0].charAt(p) } // return char at pos p
+	function $$(c) { return ll[0]==c; } // compare current line against a string
+	function _(p) { return ll[0].charAt(p); } // return char at pos p
 
-	function endl(s) { ps(s); sh() }
+	function endl(s) { ps(s); sh(); }
 
 	function parse_list()
 	{
@@ -1566,19 +1574,19 @@ Insta.convert = function(wiki)
 
 		while (remain() && $(/^([*#:;]+)(.*)$/)) {
 
-			var l_match = $r
+			var l_match = $r;
 
-			sh()
+			sh();
 
-			var ipos = str_imatch(prev, l_match[1])
+			var ipos = str_imatch(prev, l_match[1]);
 
 			// close uncontinued lists
 			for (var i=prev.length-1; i >= ipos; i--) {
 
-				var pi = prev.charAt(i)
+				var pi = prev.charAt(i);
 
-				if (pi=='*') ps('</ul>')
-				else if (pi=='#') ps('</ol>')
+				if (pi=='*') { ps('</ul>'); }
+				else if (pi=='#') { ps('</ol>'); }
 				// close a dl only if the new item is not a dl item (:, ; or empty)
 				else switch (l_match[1].charAt(i)) { case'':case'*':case'#': ps('</dl>') }
 			}
@@ -1586,12 +1594,12 @@ Insta.convert = function(wiki)
 			// open new lists
 			for (var i=ipos; i<l_match[1].length; i++) {
 
-				var li = l_match[1].charAt(i)
+				var li = l_match[1].charAt(i);
 
-				if (li=='*') ps('<ul>')
-				else if (li=='#') ps('<ol>')
+				if (li=='*') { ps('<ul>'); }
+				else if (li=='#') { ps('<ol>'); }
 				// open a new dl only if the prev item is not a dl item (:, ; or empty)
-				else switch(prev.charAt(i)) { case'':case'*':case'#': ps('<dl>') }
+				else { switch(prev.charAt(i)) { case'':case'*':case'#': ps('<dl>') } }
 			}
 
 			switch (l_match[1].charAt(l_match[1].length-1)) {
@@ -1600,9 +1608,9 @@ Insta.convert = function(wiki)
 					ps('<li>' + parse_inline_nowiki(l_match[2])); break
 
 				case ';':
-					ps('<dt>')
+					ps('<dt>');
 
-					var dt_match
+					var dt_match;
 
 					// handle ;dt :dd format
 					if (dt_match = l_match[2].match(/(.*?)(:.*?)$/)) {
@@ -1612,7 +1620,7 @@ Insta.convert = function(wiki)
 
 					} else ps(parse_inline_nowiki(l_match[2]))
 
-					break
+					break;
 
 				case ':':
 					ps('<dd>' + parse_inline_nowiki(l_match[2]))
@@ -2024,8 +2032,8 @@ Insta.convert = function(wiki)
 };
 
 window.wiki2html=function(txt,baseurl) {
-    Insta.conf.baseUrl=baseurl;
-    return Insta.convert(txt);
+	Insta.conf.baseUrl=baseurl;
+	return Insta.convert(txt);
 };
 // ENDFILE: livepreview.js
 // STARTFILE: pageinfo.js
@@ -2078,11 +2086,11 @@ function formatAge(age) {
 
 	if (aa > 4*weeklen) { return sweeks; }
 	if (aa > weeklen)   { return sweeks + ' ' + sdays; }
-	if (aa > daylen)    { return sdays  + ' ' + shours; }
+	if (aa > daylen)	{ return sdays  + ' ' + shours; }
 	if (aa > 6*hourlen) { return shours; }
 	if (aa > hourlen)   { return shours + ' ' + smins; }
 	if (aa > 10*minlen) { return smins; }
-	if (aa > minlen)    { return smins  + ' ' + ssecs; }
+	if (aa > minlen)	{ return smins  + ' ' + ssecs; }
 	return ssecs;
 }
 
@@ -2128,7 +2136,7 @@ function countCategories(wikiText) {
 	return (wikiText.parenSplit(pg.re.category).length - 1) / (pg.re.categoryBracketCount + 1);
 }
 
-function popupFilterStubDetect(data, download, article)     {
+function popupFilterStubDetect(data, download, article)	 {
 	var counts=stubCount(data, article);
 	if (counts.real) { return popupString('stub'); }
 	if (counts.sect) { return popupString('section stub'); }
@@ -2323,19 +2331,19 @@ Title.prototype.fromURL=function(h) {
 	var m=pg.re.main.exec(h);
 	if(m===null) { this.value=null; }
 	else {
-        var fromBotInterface = /[?](.+[&])?title=/.test(h);
-        if (fromBotInterface) {
-            m[2]=m[2].split('+').join('_');
-        }
-        var extracted = m[2] + (m[3] ? '#' + m[3] : '');
-        if (pg.flag.isSafari && /%25[0-9A-Fa-f]{2}/.test(extracted)) {
-            // Fix Safari issue
-            // Safari sometimes encodes % as %25 in UTF-8 encoded strings like %E5%A3 -> %25E5%25A3.
-            this.setUtf(decodeURIComponent(unescape(extracted)));
-        } else {
-            this.setUtf(this.decodeNasties(extracted));
-        }
-    }
+		var fromBotInterface = /[?](.+[&])?title=/.test(h);
+		if (fromBotInterface) {
+			m[2]=m[2].split('+').join('_');
+		}
+		var extracted = m[2] + (m[3] ? '#' + m[3] : '');
+		if (pg.flag.isSafari && /%25[0-9A-Fa-f]{2}/.test(extracted)) {
+			// Fix Safari issue
+			// Safari sometimes encodes % as %25 in UTF-8 encoded strings like %E5%A3 -> %25E5%25A3.
+			this.setUtf(decodeURIComponent(unescape(extracted)));
+		} else {
+			this.setUtf(this.decodeNasties(extracted));
+		}
+	}
 	return this;
 };
 Title.prototype.decodeNasties=function(txt) {
@@ -2694,23 +2702,23 @@ var Cookie= {
 // Schematic for a getWiki call
 //
 //   getWiki->-getPageWithCaching
-//                    |
-//       false        |          true
+//					|
+//	   false		|		  true
 // getPage<-[findPictureInCache]->-onComplete(a fake download)
 //   \.
-//     (async)->addPageToCache(download)->-onComplete(download)
+//	 (async)->addPageToCache(download)->-onComplete(download)
 
 
 /** @todo {document}
-    @param {Title} article
-    @param {Function} onComplete
-    @param {integer} oldid
-    @param {Navapopup} owner
+	@param {Title} article
+	@param {Function} onComplete
+	@param {integer} oldid
+	@param {Navapopup} owner
 */
 function getWiki(article, onComplete, oldid, owner) {
 	// set ctype=text/css to get around opera gzip bug
 	var url = pg.wiki.titlebase + article.removeAnchor().urlString() +
-	    '&action=raw&ctype=text/css';
+		'&action=raw&ctype=text/css';
 	if (oldid || oldid===0 || oldid==='0') { url += '&oldid='+oldid; }
 	url += '&maxage=0&smaxage=0';
 
@@ -2769,15 +2777,15 @@ function addPageToCache(download) {
  * Configurable variables. You may need to tweak these to be compatible with
  * the server-side, but the defaults work in most cases.
  */
-var hexcase = 0;   /* hex output format. 0 - lowercase; 1 - uppercase	     */
+var hexcase = 0;   /* hex output format. 0 - lowercase; 1 - uppercase		 */
 var b64pad  = ""; /* base-64 pad character. "=" for strict RFC compliance   */
 
 /*
  * These are the functions you'll usually want to call
  * They take string arguments and return either hex or base-64 encoded strings
  */
-function hex_md5(s)    { return rstr2hex(rstr_md5(str2rstr_utf8(s))); }
-function b64_md5(s)    { return rstr2b64(rstr_md5(str2rstr_utf8(s))); }
+function hex_md5(s)	{ return rstr2hex(rstr_md5(str2rstr_utf8(s))); }
+function b64_md5(s)	{ return rstr2b64(rstr_md5(str2rstr_utf8(s))); }
 function any_md5(s, e) { return rstr2any(rstr_md5(str2rstr_utf8(s)), e); }
 function hex_hmac_md5(k, d)
   { return rstr2hex(rstr_hmac_md5(str2rstr_utf8(k), str2rstr_utf8(d))); }
@@ -2813,8 +2821,8 @@ function rstr_hmac_md5(key, data)
   var ipad = Array(16), opad = Array(16);
   for(var i = 0; i < 16; i++)
   {
-    ipad[i] = bkey[i] ^ 0x36363636;
-    opad[i] = bkey[i] ^ 0x5C5C5C5C;
+	ipad[i] = bkey[i] ^ 0x36363636;
+	opad[i] = bkey[i] ^ 0x5C5C5C5C;
   }
 
   var hash = binl_md5(ipad.concat(rstr2binl(data)), 512 + data.length * 8);
@@ -2831,9 +2839,9 @@ function rstr2hex(input)
   var x;
   for(var i = 0; i < input.length; i++)
   {
-    x = input.charCodeAt(i);
-    output += hex_tab.charAt((x >>> 4) & 0x0F)
-	   +  hex_tab.charAt( x	       & 0x0F);
+	x = input.charCodeAt(i);
+	output += hex_tab.charAt((x >>> 4) & 0x0F)
+	   +  hex_tab.charAt( x		   & 0x0F);
   }
   return output;
 }
@@ -2848,14 +2856,14 @@ function rstr2b64(input)
   var len = input.length;
   for(var i = 0; i < len; i += 3)
   {
-    var triplet = (input.charCodeAt(i) << 16)
+	var triplet = (input.charCodeAt(i) << 16)
 		| (i + 1 < len ? input.charCodeAt(i+1) << 8 : 0)
-		| (i + 2 < len ? input.charCodeAt(i+2)	    : 0);
-    for(var j = 0; j < 4; j++)
-    {
-      if(i * 8 + j * 6 > input.length * 8) output += b64pad;
-      else output += tab.charAt((triplet >>> 6*(3-j)) & 0x3F);
-    }
+		| (i + 2 < len ? input.charCodeAt(i+2)		: 0);
+	for(var j = 0; j < 4; j++)
+	{
+	  if(i * 8 + j * 6 > input.length * 8) output += b64pad;
+	  else output += tab.charAt((triplet >>> 6*(3-j)) & 0x3F);
+	}
   }
   return output;
 }
@@ -2873,7 +2881,7 @@ function rstr2any(input, encoding)
   var dividend = Array(input.length / 2);
   for(i = 0; i < dividend.length; i++)
   {
-    dividend[i] = (input.charCodeAt(i * 2) << 8) | input.charCodeAt(i * 2 + 1);
+	dividend[i] = (input.charCodeAt(i * 2) << 8) | input.charCodeAt(i * 2 + 1);
   }
 
   /*
@@ -2884,24 +2892,24 @@ function rstr2any(input, encoding)
    */
   while(dividend.length > 0)
   {
-    quotient = Array();
-    x = 0;
-    for(i = 0; i < dividend.length; i++)
-    {
-      x = (x << 16) + dividend[i];
-      q = Math.floor(x / divisor);
-      x -= q * divisor;
-      if(quotient.length > 0 || q > 0)
+	quotient = Array();
+	x = 0;
+	for(i = 0; i < dividend.length; i++)
+	{
+	  x = (x << 16) + dividend[i];
+	  q = Math.floor(x / divisor);
+	  x -= q * divisor;
+	  if(quotient.length > 0 || q > 0)
 	quotient[quotient.length] = q;
-    }
-    remainders[remainders.length] = x;
-    dividend = quotient;
+	}
+	remainders[remainders.length] = x;
+	dividend = quotient;
   }
 
   /* Convert the remainders to the output string */
   var output = "";
   for(i = remainders.length - 1; i >= 0; i--)
-    output += encoding.charAt(remainders[i]);
+	output += encoding.charAt(remainders[i]);
 
   return output;
 }
@@ -2918,30 +2926,30 @@ function str2rstr_utf8(input)
 
   while(++i < input.length)
   {
-    /* Decode utf-16 surrogate pairs */
-    x = input.charCodeAt(i);
-    y = i + 1 < input.length ? input.charCodeAt(i + 1) : 0;
-    if(0xD800 <= x && x <= 0xDBFF && 0xDC00 <= y && y <= 0xDFFF)
-    {
-      x = 0x10000 + ((x & 0x03FF) << 10) + (y & 0x03FF);
-      i++;
-    }
+	/* Decode utf-16 surrogate pairs */
+	x = input.charCodeAt(i);
+	y = i + 1 < input.length ? input.charCodeAt(i + 1) : 0;
+	if(0xD800 <= x && x <= 0xDBFF && 0xDC00 <= y && y <= 0xDFFF)
+	{
+	  x = 0x10000 + ((x & 0x03FF) << 10) + (y & 0x03FF);
+	  i++;
+	}
 
-    /* Encode output as utf-8 */
-    if(x <= 0x7F)
-      output += String.fromCharCode(x);
-    else if(x <= 0x7FF)
-      output += String.fromCharCode(0xC0 | ((x >>> 6 ) & 0x1F),
-				    0x80 | ( x	       & 0x3F));
-    else if(x <= 0xFFFF)
-      output += String.fromCharCode(0xE0 | ((x >>> 12) & 0x0F),
-				    0x80 | ((x >>> 6 ) & 0x3F),
-				    0x80 | ( x	       & 0x3F));
-    else if(x <= 0x1FFFFF)
-      output += String.fromCharCode(0xF0 | ((x >>> 18) & 0x07),
-				    0x80 | ((x >>> 12) & 0x3F),
-				    0x80 | ((x >>> 6 ) & 0x3F),
-				    0x80 | ( x	       & 0x3F));
+	/* Encode output as utf-8 */
+	if(x <= 0x7F)
+	  output += String.fromCharCode(x);
+	else if(x <= 0x7FF)
+	  output += String.fromCharCode(0xC0 | ((x >>> 6 ) & 0x1F),
+					0x80 | ( x		   & 0x3F));
+	else if(x <= 0xFFFF)
+	  output += String.fromCharCode(0xE0 | ((x >>> 12) & 0x0F),
+					0x80 | ((x >>> 6 ) & 0x3F),
+					0x80 | ( x		   & 0x3F));
+	else if(x <= 0x1FFFFF)
+	  output += String.fromCharCode(0xF0 | ((x >>> 18) & 0x07),
+					0x80 | ((x >>> 12) & 0x3F),
+					0x80 | ((x >>> 6 ) & 0x3F),
+					0x80 | ( x		   & 0x3F));
   }
   return output;
 }
@@ -2953,7 +2961,7 @@ function str2rstr_utf16le(input)
 {
   var output = "";
   for(var i = 0; i < input.length; i++)
-    output += String.fromCharCode( input.charCodeAt(i)	      & 0xFF,
+	output += String.fromCharCode( input.charCodeAt(i)		  & 0xFF,
 				  (input.charCodeAt(i) >>> 8) & 0xFF);
   return output;
 }
@@ -2962,8 +2970,8 @@ function str2rstr_utf16be(input)
 {
   var output = "";
   for(var i = 0; i < input.length; i++)
-    output += String.fromCharCode((input.charCodeAt(i) >>> 8) & 0xFF,
-				   input.charCodeAt(i)	      & 0xFF);
+	output += String.fromCharCode((input.charCodeAt(i) >>> 8) & 0xFF,
+				   input.charCodeAt(i)		  & 0xFF);
   return output;
 }
 
@@ -2975,9 +2983,9 @@ function rstr2binl(input)
 {
   var output = Array(input.length >> 2);
   for(var i = 0; i < output.length; i++)
-    output[i] = 0;
+	output[i] = 0;
   for(var i = 0; i < input.length * 8; i += 8)
-    output[i>>5] |= (input.charCodeAt(i / 8) & 0xFF) << (i%32);
+	output[i>>5] |= (input.charCodeAt(i / 8) & 0xFF) << (i%32);
   return output;
 }
 
@@ -2988,7 +2996,7 @@ function binl2rstr(input)
 {
   var output = "";
   for(var i = 0; i < input.length * 32; i += 8)
-    output += String.fromCharCode((input[i>>5] >>> (i % 32)) & 0xFF);
+	output += String.fromCharCode((input[i>>5] >>> (i % 32)) & 0xFF);
   return output;
 }
 
@@ -3008,83 +3016,83 @@ function binl_md5(x, len)
 
   for(var i = 0; i < x.length; i += 16)
   {
-    var olda = a;
-    var oldb = b;
-    var oldc = c;
-    var oldd = d;
+	var olda = a;
+	var oldb = b;
+	var oldc = c;
+	var oldd = d;
 
-    a = md5_ff(a, b, c, d, x[i+ 0], 7 , -680876936);
-    d = md5_ff(d, a, b, c, x[i+ 1], 12, -389564586);
-    c = md5_ff(c, d, a, b, x[i+ 2], 17,	 606105819);
-    b = md5_ff(b, c, d, a, x[i+ 3], 22, -1044525330);
-    a = md5_ff(a, b, c, d, x[i+ 4], 7 , -176418897);
-    d = md5_ff(d, a, b, c, x[i+ 5], 12,	 1200080426);
-    c = md5_ff(c, d, a, b, x[i+ 6], 17, -1473231341);
-    b = md5_ff(b, c, d, a, x[i+ 7], 22, -45705983);
-    a = md5_ff(a, b, c, d, x[i+ 8], 7 ,	 1770035416);
-    d = md5_ff(d, a, b, c, x[i+ 9], 12, -1958414417);
-    c = md5_ff(c, d, a, b, x[i+10], 17, -42063);
-    b = md5_ff(b, c, d, a, x[i+11], 22, -1990404162);
-    a = md5_ff(a, b, c, d, x[i+12], 7 ,	 1804603682);
-    d = md5_ff(d, a, b, c, x[i+13], 12, -40341101);
-    c = md5_ff(c, d, a, b, x[i+14], 17, -1502002290);
-    b = md5_ff(b, c, d, a, x[i+15], 22,	 1236535329);
+	a = md5_ff(a, b, c, d, x[i+ 0], 7 , -680876936);
+	d = md5_ff(d, a, b, c, x[i+ 1], 12, -389564586);
+	c = md5_ff(c, d, a, b, x[i+ 2], 17,	 606105819);
+	b = md5_ff(b, c, d, a, x[i+ 3], 22, -1044525330);
+	a = md5_ff(a, b, c, d, x[i+ 4], 7 , -176418897);
+	d = md5_ff(d, a, b, c, x[i+ 5], 12,	 1200080426);
+	c = md5_ff(c, d, a, b, x[i+ 6], 17, -1473231341);
+	b = md5_ff(b, c, d, a, x[i+ 7], 22, -45705983);
+	a = md5_ff(a, b, c, d, x[i+ 8], 7 ,	 1770035416);
+	d = md5_ff(d, a, b, c, x[i+ 9], 12, -1958414417);
+	c = md5_ff(c, d, a, b, x[i+10], 17, -42063);
+	b = md5_ff(b, c, d, a, x[i+11], 22, -1990404162);
+	a = md5_ff(a, b, c, d, x[i+12], 7 ,	 1804603682);
+	d = md5_ff(d, a, b, c, x[i+13], 12, -40341101);
+	c = md5_ff(c, d, a, b, x[i+14], 17, -1502002290);
+	b = md5_ff(b, c, d, a, x[i+15], 22,	 1236535329);
 
-    a = md5_gg(a, b, c, d, x[i+ 1], 5 , -165796510);
-    d = md5_gg(d, a, b, c, x[i+ 6], 9 , -1069501632);
-    c = md5_gg(c, d, a, b, x[i+11], 14,	 643717713);
-    b = md5_gg(b, c, d, a, x[i+ 0], 20, -373897302);
-    a = md5_gg(a, b, c, d, x[i+ 5], 5 , -701558691);
-    d = md5_gg(d, a, b, c, x[i+10], 9 ,	 38016083);
-    c = md5_gg(c, d, a, b, x[i+15], 14, -660478335);
-    b = md5_gg(b, c, d, a, x[i+ 4], 20, -405537848);
-    a = md5_gg(a, b, c, d, x[i+ 9], 5 ,	 568446438);
-    d = md5_gg(d, a, b, c, x[i+14], 9 , -1019803690);
-    c = md5_gg(c, d, a, b, x[i+ 3], 14, -187363961);
-    b = md5_gg(b, c, d, a, x[i+ 8], 20,	 1163531501);
-    a = md5_gg(a, b, c, d, x[i+13], 5 , -1444681467);
-    d = md5_gg(d, a, b, c, x[i+ 2], 9 , -51403784);
-    c = md5_gg(c, d, a, b, x[i+ 7], 14,	 1735328473);
-    b = md5_gg(b, c, d, a, x[i+12], 20, -1926607734);
+	a = md5_gg(a, b, c, d, x[i+ 1], 5 , -165796510);
+	d = md5_gg(d, a, b, c, x[i+ 6], 9 , -1069501632);
+	c = md5_gg(c, d, a, b, x[i+11], 14,	 643717713);
+	b = md5_gg(b, c, d, a, x[i+ 0], 20, -373897302);
+	a = md5_gg(a, b, c, d, x[i+ 5], 5 , -701558691);
+	d = md5_gg(d, a, b, c, x[i+10], 9 ,	 38016083);
+	c = md5_gg(c, d, a, b, x[i+15], 14, -660478335);
+	b = md5_gg(b, c, d, a, x[i+ 4], 20, -405537848);
+	a = md5_gg(a, b, c, d, x[i+ 9], 5 ,	 568446438);
+	d = md5_gg(d, a, b, c, x[i+14], 9 , -1019803690);
+	c = md5_gg(c, d, a, b, x[i+ 3], 14, -187363961);
+	b = md5_gg(b, c, d, a, x[i+ 8], 20,	 1163531501);
+	a = md5_gg(a, b, c, d, x[i+13], 5 , -1444681467);
+	d = md5_gg(d, a, b, c, x[i+ 2], 9 , -51403784);
+	c = md5_gg(c, d, a, b, x[i+ 7], 14,	 1735328473);
+	b = md5_gg(b, c, d, a, x[i+12], 20, -1926607734);
 
-    a = md5_hh(a, b, c, d, x[i+ 5], 4 , -378558);
-    d = md5_hh(d, a, b, c, x[i+ 8], 11, -2022574463);
-    c = md5_hh(c, d, a, b, x[i+11], 16,	 1839030562);
-    b = md5_hh(b, c, d, a, x[i+14], 23, -35309556);
-    a = md5_hh(a, b, c, d, x[i+ 1], 4 , -1530992060);
-    d = md5_hh(d, a, b, c, x[i+ 4], 11,	 1272893353);
-    c = md5_hh(c, d, a, b, x[i+ 7], 16, -155497632);
-    b = md5_hh(b, c, d, a, x[i+10], 23, -1094730640);
-    a = md5_hh(a, b, c, d, x[i+13], 4 ,	 681279174);
-    d = md5_hh(d, a, b, c, x[i+ 0], 11, -358537222);
-    c = md5_hh(c, d, a, b, x[i+ 3], 16, -722521979);
-    b = md5_hh(b, c, d, a, x[i+ 6], 23,	 76029189);
-    a = md5_hh(a, b, c, d, x[i+ 9], 4 , -640364487);
-    d = md5_hh(d, a, b, c, x[i+12], 11, -421815835);
-    c = md5_hh(c, d, a, b, x[i+15], 16,	 530742520);
-    b = md5_hh(b, c, d, a, x[i+ 2], 23, -995338651);
+	a = md5_hh(a, b, c, d, x[i+ 5], 4 , -378558);
+	d = md5_hh(d, a, b, c, x[i+ 8], 11, -2022574463);
+	c = md5_hh(c, d, a, b, x[i+11], 16,	 1839030562);
+	b = md5_hh(b, c, d, a, x[i+14], 23, -35309556);
+	a = md5_hh(a, b, c, d, x[i+ 1], 4 , -1530992060);
+	d = md5_hh(d, a, b, c, x[i+ 4], 11,	 1272893353);
+	c = md5_hh(c, d, a, b, x[i+ 7], 16, -155497632);
+	b = md5_hh(b, c, d, a, x[i+10], 23, -1094730640);
+	a = md5_hh(a, b, c, d, x[i+13], 4 ,	 681279174);
+	d = md5_hh(d, a, b, c, x[i+ 0], 11, -358537222);
+	c = md5_hh(c, d, a, b, x[i+ 3], 16, -722521979);
+	b = md5_hh(b, c, d, a, x[i+ 6], 23,	 76029189);
+	a = md5_hh(a, b, c, d, x[i+ 9], 4 , -640364487);
+	d = md5_hh(d, a, b, c, x[i+12], 11, -421815835);
+	c = md5_hh(c, d, a, b, x[i+15], 16,	 530742520);
+	b = md5_hh(b, c, d, a, x[i+ 2], 23, -995338651);
 
-    a = md5_ii(a, b, c, d, x[i+ 0], 6 , -198630844);
-    d = md5_ii(d, a, b, c, x[i+ 7], 10,	 1126891415);
-    c = md5_ii(c, d, a, b, x[i+14], 15, -1416354905);
-    b = md5_ii(b, c, d, a, x[i+ 5], 21, -57434055);
-    a = md5_ii(a, b, c, d, x[i+12], 6 ,	 1700485571);
-    d = md5_ii(d, a, b, c, x[i+ 3], 10, -1894986606);
-    c = md5_ii(c, d, a, b, x[i+10], 15, -1051523);
-    b = md5_ii(b, c, d, a, x[i+ 1], 21, -2054922799);
-    a = md5_ii(a, b, c, d, x[i+ 8], 6 ,	 1873313359);
-    d = md5_ii(d, a, b, c, x[i+15], 10, -30611744);
-    c = md5_ii(c, d, a, b, x[i+ 6], 15, -1560198380);
-    b = md5_ii(b, c, d, a, x[i+13], 21,	 1309151649);
-    a = md5_ii(a, b, c, d, x[i+ 4], 6 , -145523070);
-    d = md5_ii(d, a, b, c, x[i+11], 10, -1120210379);
-    c = md5_ii(c, d, a, b, x[i+ 2], 15,	 718787259);
-    b = md5_ii(b, c, d, a, x[i+ 9], 21, -343485551);
+	a = md5_ii(a, b, c, d, x[i+ 0], 6 , -198630844);
+	d = md5_ii(d, a, b, c, x[i+ 7], 10,	 1126891415);
+	c = md5_ii(c, d, a, b, x[i+14], 15, -1416354905);
+	b = md5_ii(b, c, d, a, x[i+ 5], 21, -57434055);
+	a = md5_ii(a, b, c, d, x[i+12], 6 ,	 1700485571);
+	d = md5_ii(d, a, b, c, x[i+ 3], 10, -1894986606);
+	c = md5_ii(c, d, a, b, x[i+10], 15, -1051523);
+	b = md5_ii(b, c, d, a, x[i+ 1], 21, -2054922799);
+	a = md5_ii(a, b, c, d, x[i+ 8], 6 ,	 1873313359);
+	d = md5_ii(d, a, b, c, x[i+15], 10, -30611744);
+	c = md5_ii(c, d, a, b, x[i+ 6], 15, -1560198380);
+	b = md5_ii(b, c, d, a, x[i+13], 21,	 1309151649);
+	a = md5_ii(a, b, c, d, x[i+ 4], 6 , -145523070);
+	d = md5_ii(d, a, b, c, x[i+11], 10, -1120210379);
+	c = md5_ii(c, d, a, b, x[i+ 2], 15,	 718787259);
+	b = md5_ii(b, c, d, a, x[i+ 9], 21, -343485551);
 
-    a = safe_add(a, olda);
-    b = safe_add(b, oldb);
-    c = safe_add(c, oldc);
-    d = safe_add(d, oldd);
+	a = safe_add(a, olda);
+	b = safe_add(b, oldb);
+	c = safe_add(c, oldc);
+	d = safe_add(d, oldd);
   }
   return Array(a, b, c, d);
 }
@@ -3288,7 +3296,7 @@ function findInArray(arr, foo) {
 
 function nextOne (array, value) {
 	// NB if the array has two consecutive entries equal
-	//    then this will loop on successive calls
+	//	then this will loop on successive calls
 	var i=findInArray(array, value);
 	if (i<0) { return null; }
 	return array[i+1];
@@ -3354,7 +3362,7 @@ function isRegExp(x) { return x instanceof RegExp; }
 function isArray (x) { return x instanceof Array; }
 function isObject(x) { return x instanceof Object; }
 function isFunction(x) {
-    return !isRegExp(x) && (typeof x === 'function' || x instanceof Function);
+	return !isRegExp(x) && (typeof x === 'function' || x instanceof Function);
 }
 
 function repeatString(s,mult) {
@@ -3394,30 +3402,30 @@ pg.jsescape = function(s)
 	for (var i=0; i<s.length; i++)
 	{
 		var c = s[i];
-    switch (c)
-    {
-      case '\b': res += '\\b'; continue;
-      case '\f': res += '\\f'; continue;
-      case '\n': res += '\\n'; continue;
-      case '\0': res += '\\0'; continue;
-      case '\r': res += '\\r'; continue;
-      case '\t': res += '\\t'; continue;
-      case '\v': res += '\\v'; continue;
-      case '\\': res += '\\\\'; continue;
-      case '\"':  res += '\\\"'; continue;
-      case '\'':  res += '\\\''; continue;
-      	 continue;
-      default:
-		    if (c < ' ' || c==='<' || c==='>' || c==="'")
-		    {
+	switch (c)
+	{
+	  case '\b': res += '\\b'; continue;
+	  case '\f': res += '\\f'; continue;
+	  case '\n': res += '\\n'; continue;
+	  case '\0': res += '\\0'; continue;
+	  case '\r': res += '\\r'; continue;
+	  case '\t': res += '\\t'; continue;
+	  case '\v': res += '\\v'; continue;
+	  case '\\': res += '\\\\'; continue;
+	  case '\"':  res += '\\\"'; continue;
+	  case '\'':  res += '\\\''; continue;
+		   continue;
+	  default:
+			if (c < ' ' || c==='<' || c==='>' || c==="'")
+			{
 					var unicodeChar = c.charCodeAt(0).toString(16).toUpperCase();
 					res += "\\u" + (unicodeChar.length>1?"00":"000") + unicodeChar;
-		    }
-		    else
-		    {
-		    	res += c;
-		    }
-    }
+			}
+			else
+			{
+				res += c;
+			}
+	}
   }
   return res;
 }
@@ -3437,7 +3445,7 @@ function retargetDab(newTarget, oldTarget, friendlyCurrentArticleName, titleToEd
 			text: newTarget.split(' ').join('&nbsp;'),
 			hint: tprintf('disambigHint', [newTarget]),
 			summary: simplePrintf(
-				    getValueOf('popupFixDabsSummary'), [friendlyCurrentArticleName, newTarget ]),
+					getValueOf('popupFixDabsSummary'), [friendlyCurrentArticleName, newTarget ]),
 			clickButton: 'wpDiff', minor: true, oldTarget: oldTarget,
 			watch: getValueOf('popupWatchDisambiggedPages'),
 			title: titleToEdit});
@@ -3507,8 +3515,8 @@ function makeFixDab(data, navpop) {
 
 function makeFixDabs(wikiText, navpop) {
 	if (getValueOf('popupFixDabs') && isDisambig(wikiText, navpop.article) &&
-	    Title.fromURL(location.href).namespaceId() != pg.nsSpecialId &&
-	    navpop.article.talkPage() ) {
+		Title.fromURL(location.href).namespaceId() != pg.nsSpecialId &&
+		navpop.article.talkPage() ) {
 		setPopupHTML(makeFixDab(wikiText, navpop), 'popupFixDab', navpop.idNumber);
 	}
 }
@@ -3589,7 +3597,7 @@ function fillEmptySpans2(args) { // if redir is present and true then redirTarge
 	var structure=pg.structures[getValueOf('popupStructure')];
 	if (typeof structure != 'object') {
 		setPopupHTML('popupError', 'Unknown structure (this should never happen): '+
-			     pg.option.popupStructure, args.navpopup.idNumber);
+				 pg.option.popupStructure, args.navpopup.idNumber);
 		return;
 	}
 	var spans=flatten(pg.misc.layout);
@@ -3606,8 +3614,8 @@ function fillEmptySpans2(args) { // if redir is present and true then redirTarge
 		var structurefn=structure[spans[i]];
 		var setfn = setPopupHTML;
 		if (getValueOf('popupActiveNavlinks') && 
-		    (spans[i].indexOf('popupTopLinks')==0 || spans[i].indexOf('popupRedirTopLinks')==0)
-			    ) {
+			(spans[i].indexOf('popupTopLinks')==0 || spans[i].indexOf('popupRedirTopLinks')==0)
+				) {
 			setfn = setPopupTipsAndHTML;
 		}
 		switch (typeof structurefn) {
@@ -3659,7 +3667,7 @@ function makeEmptySpans (list, navpop) {
 	var ret='';
 	for (var i=0; i<list.length; ++i) {
 		if (typeof list[i] == typeof '') {
-		    ret += emptySpanHTML(list[i], navpop.idNumber, 'div');
+			ret += emptySpanHTML(list[i], navpop.idNumber, 'div');
 		} else if (typeof list[i] == typeof [] && list[i].length > 0 ) {
 			ret = ret.parenSplit(RegExp('(</[^>]*?>$)')).join(makeEmptySpans(list[i], navpop));
 		} else if (typeof list[i] == typeof {} && list[i].nodeType ) {
@@ -3684,8 +3692,8 @@ emptySpanHTML.classAliases={ 'popupSecondPreview': 'popupPreview' };
 // where n=idNumber
 function imageHTML(article, idNumber) {
 	return simplePrintf('<a id="popupImageLink$1">' +
-			    '<img align="right" valign="top" id="popupImg$1" style="display: none;"></img>' +
-			    '</a>', [ idNumber ]);
+				'<img align="right" valign="top" id="popupImg$1" style="display: none;"></img>' +
+				'</a>', [ idNumber ]);
 }
 
 function popTipsSoonFn(id, when, popData) {
@@ -3696,9 +3704,9 @@ function popTipsSoonFn(id, when, popData) {
 
 function setPopupTipsAndHTML(html, divname, idnumber, popData) {
 	setPopupHTML(html, divname, idnumber,
-		     getValueOf('popupSubpopups') ? 
-		     popTipsSoonFn(divname + idnumber, null, popData) : 
-		     null);
+			 getValueOf('popupSubpopups') ? 
+			 popTipsSoonFn(divname + idnumber, null, popData) : 
+			 null);
 }
 // ENDFILE: htmloutput.js
 // STARTFILE: mouseout.js
@@ -3719,7 +3727,7 @@ function fuzzyCursorOffMenus(x,y, fuzz, parent) {
 function checkPopupPosition () { // stop the popup running off the right of the screen
 	// FIXME avoid pg.current.link
 	pg.current.link && pg.current.link.navpopup &&
-	    pg.current.link.navpopup.limitHorizontalPosition();
+		pg.current.link.navpopup.limitHorizontalPosition();
 }
 
 function mouseOutWikiLink () {
@@ -3731,7 +3739,7 @@ function mouseOutWikiLink () {
 		a.navpopup.banish();
 		return;
 	}
-        restoreTitle(a);
+		restoreTitle(a);
 	Navpopup.tracker.addHook(posCheckerHook(a.navpopup));
 }
 
@@ -3739,22 +3747,22 @@ function posCheckerHook(navpop) {
 	return function() {
 		if (!navpop.isVisible()) { return true; /* remove this hook */ }
 		if (Navpopup.tracker.dirty) {
-		    return false;
+			return false;
 		}
 		var x=Navpopup.tracker.x, y=Navpopup.tracker.y;
 		var mouseOverNavpop = navpop.isWithin(x,y,navpop.fuzz, navpop.mainDiv) ||
-		    !fuzzyCursorOffMenus(x,y,navpop.fuzz, navpop.mainDiv);
+			!fuzzyCursorOffMenus(x,y,navpop.fuzz, navpop.mainDiv);
 
 		// FIXME it'd be prettier to do this internal to the Navpopup objects
 		var t=getValueOf('popupHideDelay');
 		if (t) { t = t * 1000; }
 		if (!t) {
 			if(!mouseOverNavpop) {
-			    if(navpop.parentAnchor) {
-			        restoreTitle( navpop.parentAnchor );
-			    }
-			    navpop.banish();
-			    return true; /* remove this hook */
+				if(navpop.parentAnchor) {
+					restoreTitle( navpop.parentAnchor );
+				}
+				navpop.banish();
+				return true; /* remove this hook */
 			}
 			return false;
 		}
@@ -3782,7 +3790,7 @@ function runStopPopupTimer(navpop) {
 	if (!navpop.stopPopupTimer) {
 		navpop.stopPopupTimer=setInterval(posCheckerHook(navpop), 500);
 		navpop.addHook(function(){clearInterval(navpop.stopPopupTimer);},
-			       'hide', 'before');
+				   'hide', 'before');
 	}
 }
 // ENDFILE: mouseout.js
@@ -3814,7 +3822,7 @@ Previewmaker.prototype.setData=function() {
 	this.data=this.originalData.substring(0,maxSize);
 };
 /** Remove HTML comments
-    @private
+	@private
 */
 Previewmaker.prototype.killComments = function () {
 	// this also kills one trailing newline, eg [[diamyo]]
@@ -3856,8 +3864,8 @@ Previewmaker.prototype.killStuff = function (txt, opening, closing, subopening, 
 	var sb=subopening ? this.makeRegexp(subopening, '^') : null;
 	var sc=subclosing ? this.makeRegexp(subclosing, '^') : cl;
 	if (!op || !cl) {
-	    alert('Navigation Popups error: op or cl is null! something is wrong.');
-	    return;
+		alert('Navigation Popups error: op or cl is null! something is wrong.');
+		return;
 	}
 	if (!op.test(txt)) { return txt; }
 	var ret='';
@@ -4141,10 +4149,10 @@ Previewmaker.prototype.esWiki2HtmlPart = function(data) {
   var postfixIndex = 0;
   while ((match = reLinks.exec(data)) != null) //match all wikilinks
   {
-    //FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
-    result += escapeQuotesHTML(data.substring(postfixIndex, match.index)) + 
-              '<a href="'+Insta.conf.paths.articles+escapeQuotesHTML(match[1])+'">'+escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
-    postfixIndex = reLinks.lastIndex;
+	//FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
+	result += escapeQuotesHTML(data.substring(postfixIndex, match.index)) + 
+			  '<a href="'+Insta.conf.paths.articles+escapeQuotesHTML(match[1])+'">'+escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
+	postfixIndex = reLinks.lastIndex;
   }
   //append the rest
   result += escapeQuotesHTML(data.substring(postfixIndex));
@@ -4346,14 +4354,14 @@ function loadAPIPreview(queryType, article, navpop) {
 			'installation with the <a href="http://www.mediawiki.org/wiki/API">API</a> enabled.'; };
 	}
 	var callback=function(d){
-	    log( "callback of API functions was hit" );
+		log( "callback of API functions was hit" );
 		showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
 	};
 	if (pg.flag.isIE) {
 		url = url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
 	}
 	var go = function(){
-	    getPageWithCaching(url, callback, navpop);
+		getPageWithCaching(url, callback, navpop);
 		return true;
 	}
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
@@ -4365,7 +4373,7 @@ function linkList(list) {
 	var buf=[];
 	for (var i=0; i<list.length; ++i) {
 		buf.push(wikiLink({article: new Title(list[i]),
-				   text:    list[i].split(' ').join('&nbsp;'),
+				   text:	list[i].split(' ').join('&nbsp;'),
 				   action:  'view'}));
 	}
 	return buf.join(', ');
@@ -4390,7 +4398,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 	var curart=article;
 	for (var i=0; i<h.length; ++i) {
 		if (reallyContribs) { 
-		    var page=h[i]['title']; curart = new Title(page);
+			var page=h[i]['title']; curart = new Title(page);
 		}
 		var minor=typeof h[i]['minor']=='undefined' ? '' : '<b>m </b>';
 		var editDate=adjustDate(getDateFromTimestamp(h[i].timestamp), timeOffset);
@@ -4474,7 +4482,7 @@ function timeFormat(editDate, utc) {
 }
 
 function showAPIPreview(queryType, html, id, navpop, download) {
-    // DJ: done
+	// DJ: done
 	var target='popupPreview';
 	switch (queryType) {
 	case 'imagelinks':
@@ -4487,9 +4495,9 @@ function showAPIPreview(queryType, html, id, navpop, download) {
 }
 
 function APIbacklinksPreviewHTML(article, download, navpop) {
-    try {
-	    var jsObj=getJsObj(download.data);
-   	    var list=jsObj.query.backlinks;
+	try {
+		var jsObj=getJsObj(download.data);
+		   var list=jsObj.query.backlinks;
 	} catch (someError) { return 'backlinksPreviewHTML went wonky'; }
 	var html=[];
 	if (!list) { return popupString('No backlinks found'); }
@@ -4523,7 +4531,7 @@ function APIsharedImagePagePreviewHTML(obj) {
 
 function APIimagepagePreviewHTML(article, download, navpop) {
 	try {
-	    var jsObj=getJsObj(download.data);
+		var jsObj=getJsObj(download.data);
 		var page=anyChild(jsObj.query.pages);
 		var content=(page && page.revisions ) ? page.revisions[0]['*'] : null;
 	} catch (someError) {
@@ -4579,10 +4587,10 @@ function APIimagelinksPreviewHTML(article, download) {
 }
 
 function APIcategoryPreviewHTML(article, download) {
-    try{
-        var jsobj=getJsObj(download.data);
-        var list=jsobj.query.categorymembers;
-    } catch(someError) { return 'Category preview failed :('; }
+	try{
+		var jsobj=getJsObj(download.data);
+		var list=jsobj.query.categorymembers;
+	} catch(someError) { return 'Category preview failed :('; }
 	var ret=[];
 	for (var p=0; p < list.length; p++) { 
 	   ret.push(list[p]['title']); 
@@ -4650,17 +4658,17 @@ function APIuserInfoPreviewHTML(article, download) {
 }
 
 function APIcontribsPreviewHTML(article, download, navpop) {
-    return APIhistoryPreviewHTML(article, download, navpop, true);
+	return APIhistoryPreviewHTML(article, download, navpop, true);
 }
 
 function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
-    try {
+	try {
 		var jsobj=getJsObj(download.data);
 		var tz=jsobj.query.userinfo.options.timecorrection;
 		if( reallyContribs )
-		    var edits=jsobj.query.usercontribs;
+			var edits=jsobj.query.usercontribs;
 		else 
-		    var edits=anyChild(jsobj.query.pages)['revisions'];
+			var edits=anyChild(jsobj.query.pages)['revisions'];
 	} catch (someError) {
 		return 'History preview failed :-(';
 	}
@@ -4704,7 +4712,7 @@ function setupDebugging() {
 // load image of type Title.
 function loadImage(image, navpop) {
 	if (typeof image.stripNamespace != 'function') { alert('loadImages bad'); }
-    // API call to retrieve image info.
+	// API call to retrieve image info.
 
 	if (!getValueOf('popupImages') || !window.wgEnableAPI || !wgEnableAPI) return;
 	if (!isValidImageName(image)) return false;
@@ -4723,7 +4731,7 @@ function loadImage(image, navpop) {
 		popupsInsertImage(navpop.idNumber, navpop, d);
 	};
 	var go = function(){
-	    getPageWithCaching(url, callback, navpop);
+		getPageWithCaching(url, callback, navpop);
 		return true;
 	}
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
@@ -4764,7 +4772,7 @@ function popupsInsertImage(id, navpop, download) {
 	var a=document.getElementById("popupImageLink"+id);
 	if (a === null) { return null; }
 
-    // Determine the action of the surrouding imagelink.
+	// Determine the action of the surrouding imagelink.
 	switch (getValueOf('popupThumbAction')) {
 	case 'imagepage':
 		if (pg.current.article.namespaceId()!=pg.nsImageId) {
@@ -4805,7 +4813,7 @@ function getValidImageFromWikiText(wikiText) {
 	var match;
 	// strip html comments, used by evil bots :-(
 	var t = removeMatchesUnless(wikiText, RegExp('(<!--[\\s\\S]*?-->)'), 1,
-				    RegExp('^<!--[^[]*popup', 'i'));
+					RegExp('^<!--[^[]*popup', 'i'));
 
 	while ( match = pg.re.image.exec(t) ) {
 		// now find a sane image name - exclude templates by seeking {
@@ -4821,13 +4829,13 @@ function getValidImageFromWikiText(wikiText) {
 }
 
 function removeMatchesUnless(str, re1, parencount, re2) {
-    var split=str.parenSplit(re1);
-    var c=parencount + 1;
-    for (var i=0; i<split.length; ++i) {
+	var split=str.parenSplit(re1);
+	var c=parencount + 1;
+	for (var i=0; i<split.length; ++i) {
 	if ( i%c === 0 || re2.test(split[i]) ) { continue; }
 	split[i]='';
-    }
-    return split.join('');
+	}
+	return split.join('');
 }
 
 //</NOLITE>
@@ -4842,8 +4850,8 @@ function namespaceListToRegex(list) {return RegExp('^('+list.join('|').split(' '
 function setNamespaces() {
 	pg.nsSpecialId   = -1;
 	pg.nsMainspaceId  = 0;
-	pg.nsImageId     = 6;
-	pg.nsUserId      = 2;
+	pg.nsImageId	 = 6;
+	pg.nsUserId	  = 2;
 	pg.nsUsertalkId  = 3;
 	pg.nsCategoryId  = 14;
 	pg.nsTemplateId  = 10;
@@ -5138,7 +5146,7 @@ Mousetracker.prototype.enable = function () {
 	var savedThis=this;
 	document.onmousemove=function (e) {savedThis.track.apply(savedThis, [e]);};
 	if (this.loopDelay) { this.timer = setInterval(function() { //log('loop delay in mousetracker is working');
-								    savedThis.runHooks();}, this.loopDelay); }
+									savedThis.runHooks();}, this.loopDelay); }
 };
 
 /**
@@ -5163,8 +5171,8 @@ Mousetracker.prototype.disable = function () {
 function Navpopup(init) {
 	//alert('new Navpopup(init)');
 	/** UID for each Navpopup instance.
-	    Read-only.
-	    @type integer
+		Read-only.
+		@type integer
 	*/
 	this.uid=Navpopup.uid++;
 	/**
@@ -5174,16 +5182,16 @@ function Navpopup(init) {
 	*/
 	this.visible=false;
 	/** Flag to be set when we want to cancel a previous request to
-	    show the popup in a little while.
-	    @private
-	    @type boolean
+		show the popup in a little while.
+		@private
+		@type boolean
 	*/
 	this.noshow=false;
 	/** Categorised list of hooks.
-	    @see #runHooks
-	    @see #addHook
-	    @private
-	    @type Object
+		@see #runHooks
+		@see #addHook
+		@private
+		@type Object
 	*/
 	this.hooks={
 		'create': [],
@@ -5191,38 +5199,38 @@ function Navpopup(init) {
 		'hide': []
 	};
 	/** list of unique IDs of hook functions, to avoid duplicates
-	    @private
+		@private
 	*/
 	this.hookIds={};
 	/** List of downloads associated with the popup.
-	    @private
-	    @type Array
+		@private
+		@type Array
 	*/
 	this.downloads=[];
 	/** Number of uncompleted downloads.
-	    @type integer
+		@type integer
 	*/
 	this.pending=null;
 	/** Tolerance in pixels when detecting whether the mouse has left the popup.
-	    @type integer
+		@type integer
 	*/
 	this.fuzz=5;
 	/** Flag to toggle running {@link #limitHorizontalPosition} to regulate the popup's position.
-	    @type boolean
+		@type boolean
 	*/
 	this.constrained=true;
 	/** The popup width in pixels.
-	    @private
-	    @type integer
+		@private
+		@type integer
 	*/
 	this.width=0;
 	/** The popup width in pixels.
-	    @private
-	    @type integer
+		@private
+		@type integer
 	*/
 	this.height=0;
 	/** The main content DIV element.
-	    @type HTMLDivElement
+		@type HTMLDivElement
 	*/
 	this.mainDiv=null;
 	this.createMainDiv();
@@ -5281,14 +5289,14 @@ Navpopup.prototype.limitHorizontalPosition=function() {
 
 
 //	log('limitHorizontalPosition: x='+x+
-//		    ', this.left=' + this.left +
-//		    ', this.width=' + this.width +
-//		    ', cWidth=' + cWidth);
+//			', this.left=' + this.left +
+//			', this.width=' + this.width +
+//			', cWidth=' + cWidth);
 
 
 	if ( (x+w) >= cWidth ||
-	     ( x > 0 && this.maxWidth && this.width < this.maxWidth && this.height > this.width
-	       && x > cWidth - this.maxWidth ) ) {
+		 ( x > 0 && this.maxWidth && this.width < this.maxWidth && this.height > this.width
+		   && x > cWidth - this.maxWidth ) ) {
 		// This is a very nasty hack. There has to be a better way!
 		// We find the "natural" width of the div by positioning it at the far left
 		// then reset it so that it should be flush right (well, nearly)
@@ -5509,10 +5517,10 @@ Navpopup.prototype.makeDraggable=function(handleName) {
 	if (!this.mainDiv) { this.createMainDiv(); }
 	var drag=new Drag();
 	if (!handleName) {
-	    drag.startCondition=function(e) {
+		drag.startCondition=function(e) {
 		try { if (!e.shiftKey) { return false; } } catch (err) { return false; }
 		return true;
-	    };
+		};
 	}
 	var dragHandle;
 	if (handleName) dragHandle = document.getElementById(handleName);
@@ -5526,9 +5534,9 @@ Navpopup.prototype.makeDraggable=function(handleName) {
 };
 
 /** Hides the popup using CSS. Runs hooks with key 'hide'.
-    Sets {@link #visible} appropriately.     {@link #banish} should be called externally instead of this method.
+	Sets {@link #visible} appropriately.	 {@link #banish} should be called externally instead of this method.
 
-    @private
+	@private
 */
 Navpopup.prototype.hide = function () {
 	this.runHooks('hide', 'before');
@@ -5542,8 +5550,8 @@ Navpopup.prototype.hide = function () {
 };
 
 /** Shows the popup using CSS. Runs hooks with key 'unhide'.
-    Sets {@link #visible} appropriately.   {@link #show} should be called externally instead of this method.
-    @private
+	Sets {@link #visible} appropriately.   {@link #show} should be called externally instead of this method.
+	@private
 */
 Navpopup.prototype.unhide = function () {
 	this.runHooks('unhide', 'before');
@@ -5661,8 +5669,8 @@ function shortenDiffString(str, context) {
 		else {
 			if (i > 0) { ret[ret.length-1] += splitted[i].substring(0,context); }
 			if (i+1 < splitted.length) {
-			    ret.push(splitted[i].substring(splitted[i].length-context) +
-				     splitted[i+1]);
+				ret.push(splitted[i].substring(splitted[i].length-context) +
+					 splitted[i+1]);
 			}
 		}
 	}
@@ -5695,14 +5703,14 @@ function diffString( o, n, simpleSplit ) {
 	// this doesn't always do things optimally but it should be fast enough
 	var maxOutputPair=0;
 	for (i=0; i<out.n.length; ++i) {
-	    if ( out.n[i].paired ) {
+		if ( out.n[i].paired ) {
 		if( maxOutputPair > out.n[i].row ) {
-		    // tangle - delete pairing
-		    out.o[ out.n[i].row ]=out.o[ out.n[i].row ].text;
-		    out.n[i]=out.n[i].text;
+			// tangle - delete pairing
+			out.o[ out.n[i].row ]=out.o[ out.n[i].row ].text;
+			out.n[i]=out.n[i].text;
 		}
 		if (maxOutputPair < out.n[i].row) { maxOutputPair = out.n[i].row; }
-	    }
+		}
 	}
 
 	// output the stuff preceding the first paired old line
@@ -5742,7 +5750,7 @@ function makeDiffHashtable(src) {
 	var ret={};
 	for ( var i = 0; i < src.length; i++ ) {
 		if ( jsReservedProperties.test(src[i]) ) { src[i] += '<!-- -->'; }
-		if ( !ret[ src[i] ] ) {	ret[ src[i] ] = []; }
+		if ( !ret[ src[i] ] ) { ret[ src[i] ] = []; }
 		try { ret[ src[i] ].push( i ); } catch (err) { diffBugAlert(src[i]); }
 	}
 	return ret;
@@ -5768,7 +5776,7 @@ function diff( o, n ) {
 	// pass 4: pair matching rows immediately following paired rows (not necessarily unique)
 	for ( i = 0; i < n.length - 1; i++ ) {
 		if ( n[i].paired && ! n[i+1].paired && n[i].row + 1 < o.length && ! o[ n[i].row + 1 ].paired &&
-		     n[i+1] == o[ n[i].row + 1 ] ) {
+			 n[i+1] == o[ n[i].row + 1 ] ) {
 			n[i+1] = { text: n[i+1], row: n[i].row + 1, paired: true };
 			o[n[i].row+1] = { text: o[n[i].row+1], row: i + 1, paired: true };
 		}
@@ -5777,7 +5785,7 @@ function diff( o, n ) {
 	// pass 5: pair matching rows immediately preceding paired rows (not necessarily unique)
 	for ( i = n.length - 1; i > 0; i-- ) {
 		if ( n[i].paired && ! n[i-1].paired && n[i].row > 0 && ! o[ n[i].row - 1 ].paired &&
-		     n[i-1] == o[ n[i].row - 1 ] ) {
+			 n[i-1] == o[ n[i].row - 1 ] ) {
 			n[i-1] = { text: n[i-1], row: n[i].row - 1, paired: true };
 			o[n[i].row-1] = { text: o[n[i].row-1], row: i - 1, paired: true };
 		}
@@ -5817,7 +5825,7 @@ function setTitleBase() {
 
 	pg.wiki.titlebase   = protocol + '//' + pg.wiki.sitebase + titletail;
 	//pg.wiki.titlebase2  = protocol + '//' + joinPath([pg.wiki.sitebase, titletail2]);
-	pg.wiki.wikibase    = protocol + '//' + pg.wiki.sitebase + pg.wiki.botInterfacePath;
+	pg.wiki.wikibase	= protocol + '//' + pg.wiki.sitebase + pg.wiki.botInterfacePath;
 	pg.wiki.apiwikibase = protocol + '//' + pg.wiki.sitebase + pg.wiki.APIPath;
 	pg.wiki.articlebase = protocol + '//' + pg.wiki.sitebase + pg.wiki.articlePath;
 	pg.wiki.commonsbase = protocol + '//' + pg.wiki.commons  + pg.wiki.botInterfacePath;
@@ -5845,20 +5853,20 @@ function setRegexps() {
 	var sp=nsRe(pg.nsSpecialId);
 	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9]|^#$)') ;
 	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)(.*)') ;
-	pg.re.email     =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'     + '(&target=|/|/(?:' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)?)(.*)') ;
+	pg.re.email	 =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'	 + '(&target=|/|/(?:' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)?)(.*)') ;
 	pg.re.backlinks =RegExp('(title=|/)'  + sp + '(?:%3A|:)WhatLinksHere' + '(&target=|/)([^&]*)');
 
 //<NOLITE>
 	var im=nsReImage();
 	// note: tries to get images in infobox templates too, e.g. movie pages, album pages etc
-	//                      (^|\[\[)image: *([^|\]]*[^|\] ]) *
-	//                      (^|\[\[)image: *([^|\]]*[^|\] ])([^0-9\]]*([0-9]+) *px)?
-	//                                                        $4 = 120 as in 120px
+	//					  (^|\[\[)image: *([^|\]]*[^|\] ]) *
+	//					  (^|\[\[)image: *([^|\]]*[^|\] ])([^0-9\]]*([0-9]+) *px)?
+	//														$4 = 120 as in 120px
 	pg.re.image = RegExp('(^|\\[\\[)' + im + ': *([^|\\]]*[^|\\] ])' +
-			     '([^0-9\\]]*([0-9]+) *px)?|(?:\\n *[|]?|[|]) *' +
-			     '(' + getValueOf('popupImageVarsRegexp') + ')' +
-			     ' *= *(?:\\[\\[ *)?(?:' + im + ':)?' +
-			     '([^|]*?)(?:\\]\\])? *[|]? *\\n', 'img') ;
+				 '([^0-9\\]]*([0-9]+) *px)?|(?:\\n *[|]?|[|]) *' +
+				 '(' + getValueOf('popupImageVarsRegexp') + ')' +
+				 ' *= *(?:\\[\\[ *)?(?:' + im + ':)?' +
+				 '([^|]*?)(?:\\]\\])? *[|]? *\\n', 'img') ;
 	pg.re.imageBracketCount = 6;
 
 	pg.re.category = RegExp('\\[\\[' +nsRe(pg.nsCategoryId) +
@@ -5866,8 +5874,8 @@ function setRegexps() {
 	pg.re.categoryBracketCount = 1;
 
 	pg.re.ipUser=RegExp('^' +
-			    '((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\.){3}' +
-			    '(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$');
+				'((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\.){3}' +
+				'(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])$');
 
 	pg.re.stub= RegExp(getValueOf('popupStubRegexp'), 'im');
 	pg.re.disambig=RegExp(getValueOf('popupDabRegexp'), 'im');
@@ -6031,7 +6039,7 @@ function expandConditionalNavlinkString(s,article,z,recursionCount) {
 	// nested conditionals (up to 10 deep) are ok, hopefully! (work from the inside out)
 	if (typeof recursionCount!=typeof 0) { recursionCount=0; }
 	var conditionalSplitRegex=RegExp(
-		//(1     if    \\(    (2    2)    \\)      {(3    3)}  (4   else      {(5     5)}  4)1)
+		//(1	 if	\\(	(2	2)	\\)	  {(3	3)}  (4   else	  {(5	 5)}  4)1)
 		'(;?\\s*if\\s*\\(\\s*([\\w]*)\\s*\\)\\s*\\{([^{}]*)\\}(\\s*else\\s*\\{([^{}]*?)\\}|))', 'i');
 	var splitted=s.parenSplit(conditionalSplitRegex);
 	// $1: whole conditional
@@ -6144,9 +6152,9 @@ function navlinkDepth(magic,s) {
 
 
 // navlinkString: * becomes the separator
-//                <<foo|bar=baz|fubar>> becomes a foo-link with attribute bar='baz'
-//                                      and visible text 'fubar'
-//                if(test){...} and if(test){...}else{...} work too (nested ok)
+//				<<foo|bar=baz|fubar>> becomes a foo-link with attribute bar='baz'
+//									  and visible text 'fubar'
+//				if(test){...} and if(test){...}else{...} work too (nested ok)
 
 function navlinkStringToHTML(s,article,params) {
 	//limitAlert(navlinkStringToHTML, 5, 'navlinkStringToHTML\n' + article + '\n' + (typeof article));
@@ -6224,7 +6232,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 		this.noPopup=null;
 	}
 	switch (this.id) {
-	case 'email':     case 'contribs':  case 'block':     case 'unblock':
+	case 'email':	 case 'contribs':  case 'block':	 case 'unblock':
 	case 'userlog':   case 'userSpace': case 'deletedContribs':
 		this.article=this.article.userName();
 	}
@@ -6272,8 +6280,8 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'delete':
 	this.print=wikiLink; this.action='delete';
 	if (this.article.namespaceId()==pg.nsImageId) {
-	    var img=this.article.stripNamespace();
-	    this.action+='&image='+img;
+		var img=this.article.stripNamespace();
+		this.action+='&image='+img;
 	}
 	break;
 
@@ -6290,15 +6298,15 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'mainlink':
 	if (typeof this.text=='undefined') { this.text=this.article.toString().entify(); }
 	if (getValueOf('popupSimplifyMainLink') && isInStrippableNamespace(this.article)) {
-	    var s=this.text.split('/'); this.text=s[s.length-1];
-	    if (this.text=='' && s.length > 1) { this.text=s[s.length-2]; }
+		var s=this.text.split('/'); this.text=s[s.length-1];
+		if (this.text=='' && s.length > 1) { this.text=s[s.length-2]; }
 	}
 	this.print=titledWikiLink;
 	if (typeof this.title=='undefined' && pg.current.link && typeof pg.current.link.href != 'undefined') {
-	    this.title=safeDecodeURI((pg.current.link.originalTitle)?pg.current.link.originalTitle:this.article);
-	    if (typeof this.oldid != 'undefined' && this.oldid) {
+		this.title=safeDecodeURI((pg.current.link.originalTitle)?pg.current.link.originalTitle:this.article);
+		if (typeof this.oldid != 'undefined' && this.oldid) {
 		this.title=tprintf('Revision %s of %s', [this.oldid, this.title]);
-	    }
+		}
 	}
 	this.action='view'; break;
 	case 'userPage':
@@ -6312,7 +6320,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	//alert(this.id+'\n'+this.article + '\n'+ typeof this.article);
 	this.print=wikiLink;
 	if (this.id.indexOf('edit')==0) {
-	    this.action='edit';
+		this.action='edit';
 	} else { this.action='view';}
 	break;
 	case 'userTalk':
@@ -6491,13 +6499,13 @@ function loadDiff(article, oldid, diff, navpop) {
 
 		var tz = Cookie.read('popTz');
 		if ( (window.wgEnableAPI || wgEnableAPI) && getValueOf('popupAdjustDiffDates') && tz===null) {
-		    pendingNavpopTask(navpop);
-		    getPageWithCaching(pg.wiki.apiwikibase + '?format=json&action=query&meta=userinfo&uiprop=options',
-				       function(d) {
-					       completedNavpopTask(navpop);
-					       setTimecorrectionCookie(d);
-					       if (diffDownloadsComplete(navpop)) { insertDiff(navpop); }
-				       },  navpop);
+			pendingNavpopTask(navpop);
+			getPageWithCaching(pg.wiki.apiwikibase + '?format=json&action=query&meta=userinfo&uiprop=options',
+					   function(d) {
+						   completedNavpopTask(navpop);
+						   setTimecorrectionCookie(d);
+						   if (diffDownloadsComplete(navpop)) { insertDiff(navpop); }
+					   },  navpop);
 		}
 		return true; // remove hook once run
 	}
@@ -6513,7 +6521,7 @@ function setTimecorrectionCookie(d) {
 		logerr( 'setTimecorretion failed' );
 		return;
 	}
-    Cookie.create( 'popTz', getTimeOffset(tz), 1);
+	Cookie.create( 'popTz', getTimeOffset(tz), 1);
 }
 
 function doneDiff(download, isOld) {
@@ -6602,7 +6610,7 @@ function stripOuterCommonLines(a,b,context) {
 	while ( j>=0 && k>=0 && a[j]==b[k] ) { --j; --k; }
 
 	return { a: a.slice(max(0,i - 1 - context), min(a.length+1, j + context+1)),
-			    b: b.slice(max(0,i - 1 - context), min(b.length+1, k + context+1)) };
+				b: b.slice(max(0,i - 1 - context), min(b.length+1, k + context+1)) };
 }
 
 function insertDiff(navpop) {
@@ -6618,8 +6626,8 @@ function insertDiff(navpop) {
 		// truncate
 		truncated=true;
 		inner=stripOuterCommonLines(oldlines.slice(0,pg.option.popupDiffMaxLines),
-					    newlines.slice(0,pg.option.popupDiffMaxLines),
-					    pg.option.popupDiffContextLines);
+						newlines.slice(0,pg.option.popupDiffMaxLines),
+						pg.option.popupDiffContextLines);
 		oldlines=inner.a; newlines=inner.b;
 	}
 
@@ -6637,8 +6645,8 @@ function insertDiff(navpop) {
 		diffString(oldlines2.join('\n'), newlines2.join('\n'), simpleSplit),
 		getValueOf('popupDiffContextCharacters') ).join('<hr>');
 	setPopupTipsAndHTML(html.split('\n').join('<br>') +
-		     (truncated ? '<hr><b>'+popupString('Diff truncated for performance reasons')+'</b>' : '') ,
-			    'popupPreview', navpop.idNumber);
+			 (truncated ? '<hr><b>'+popupString('Diff truncated for performance reasons')+'</b>' : '') ,
+				'popupPreview', navpop.idNumber);
 }
 
 function diffDatesTable( oldDl, newDl ) {
@@ -6684,7 +6692,7 @@ function diffDatesTableRow( dl, label ) {
 /////////////////////
 
 // titledDiffLink --> titledWikiLink --> generalLink
-// wikiLink       --> titledWikiLink --> generalLink
+// wikiLink	   --> titledWikiLink --> generalLink
 // editCounterLink --> generalLink
 
 function titledDiffLink(l) { // article, text, title, from, to) {
@@ -6700,7 +6708,7 @@ function titledDiffLink(l) { // article, text, title, from, to) {
 function wikiLink(l) {
 	//{article:article, action:action, text:text, oldid, newid}) {
 	if (! (typeof l.article == typeof {}
-	       && typeof l.action == typeof '' && typeof l.text==typeof '')) return null;
+		   && typeof l.action == typeof '' && typeof l.text==typeof '')) return null;
 	if (typeof l.oldid == 'undefined') { l.oldid=null; }
 	var savedOldid = l.oldid;
 	if (!/^(edit|view|revert|render)$|^raw/.test(l.action)) { l.oldid=null; }
@@ -6720,11 +6728,11 @@ function wikiLink(l) {
 		break;
 	case 'raw&ctype=text/css': hint=popupString('rawHint'); break;
 	case 'revert':
-	    if (!window.wgEnableAPI || !wgEnableAPI) {
-	    	alert( 'This function of navigation popups now requires a MediaWiki ' + 
+		if (!window.wgEnableAPI || !wgEnableAPI) {
+			alert( 'This function of navigation popups now requires a MediaWiki ' + 
 			'installation with the API enabled.');
 			break;
-	    }
+		}
 		var p=parseParams(pg.current.link.href);
 		l.action='edit&autoclick=wpSave&actoken=' + autoClickToken() + '&autosummary=' + revertSummary(l.oldid, p.diff);
 		if (p.diff=='prev') {
@@ -6820,7 +6828,7 @@ function processDiffSinceMyEdit(info, stuff) {
 	var friendlyName=stuff.page.split('_').join(' ');
 	if(!info.myLastEdit) {
 		alert(tprintf('Couldn\'t find an edit by %s\nin the last %s edits to\n%s',
-			      [info.userName, getValueOf('popupHistoryLimit'), friendlyName]));
+				  [info.userName, getValueOf('popupHistoryLimit'), friendlyName]));
 		return;
 	}
 	if(info.myLastEdit.index==0) {
@@ -6925,15 +6933,15 @@ function specialLink(l) {
 	var hint=popupString(l.specialpage+'Hint');
 	switch (l.specialpage) {
 	case 'Log':
-	    switch (l.sep) {
-	    case '&user=': hint=popupString('userLogHint'); break;
-	    case '&type=block&page=': hint=popupString('blockLogHint'); break;
-	    case '&page=': hint=popupString('pageLogHint'); break;
-	    case '&type=protect&page=': hint=popupString('protectLogHint'); break;
-	    case '&type=delete&page=': hint=popupString('deleteLogHint'); break;
-	    default: log('Unknown log type, sep=' + l.sep); hint='Missing hint (FIXME)';
-	    }
-	    break;
+		switch (l.sep) {
+		case '&user=': hint=popupString('userLogHint'); break;
+		case '&type=block&page=': hint=popupString('blockLogHint'); break;
+		case '&page=': hint=popupString('pageLogHint'); break;
+		case '&type=protect&page=': hint=popupString('protectLogHint'); break;
+		case '&type=delete&page=': hint=popupString('deleteLogHint'); break;
+		default: log('Unknown log type, sep=' + l.sep); hint='Missing hint (FIXME)';
+		}
+		break;
 	case 'PrefixIndex': article += '/'; break;
 	}
 	if (hint) hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
@@ -7005,7 +7013,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	var title=x.title || wgPageName.split('_').join(' ');
 	var lk=titledWikiLink({article: new Title(title), newWin:x.newWin,
 						action:  'edit',
-						text:    x.text,
+						text:	x.text,
 						title:   x.hint,
 						className: 'popup_change_title_link'
 						});
@@ -7042,7 +7050,7 @@ function redirLink(redirMatch, article) {
 				{newTarget: redirMatch, text: popupString('Redirects'),
 					hint: popupString('Fix this redirect'),
 						summary: simplePrintf(getValueOf('popupFixRedirsSummary'),
-								      [article.toString(), redirMatch ]),
+									  [article.toString(), redirMatch ]),
 						oldTarget: article.toString(),
 						clickButton: getValueOf('popupRedirAutoClick'), minor: true,
 						watch: getValueOf('popupWatchRedirredPages')})
@@ -7054,8 +7062,8 @@ function redirLink(redirMatch, article) {
 	}
 
 	else return '<br> ' + popupString('Redirects') + popupString(' to ') +
-		     titledWikiLink({article: new Title().fromWikiText(redirMatch), action: 'view',  /* FIXME: newWin */
-						      text: safeDecodeURI(redirMatch), title: popupString('Bypass redirect')});
+			 titledWikiLink({article: new Title().fromWikiText(redirMatch), action: 'view',  /* FIXME: newWin */
+							  text: safeDecodeURI(redirMatch), title: popupString('Bypass redirect')});
 }
 
 function arinLink(l) {
@@ -7094,7 +7102,7 @@ function editCounterLink(l) {
 	case 'kate':
 	case 'interiot':
 	default:
-	    var theWiki=pg.wiki.hostname.split('.');
+		var theWiki=pg.wiki.hostname.split('.');
 		url=simplePrintf(soxredToolUrl, [ encodeURIComponent(uN), theWiki[0], theWiki[1] ]);
 	}
 	return generalNavLink({url:url, title: tprintf('editCounterLinkHint', [uN]),
@@ -7127,9 +7135,9 @@ function googleLink(l) {
 function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
-        var theWiki=pg.wiki.hostname.split('.');
-        var base='//toolserver.org/~tparis/articleinfo/index.php?&uselang=' + wgUserLanguage +
-            'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article='
+		var theWiki=pg.wiki.hostname.split('.');
+		var base='//toolserver.org/~tparis/articleinfo/index.php?&uselang=' + wgUserLanguage +
+			'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article='
 	return generalNavLink({url:base+article.urlString(),
 				title: tprintf('editorListHint', [article]),
 				newWin:l.newWin, text: l.text, noPopup:1});
@@ -7425,7 +7433,7 @@ pg.string = {
 	// article-related actions and info
 	// (some actions also apply to user pages)
 	/////////////////////////////////////
-	'actions': 'actions',         ///// view articles and view talk
+	'actions': 'actions',		 ///// view articles and view talk
 	'popupsMenu': 'popups',
 	'togglePreviewsHint': 'Toggle preview generation in popups on this page',
 	'enable previews': 'enable previews',
@@ -7450,7 +7458,7 @@ pg.string = {
 	'Revision %s of %s': 'Revision %s of %s',
 	'the revision prior to revision %s of %s': 'the revision prior to revision %s of %s',
 	'Toggle image size': 'Click to toggle image size',
-	'del': 'del',                 ///// delete, protect, move
+	'del': 'del',				 ///// delete, protect, move
 	'delete': 'delete',
 	'deleteHint': 'Delete %s',
 	'undeleteShort': 'un',
@@ -7462,7 +7470,7 @@ pg.string = {
 	'move': 'move',
 	'move page': 'move page',
 	'MovepageHint': 'Change the title of %s',
-	'edit': 'edit',               ///// edit articles and talk
+	'edit': 'edit',			   ///// edit articles and talk
 	'edit article': 'edit article',
 	'editHint': 'Change the content of %s',
 	'edit talk': 'edit talk',
@@ -7471,7 +7479,7 @@ pg.string = {
 	'newSectionHint': 'Start a new section on %s',
 	'null edit': 'null edit',
 	'nullEditHint': 'Submit an edit to %s, making no changes ',
-	'hist': 'hist',               ///// history, diffs, editors, related
+	'hist': 'hist',			   ///// history, diffs, editors, related
 	'history': 'history',
 	'historyHint': 'List the changes made to %s',
 	'last': 'last',
@@ -7506,7 +7514,7 @@ pg.string = {
 	'relatedChanges': 'relatedChanges',
 	'related changes': 'related changes',
 	'RecentchangeslinkedHint': 'Show changes in articles related to %s',
-	'editOld': 'editOld',          ///// edit old version, or revert
+	'editOld': 'editOld',		  ///// edit old version, or revert
 	'rv': 'rv',
 	'revert': 'revert',
 	'revertHint': 'Revert to %s',
@@ -7520,16 +7528,16 @@ pg.string = {
 	'defaultpopupQueriedRevertSummary': 'Revert to revision $1 dated $2 by $3 using [[:en:Wikipedia:Tools/Navigation_popups|popups]]',
 	'defaultpopupRmDabLinkSummary': 'Remove link to dab page [[%s]] using [[:en:Wikipedia:Tools/Navigation_popups|popups]]',
 	'Redirects': 'Redirects', // as in Redirects to ...
-	' to ': ' to ',           // as in Redirects to ...
+	' to ': ' to ',		   // as in Redirects to ...
 	'Bypass redirect': 'Bypass redirect',
 	'Fix this redirect': 'Fix this redirect',
-	'disambig': 'disambig',          ///// add or remove dab etc.
+	'disambig': 'disambig',		  ///// add or remove dab etc.
 	'disambigHint': 'Disambiguate this link to [[%s]]',
 	'Click to disambiguate this link to:': 'Click to disambiguate this link to:',
 	'remove this link': 'remove this link',
 	'remove all links to this page from this article': 'remove all links to this page from this article',
 	'remove all links to this disambig page from this article': 'remove all links to this disambig page from this article',
-	'mainlink': 'mainlink',          ///// links, watch, unwatch
+	'mainlink': 'mainlink',		  ///// links, watch, unwatch
 	'wikiLink': 'wikiLink',
 	'wikiLinks': 'wikiLinks',
 	'links here': 'links here',
@@ -7567,7 +7575,7 @@ pg.string = {
 	/////////////////////////////////////
 	// user-related actions and info
 	/////////////////////////////////////
-	'user': 'user',               ///// user page, talk, email, space
+	'user': 'user',			   ///// user page, talk, email, space
 	'user&nbsp;page': 'user&nbsp;page',
 	'user talk': 'user talk',
 	'edit user talk': 'edit user talk',
@@ -7577,7 +7585,7 @@ pg.string = {
 	'EmailuserHint': 'Send an email to %s',
 	'space': 'space', // short form for userSpace link
 	'PrefixIndexHint': 'Show pages in the userspace of %s',
-	'count': 'count',             ///// contributions, log
+	'count': 'count',			 ///// contributions, log
 	'edit counter': 'edit counter',
 	'editCounterLinkHint': 'Count the contributions made by %s',
 	'contribs': 'contribs',
@@ -7588,7 +7596,7 @@ pg.string = {
 	'log': 'log',
 	'user log': 'user log',
 	'userLogHint': 'Show %s\'s user log',
-	'arin': 'ARIN lookup',             ///// ARIN lookup, block user or IP
+	'arin': 'ARIN lookup',			 ///// ARIN lookup, block user or IP
 	'Look up %s in ARIN whois database': 'Look up %s in the ARIN whois database',
 	'unblockShort': 'un',
 	'block': 'block',
@@ -7650,7 +7658,7 @@ addOnloadHook(autoEdit);
 
 //support for MediaWiki's live preview
 addOnloadHook( function() {
-   	if(typeof doLivePreview != "function" || typeof $j != "function") return;
+	if(typeof doLivePreview != "function" || typeof $j != "function") return;
 	$j("#wpPreview").click(function(){
 		var i = setInterval(function(){
 			var p = document.getElementById("wikiPreview");
