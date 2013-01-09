@@ -3979,11 +3979,11 @@ Previewmaker.prototype.killHTML = function () {
 		switch (splitted[i]) {
 		case '<nowiki>':
 		case '</nowiki>':
+		case '<blockquote>':
+		case '</blockquote>':
 			break;
 		default:
-			if (! /^< *\/? *blockquote\b/i.test(splitted[i])) {
-				splitted[i]='';
-			}
+			splitted[i]='';
 		}
 	}
 	this.data=splitted.join('');
