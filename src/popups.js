@@ -1636,11 +1636,11 @@ Insta.convert = function(wiki)
 
 	function parse_table()
 	{
-		endl(f('<table?>', $(/^\{\|( .*)$/)? $r[1]: ''))
+		endl(f('<table>', $(/^\{\|( .*)$/)? $r[1]: ''))
 
 		for (;remain();) if ($('|')) switch (_(1)) {
 			case '}': endl('</table>'); return
-			case '-': endl(f('<tr ?>', $(/\|-*(.*)/)[1])); break
+			case '-': endl(f('<tr>', $(/\|-*(.*)/)[1])); break
 			default: parse_table_data()
 		}
 		else if ($('!')) parse_table_data()
