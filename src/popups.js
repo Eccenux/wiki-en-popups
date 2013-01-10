@@ -3985,7 +3985,7 @@ Previewmaker.prototype.killHTML = function () {
 	this.data=this.data.replace(RegExp('(^|\\n) *<.*', 'g'), '\n');
 
 	// and those pesky html tags, but not <nowiki> or <blockquote>
-	var splitted=this.data.parenSplit(/(<.*?>)/);
+	var splitted=this.data.parenSplit(/(<[\w\W]*?>)/);
 	var len=splitted.length;
 	for (var i=1; i<len; i=i+2) {
 		switch (splitted[i]) {
