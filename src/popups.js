@@ -1674,7 +1674,7 @@ Insta.convert = function(wiki)
 
 		if (typeof td_match[3] != 'undefined') {
 
-			ps(' ' + td_match[3])
+			//ps(' ' + td_match[3])
 			match_i = 4
 
 		} else match_i = 2
