@@ -1794,7 +1794,7 @@ Insta.convert = function(wiki)
 
 				o += f("<div style='width:?px;'>?", 2+width*1, make_image(filename, caption, width)) +
 					f("<div class='thumbcaption'><div class='magnify' style='float:right'><a href='?' class='internal' title='Enlarge'><img src='?'></a></div>?</div>",
-						Insta.conf.paths.articles + Insta.conf.locale.image + ':' + filename,
+						htmlescape_attr(Insta.conf.paths.articles + Insta.conf.locale.image + ':' + filename),
 						Insta.conf.paths.magnify_icon,
 						parse_inline_nowiki(caption)
 					)
