@@ -5971,6 +5971,7 @@ function setBrowserHacks() {
 }
 
 function setupPopups() {
+  mw.loader.using( 'mediawiki.user', function() {
 	// NB translatable strings should be set up first (strings.js)
 	// basics
 	setupDebugging();
@@ -5996,6 +5997,7 @@ function setupPopups() {
 	Navpopup.tracker.enable();
 
 	setupPopups.completed = true;
+  });
 }
 // ENDFILE: init.js
 // STARTFILE: navlinks.js
