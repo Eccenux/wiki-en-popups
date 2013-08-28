@@ -5999,7 +5999,7 @@ function setupPopups( callback ) {
 		Navpopup.tracker.enable();
 
 		setupPopups.completed = true;
-		if ( callback ) {
+		if ( $.isFunction( callback ) ) {
 			callback();
 		}
 	});
