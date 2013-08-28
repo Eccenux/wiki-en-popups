@@ -7700,7 +7700,7 @@ addOnloadHook(autoEdit);
 		};
 
 		if ( !setupPopups.completed ) {
-			setupTooltips( doIt );
+			setupPopups( doIt );
 		} else {
 			doIt();
 		}
