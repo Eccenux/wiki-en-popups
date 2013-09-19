@@ -4891,6 +4891,7 @@ function setRedirs() {
 		'hu':  [ R, 'ÁTIRÁNYÍTÁS' ],
 		'is':  [ r, 'tilvísun', 'TILVÍSUN' ],
 		'it':  [ R, 'RINVIA', 'Rinvia'],
+                'ja':  [ R, '転送' ],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
 		'nl':  [ R, 'DOORVERWIJZING' ],
