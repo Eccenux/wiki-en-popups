@@ -1551,11 +1551,12 @@ Insta.convert = function(wiki)
 	// and we don't absolutely need to for how we need it.
 	// This means that any unescaped ampersands in wikitext will remain unescaped and can cause invalid HTML.
 	// Browsers should all be able to handle it though.
+	// We also escape significant wikimarkup characters to prevent further matching on the processed text
 	function htmlescape_text(s) {
-		return s.replace(/</g,"&lt;").replace(/>/g,"&gt;");
+		return s.replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/:/g,"&#58;").replace(/\[/g,"&#91;").replace(/]/g,"&#93;");
 	}
 	function htmlescape_attr(s) {
-		return s.replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/'/g,"&#39;").replace(/"/g,"&quot;");
+		return htmlescape_text(s).replace(/'/g,"&#39;").replace(/"/g,"&quot;");
 	}
 
 	function max(a,b) { return (a>b)?a:b; }
@@ -1958,7 +1959,7 @@ Insta.convert = function(wiki)
 			replace(/~{3}(?!~)/g, Insta.conf.user.name).
 
 			// [[:Category:...]], [[:Image:...]], etc...
-			replace(RegExp('\\[\\[:((?:'+Insta.conf.locale.category+'|Image|File|'+Insta.conf.locale.image+'|'+Insta.conf.wiki.interwiki+'):[^|]*?)\\]\\](\w*)','gi'), function($0,$1,$2){return f("<a href='?'>?</a>", Insta.conf.paths.articles + htmlescape_attr($1), htmlescape_text($1) + htmlescape_text($1));}).
+			replace(RegExp('\\[\\[:((?:'+Insta.conf.locale.category+'|Image|File|'+Insta.conf.locale.image+'|'+Insta.conf.wiki.interwiki+'):[^|]*?)\\]\\](\w*)','gi'), function($0,$1,$2){return f("<a href='?'>?</a>", Insta.conf.paths.articles + htmlescape_attr($1), htmlescape_text($1) + htmlescape_text($2));}).
 			// remove straight category and interwiki tags
 			replace(RegExp('\\[\\[(?:'+Insta.conf.locale.category+'|'+Insta.conf.wiki.interwiki+'):.*?\\]\\]','gi'),'').
 
