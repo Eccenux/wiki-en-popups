@@ -4248,24 +4248,21 @@ function previewSteps(txt) {
 //</NOLITE>
 
 /**
-   Works around a quoting bug in livepreview.
-   <code>wiki2html('[[Foo\'s "bar"]]')</code> gives @literal{<a href='Foo's "bar"'>}
-   which doesn't do very well. We change this into @literal{<a href="Foo's %22bar%22">}
+   Works around livepreview bugs.
    @private
 */
 Previewmaker.prototype.fixHTML = function() {
 	if(!this.html) return;
-	// all links seem to have potential issues with quotation marks
-	var splitted=this.html.parenSplit(/href='([^>]*)'/g);
-	var ret='';
-	for (var i=0; i<splitted.length; ++i) {
-		if(i%2==0) { ret += splitted[i]; continue; }
-		if(i%2==1) { ret += 'href="' + splitted[i].split('"').join('%22') + '"'; }
-	}
+
+  var ret = this.html;
+
 	// fix question marks in wiki links
 	// maybe this'll break some stuff :-(
 	ret=ret.replace(RegExp('\(<a href="' + pg.wiki.articlePath + '/[^"]*\)[?]\(.*?"\)', 'g'), '$1%3F$2');
+	ret=ret.replace(RegExp('\(<a href=\'' + pg.wiki.articlePath + '/[^\']*\)[?]\(.*?\'\)', 'g'), '$1%3F$2');
 	// FIXME fix up % too
+	
+	
 	this.html=ret;
 };
 /**
