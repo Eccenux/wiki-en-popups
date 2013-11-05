@@ -4421,11 +4421,11 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 				  thisDay+'</span></td></tr>' );
 		}
 		html.push('<tr class="popup_history_row_' + ( (i%2) ? 'odd' : 'even') + '">');
-		html.push('<td>(<a href="' + pg.wiki.titlebase + htmlescape_attr(new Title(curart).urlString() +
-			'&diff=prev&oldid=' + h[i]['revid']) + '">' + popupString('last') + '</a>)</td>');
+		html.push('<td>(<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
+			'&diff=prev&oldid=' + h[i]['revid'] + '">' + popupString('last') + '</a>)</td>');
 		html.push('<td>' +
-			'<a href="' + pg.wiki.titlebase + htmlescape_attr(new Title(curart).urlString() +
-			'&oldid=' + h[i]['revid']) + '">' + thisTime + '</a></td>');
+			'<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
+			'&oldid=' + h[i]['revid'] + '">' + thisTime + '</a></td>');
 		var col3url='', col3txt='';
 		if (!reallyContribs) {
 			var user=h[i]['user'];
@@ -4445,7 +4445,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			col3txt=escapeQuotesHTML(page);
 		}
 		html.push('<td>' + (reallyContribs ? minor : '') +
-			'<a href="' + htmlescape_attr(col3url) + '">' + col3txt + '</a></td>');
+			'<a href="' + col3url + '">' + col3txt + '</a></td>');
 		var comment='';
 		var c=h[i].comment || h[i]['*'];
 		if (c) {
@@ -4513,7 +4513,7 @@ function APIbacklinksPreviewHTML(article, download, navpop) {
 	if (!list) { return popupString('No backlinks found'); }
 	for ( var i=0; i < list.length; i++ ) {
 		var t=new Title(list[i]['title']);
-		html.push('<a href="' + pg.wiki.titlebase + htmlescape_attr(t.urlString()) + '">' + t + '</a>');
+		html.push('<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t + '</a>');
 	}
 	html=html.join(', ');
 	if (jsObj['query-continue'] && jsObj['query-continue'].backlinks && jsObj['query-continue'].backlinks.blcontinue) {
