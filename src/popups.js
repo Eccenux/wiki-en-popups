@@ -7711,5 +7711,7 @@ addOnloadHook(autoEdit);
 	// This hook is also fired after page load.
 	mw.hook( 'wikipage.content' ).add( dynamicContentHandler );
 
-	mw.hook( 'ext.echo.overlay.beforeShowingOverlay' ).add( dynamicContentHandler );
+	mw.hook( 'ext.echo.overlay.beforeShowingOverlay' ).add( function($overlay){
+		dynamicContentHandler( $overlay.find(".mw-echo-state") );
+	});
 } )();
