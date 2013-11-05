@@ -1867,9 +1867,9 @@ Insta.convert = function(wiki)
 
 		if (width) width = "width='" + width + "px'";
 
-		var img = "<img onerror=\""+escapeQuotesHTML("this.onerror=null;this.src='"+pg.jsescape(Insta.conf.paths.images_fallback + source)+"'")+"\" src=\""+escapeQuotesHTML(Insta.conf.paths.images + source)+"\" "+(caption!='' ? "alt=\"" + escapeQuotesHTML(caption) + "\"" : '')+" "+width+">";
+		var img = "<img onerror=\""+pg.escapeQuotesHTML("this.onerror=null;this.src='"+pg.jsescape(Insta.conf.paths.images_fallback + source)+"'")+"\" src=\""+pg.escapeQuotesHTML(Insta.conf.paths.images + source)+"\" "+(caption!='' ? "alt=\"" + pg.escapeQuotesHTML(caption) + "\"" : '')+" "+width+">";
 
-		return f("<a class='image' ? href=\"?\">?</a>", (caption!='')? "title=\"" + escapeQuotesHTML(caption) + "\"" : '', escapeQuotesHTML(Insta.conf.paths.articles + Insta.conf.locale.image + ':' + filename), img);
+		return f("<a class='image' ? href=\"?\">?</a>", (caption!='')? "title=\"" + pg.escapeQuotesHTML(caption) + "\"" : '', pg.escapeQuotesHTML(Insta.conf.paths.articles + Insta.conf.locale.image + ':' + filename), img);
 //</NOLITE>
 	}
 
@@ -3407,6 +3407,8 @@ function map_object(f,o) {
 	return ret;
 }
 
+pg.escapeQuotesHTML = function ( text ) {	var re = new RegExp( '&', "g" );	text = text.replace( re, "&amp;" );	re = new RegExp( '"', "g" );	text = text.replace( re, "&quot;" );	re = new RegExp( '<', "g" );	text = text.replace( re, "&lt;" );	re = new RegExp( '>', "g" );	text = text.replace( re, "&gt;" );	return text;}
+
 pg.jsescape = function(s)
 {
 	if (typeof s !== "string") throw "Invalid type in pg.jsescape";
@@ -4163,12 +4165,12 @@ Previewmaker.prototype.esWiki2HtmlPart = function(data) {
   while ((match = reLinks.exec(data)) != null) //match all wikilinks
   {
 	//FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
-	result += escapeQuotesHTML(data.substring(postfixIndex, match.index)) + 
-			  '<a href="'+Insta.conf.paths.articles+escapeQuotesHTML(match[1])+'">'+escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
+	result += pg.escapeQuotesHTML(data.substring(postfixIndex, match.index)) + 
+			  '<a href="'+Insta.conf.paths.articles+pg.escapeQuotesHTML(match[1])+'">'+pg.escapeQuotesHTML((match[2]?match[2]:match[1])+match[3])+"</a>";
 	postfixIndex = reLinks.lastIndex;
   }
   //append the rest
-  result += escapeQuotesHTML(data.substring(postfixIndex));
+  result += pg.escapeQuotesHTML(data.substring(postfixIndex));
   
   return result;
 };
@@ -4194,8 +4196,8 @@ Previewmaker.prototype.editSummaryPreview=function() {
 
 		var t=new Title().fromURL(this.baseUrl);
 		t.anchorFromUtf(section);
-		var sectionLink = Insta.conf.paths.articles + escapeQuotesHTML(t.toString(true)) + '#' + escapeQuotesHTML(t.anchor);
-		return start + '<a href="'+sectionLink+'">&rarr;</a> '+escapeQuotesHTML(section) + end;
+		var sectionLink = Insta.conf.paths.articles + pg.escapeQuotesHTML(t.toString(true)) + '#' + pg.escapeQuotesHTML(t.anchor);
+		return start + '<a href="'+sectionLink+'">&rarr;</a> '+pg.escapeQuotesHTML(section) + end;
 	}
 	
 	//else there's no section link, htmlify the whole thing.
@@ -4435,14 +4437,14 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 				} else {
 					col3url=pg.wiki.titlebase + mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + new Title(user).urlString();
 				}
-				col3txt=escapeQuotesHTML(user);
+				col3txt=pg.escapeQuotesHTML(user);
 			} else {
 				col3url=getValueOf('popupRevDelUrl');
-				col3txt=escapeQuotesHTML( popupString('revdel'));
+				col3txt=pg.escapeQuotesHTML( popupString('revdel'));
 			}
 		} else {
 			col3url=pg.wiki.titlebase + curart.urlString();
-			col3txt=escapeQuotesHTML(page);
+			col3txt=pg.escapeQuotesHTML(page);
 		}
 		html.push('<td>' + (reallyContribs ? minor : '') +
 			'<a href="' + col3url + '">' + col3txt + '</a></td>');
@@ -4551,7 +4553,7 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	var alt='';
 	try{alt=navpop.parentAnchor.childNodes[0].alt;} catch(e){}
 	if (alt) {
-		ret = ret + '<hr><b>' + popupString('Alt text:') + '</b> ' + escapeQuotesHTML(alt);
+		ret = ret + '<hr><b>' + popupString('Alt text:') + '</b> ' + pg.escapeQuotesHTML(alt);
 	}
 	if (content) {
 		var p=prepPreviewmaker(content, article, navpop);
@@ -4646,14 +4648,14 @@ function APIuserInfoPreviewHTML(article, download) {
 				case 'autoconfirmed':
 					break;
 				default:
-					ret.push( escapeQuotesHTML(user.groups[i]) );
+					ret.push( pg.escapeQuotesHTML(user.groups[i]) );
 			}
 		}
 		for( var i=0; (globaluserinfo && globaluserinfo.groups && i < globaluserinfo.groups.length); i++) {
-			ret.push( '<i>'+escapeQuotesHTML(globaluserinfo.groups[i])+'</i>' );
+			ret.push( '<i>'+pg.escapeQuotesHTML(globaluserinfo.groups[i])+'</i>' );
 		}
 		if( user.editcount || user.registration )
-			ret.push( escapeQuotesHTML((user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
+			ret.push( pg.escapeQuotesHTML((user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
 	}
 	
 	if (queryobj.blocks) {
@@ -6980,8 +6982,8 @@ function generalLink(l) {
 	var url=l.url.split('"').join('%22');
 
 	var ret='<a href="' + url + '"';
-	if (typeof l.title!='undefined' && l.title) { ret += ' title="' + escapeQuotesHTML(l.title) + '"'; }
-	if (typeof l.onclick!='undefined' && l.onclick) { ret += ' onclick="' + escapeQuotesHTML(l.onclick) + '"'; }
+	if (typeof l.title!='undefined' && l.title) { ret += ' title="' + pg.escapeQuotesHTML(l.title) + '"'; }
+	if (typeof l.onclick!='undefined' && l.onclick) { ret += ' onclick="' + pg.escapeQuotesHTML(l.onclick) + '"'; }
 	if (l.noPopup) { ret += ' noPopup=1'; }
 	var newWin;
 	if (typeof l.newWin=='undefined' || l.newWin===null) { newWin=getValueOf('popupNewWindows'); }
