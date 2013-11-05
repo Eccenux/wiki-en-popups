@@ -4248,24 +4248,21 @@ function previewSteps(txt) {
 //</NOLITE>
 
 /**
-   Works around a quoting bug in livepreview.
-   <code>wiki2html('[[Foo\'s "bar"]]')</code> gives @literal{<a href='Foo's "bar"'>}
-   which doesn't do very well. We change this into @literal{<a href="Foo's %22bar%22">}
+   Works around livepreview bugs.
    @private
 */
 Previewmaker.prototype.fixHTML = function() {
 	if(!this.html) return;
-	// all links seem to have potential issues with quotation marks
-	var splitted=this.html.parenSplit(/href='([^>]*)'/g);
-	var ret='';
-	for (var i=0; i<splitted.length; ++i) {
-		if(i%2==0) { ret += splitted[i]; continue; }
-		if(i%2==1) { ret += 'href="' + splitted[i].split('"').join('%22') + '"'; }
-	}
+
+  var ret = this.html;
+
 	// fix question marks in wiki links
 	// maybe this'll break some stuff :-(
 	ret=ret.replace(RegExp('\(<a href="' + pg.wiki.articlePath + '/[^"]*\)[?]\(.*?"\)', 'g'), '$1%3F$2');
+	ret=ret.replace(RegExp('\(<a href=\'' + pg.wiki.articlePath + '/[^\']*\)[?]\(.*?\'\)', 'g'), '$1%3F$2');
 	// FIXME fix up % too
+	
+	
 	this.html=ret;
 };
 /**
@@ -4424,11 +4421,11 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 				  thisDay+'</span></td></tr>' );
 		}
 		html.push('<tr class="popup_history_row_' + ( (i%2) ? 'odd' : 'even') + '">');
-		html.push('<td>(<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
-			'&diff=prev&oldid=' + h[i]['revid'] + '">' + popupString('last') + '</a>)</td>');
+		html.push('<td>(<a href="' + pg.wiki.titlebase + htmlescape_attr(new Title(curart).urlString() +
+			'&diff=prev&oldid=' + h[i]['revid']) + '">' + popupString('last') + '</a>)</td>');
 		html.push('<td>' +
-			'<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
-			'&oldid=' + h[i]['revid'] + '">' + thisTime + '</a></td>');
+			'<a href="' + pg.wiki.titlebase + htmlescape_attr(new Title(curart).urlString() +
+			'&oldid=' + h[i]['revid']) + '">' + thisTime + '</a></td>');
 		var col3url='', col3txt='';
 		if (!reallyContribs) {
 			var user=h[i]['user'];
@@ -4448,7 +4445,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			col3txt=escapeQuotesHTML(page);
 		}
 		html.push('<td>' + (reallyContribs ? minor : '') +
-			'<a href="' + col3url + '">' + col3txt + '</a></td>');
+			'<a href="' + htmlescape_attr(col3url) + '">' + col3txt + '</a></td>');
 		var comment='';
 		var c=h[i].comment || h[i]['*'];
 		if (c) {
@@ -4516,7 +4513,7 @@ function APIbacklinksPreviewHTML(article, download, navpop) {
 	if (!list) { return popupString('No backlinks found'); }
 	for ( var i=0; i < list.length; i++ ) {
 		var t=new Title(list[i]['title']);
-		html.push('<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t + '</a>');
+		html.push('<a href="' + pg.wiki.titlebase + htmlescape_attr(t.urlString()) + '">' + t + '</a>');
 	}
 	html=html.join(', ');
 	if (jsObj['query-continue'] && jsObj['query-continue'].backlinks && jsObj['query-continue'].backlinks.blcontinue) {
