@@ -2647,7 +2647,7 @@ function markNopopupSpanLinks() {
 	if( !getValueOf('popupOnlyArticleLinks'))
 		fixVectorMenuPopups();
 
-	var s=getElementsByClassName(document, '*', "nopopups")
+	var s=$("nopopups");
 	for (var i=0; i<s.length; ++i) {
 		var as=s[i].getElementsByTagName('a');
 		for (var j=0; j<as.length; ++j) {
