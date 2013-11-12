@@ -2647,7 +2647,7 @@ function markNopopupSpanLinks() {
 	if( !getValueOf('popupOnlyArticleLinks'))
 		fixVectorMenuPopups();
 
-	var s=$(".nopopups");
+	var s = $('.nopopups').toArray();
 	for (var i=0; i<s.length; ++i) {
 		var as=s[i].getElementsByTagName('a');
 		for (var j=0; j<as.length; ++j) {
@@ -2659,7 +2659,7 @@ function markNopopupSpanLinks() {
 }
 
 function fixVectorMenuPopups() {
-	var vmenus = getElementsByClassName( document, 'div', 'vectorMenu');
+	var vmenus = $('div.vectorMenu').toArray();
 	for( i= 0; vmenus && i< vmenus.length; i++ ) {
 		var h5 = vmenus[i].getElementsByTagName('h5')[0];
 		if( h5) var a = h5.getElementsByTagName('a')[0];
