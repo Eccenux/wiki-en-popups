@@ -2659,12 +2659,7 @@ function markNopopupSpanLinks() {
 }
 
 function fixVectorMenuPopups() {
-	var vmenus = $('div.vectorMenu').toArray();
-	for( i= 0; vmenus && i< vmenus.length; i++ ) {
-		var h5 = vmenus[i].getElementsByTagName('h5')[0];
-		if( h5) var a = h5.getElementsByTagName('a')[0];
-		if( a ) a.inNopopupSpan=true;
-	}
+	$('div.vectorMenu h3:first a:first').attr('inNopopupSpan', true);
 }
 // ENDFILE: titles.js
 // STARTFILE: cookies.js
