@@ -2659,7 +2659,7 @@ function markNopopupSpanLinks() {
 }
 
 function fixVectorMenuPopups() {
-	$('div.vectorMenu h3:first a:first').attr('inNopopupSpan', true);
+	$('div.vectorMenu h3:first a:first').prop('inNopopupSpan', true);
 }
 // ENDFILE: titles.js
 // STARTFILE: cookies.js
