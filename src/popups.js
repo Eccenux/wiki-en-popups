@@ -7111,7 +7111,7 @@ function editCounterLink(l) {
 	var uN=l.article.userName();
 	var tool=getValueOf('popupEditCounterTool');
 	var url;
-	var soxredToolUrl='//toolserver.org/~tparis/pcount/index.php?name=$1&lang=$2&wiki=$3';
+	var soxredToolUrl='//tools.wmflabs.org/xtools/pcount/index.php?name=$1&lang=$2&wiki=$3';
 
 	switch(tool) {
 	case 'custom':
@@ -7154,7 +7154,7 @@ function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
 		var theWiki=pg.wiki.hostname.split('.');
-		var base='//toolserver.org/~tparis/articleinfo/index.php?&uselang=' + wgUserLanguage +
+		var base='//tools.wmflabs.org/xtools/articleinfo/index.php?&uselang=' + wgUserLanguage +
 			'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article='
 	return generalNavLink({url:base+article.urlString(),
 				title: tprintf('editorListHint', [article]),
