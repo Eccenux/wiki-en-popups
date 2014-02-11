@@ -2543,6 +2543,13 @@ function parseParams(url) {
 		z.push(null);
 		ret[z[0]]=z[1];
 	}
+	//Documentation seems to say something different, but oldid can also accept prev/next, and Echo is emitting such URLs. Simple fixup during parameter decoding:
+	if (ret.oldid && (ret.oldid==='prev' || ret.oldid==='next'))
+	{
+		var helper = ret.diff;
+		ret.diff = ret.oldid;
+		ret.oldid = helper;
+	}
 	return ret;
 }
 
