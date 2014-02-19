@@ -2543,6 +2543,11 @@ function parseParams(url) {
 		z.push(null);
 		ret[z[0]]=z[1];
 	}
+	//Diff revision with no oldid is interpreted as a diff to the previous revision by MediaWiki
+	if (ret.diff && typeof(ret.oldid)==='undefined')
+	{
+		ret.oldid = "prev";
+	}
 	//Documentation seems to say something different, but oldid can also accept prev/next, and Echo is emitting such URLs. Simple fixup during parameter decoding:
 	if (ret.oldid && (ret.oldid==='prev' || ret.oldid==='next'))
 	{
