@@ -4889,6 +4889,7 @@ function setRedirs() {
 		'cs':  [ R, 'PŘESMĚRUJ' ],
 		'cy':  [ r, 'ail-cyfeirio' ],
 		'de':  [ R, 'WEITERLEITUNG' ],
+		'el':  [ R, 'ΑΝΑΚΑΤΕΥΘΥΝΣΗ'],
 		'eo':  [ R, 'ALIDIREKTU', 'ALIDIREKTI' ],
 		'es':  [ R, 'REDIRECCIÓN' ],
 		'et':  [ r, 'suuna' ],
