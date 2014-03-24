@@ -4899,7 +4899,7 @@ function setRedirs() {
 		'hu':  [ R, 'ÁTIRÁNYÍTÁS' ],
 		'is':  [ r, 'tilvísun', 'TILVÍSUN' ],
 		'it':  [ R, 'RINVIA', 'Rinvia'],
-                'ja':  [ R, '転送' ],
+		'ja':  [ R, '転送' ],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
 		'nl':  [ R, 'DOORVERWIJZING' ],
@@ -4910,8 +4910,9 @@ function setRedirs() {
 		'sk':  [ r, 'presmeruj' ],
 		'sr':  [ r, 'Преусмери', 'преусмери', 'ПРЕУСМЕРИ', 'Preusmeri', 'preusmeri', 'PREUSMERI' ],
 		'tt':  [ R, 'yünältü', 'перенаправление', 'перенапр' ],
-		'uk': [ R, 'ПЕРЕНАПРАВЛЕННЯ', 'ПЕРЕНАПР' ],
-		'vi':  [ r, 'đổi' ] // no comma
+		'uk':  [ R, 'ПЕРЕНАПРАВЛЕННЯ', 'ПЕРЕНАПР' ],
+		'vi':  [ r, 'đổi' ],
+		'zh':  [ R, '重定向'] // no comma
 //</NOLITE>
 	};
 	var redirList=redirLists[ pg.wiki.lang ] || [r, R];
