@@ -1101,7 +1101,7 @@ function setCheckbox(param, box) {
 
 function autoEdit() {
 	if (!setupPopups.completed) { setupPopups(); }
-	if (!window.wgEnableAPI || !wgEnableAPI ) { return false; }
+	if (!mw.config.get('wgEnableAPI')) { return false; }
 	if (getParamValue('autowatchlist') && getParamValue('actoken')===autoClickToken()) {
 		modifyWatchlist(getParamValue('title'), getParamValue('action'));
 	}
@@ -4366,7 +4366,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		break;
 	}
 	pendingNavpopTask(navpop);
-	if( !window.wgEnableAPI || !wgEnableAPI ) {
+	if( !mw.config.get('wgEnableAPI') ) {
 		/* The API is not available */
 		htmlGenerator=function(a,d){
 			return 'This function of navigation popups now requires a MediaWiki ' + 
@@ -4641,7 +4641,7 @@ function APIuserInfoPreviewHTML(article, download) {
 		if( globaluserinfo && (globaluserinfo.locked != null || globaluserinfo.hidden != null) ) {
 			var lockedSulAccountIsAttachedToThis = true;
 			for( var i=0; globaluserinfo.unattached && i < globaluserinfo.unattached.length; i++) {
-				if (globaluserinfo.unattached[i].wiki===wgDBname) { lockedSulAccountIsAttachedToThis=false; break; }
+				if ( globaluserinfo.unattached[i].wiki===mw.config.get('wgDBname') ) { lockedSulAccountIsAttachedToThis=false; break; }
 			}
 			if (lockedSulAccountIsAttachedToThis) {
 				if (globaluserinfo.locked != null) ret.push('<b><i>' + popupString('LOCKED') + '</i></b>');
@@ -4733,8 +4733,8 @@ function loadImage(image, navpop) {
 	if (typeof image.stripNamespace != 'function') { alert('loadImages bad'); }
 	// API call to retrieve image info.
 
-	if (!getValueOf('popupImages') || !window.wgEnableAPI || !wgEnableAPI) return;
-	if (!isValidImageName(image)) return false;
+	if ( !getValueOf('popupImages') || !mw.config.get('wgEnableAPI') ) return;
+	if ( !isValidImageName(image) ) return false;
 	
 	var art=image.urlString();
 
@@ -5828,16 +5828,16 @@ function setSiteInfo() {
 	pg.wiki.wikia=RegExp('[.]wikia[.]com$', 'i').test(pg.wiki.hostname);
 	pg.wiki.isLocal=RegExp('^localhost').test(pg.wiki.hostname);
 	pg.wiki.commons=( pg.wiki.wikimedia && pg.wiki.hostname != 'commons.wikimedia.org') ? 'commons.wikimedia.org' : null;
-	pg.wiki.lang = wgContentLanguage;
+	pg.wiki.lang = mw.config.get('wgContentLanguage');
 	var port = location.port ? ':' + location.port : '';
 	pg.wiki.sitebase = pg.wiki.hostname + port;
 }
 
 function setTitleBase() {
 	var protocol = ( window.popupLocalDebug ? 'http:' : location.protocol );
-	pg.wiki.articlePath = wgArticlePath.replace(/\/\$1/, "");   // as in http://some.thing.com/wiki/Article
-	pg.wiki.botInterfacePath = wgScript;
-	pg.wiki.APIPath = wgScriptPath +"/api.php";
+	pg.wiki.articlePath = mw.config.get('wgArticlePath').replace(/\/\$1/, "");   // as in http://some.thing.com/wiki/Article
+	pg.wiki.botInterfacePath = mw.config.get('wgScript');
+	pg.wiki.APIPath = mw.config.get('wgScriptPath') +"/api.php";
 	// default mediawiki setting is paths like http://some.thing.com/articlePath/index.php?title=foo
 
 	var titletail = pg.wiki.botInterfacePath + '?title=';
@@ -5863,7 +5863,7 @@ function setTitleBase() {
 
 function setMainRegex() {
 	var reStart='[^:]*://';
-	var preTitles = literalizeRegex(wgScriptPath) + '/(?:index[.]php|wiki[.]phtml)[?]title=';
+	var preTitles = literalizeRegex( mw.config.get('wgScriptPath') ) + '/(?:index[.]php|wiki[.]phtml)[?]title=';
 	preTitles += '|' + literalizeRegex( pg.wiki.articlePath + '/' );
 
 	var reEnd='(' + preTitles + ')([^&?#]*)[^#]*(?:#(.+))?';
@@ -6530,7 +6530,7 @@ function loadDiff(article, oldid, diff, navpop) {
 		getWiki(article, doneDiffOld, oldRev, navpop);
 
 		var tz = Cookie.read('popTz');
-		if ( (window.wgEnableAPI || wgEnableAPI) && getValueOf('popupAdjustDiffDates') && tz===null) {
+		if ( mw.config.get('wgEnableAPI') && getValueOf('popupAdjustDiffDates') && tz===null) {
 			pendingNavpopTask(navpop);
 			getPageWithCaching(pg.wiki.apiwikibase + '?format=json&action=query&meta=userinfo&uiprop=options',
 					   function(d) {
@@ -6760,7 +6760,7 @@ function wikiLink(l) {
 		break;
 	case 'raw&ctype=text/css': hint=popupString('rawHint'); break;
 	case 'revert':
-		if (!window.wgEnableAPI || !wgEnableAPI) {
+		if ( !mw.config.get('wgEnableAPI') ) {
 			alert( 'This function of navigation popups now requires a MediaWiki ' + 
 			'installation with the API enabled.');
 			break;
@@ -7042,7 +7042,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 
 	// autoedit=s~\[\[([Cc]ad)\]\]~[[Computer-aided%20design|$1]]~g;s~\[\[([Cc]AD)[|]~[[Computer-aided%20design|~g
 
-	var title=x.title || wgPageName.split('_').join(' ');
+	var title=x.title || mw.config.get('wgPageName').split('_').join(' ');
 	var lk=titledWikiLink({article: new Title(title), newWin:x.newWin,
 						action:  'edit',
 						text:	x.text,
@@ -7110,7 +7110,7 @@ function arinLink(l) {
 }
 
 function toolDbName(cookieStyle) {
-	var ret = wgDBname;
+	var ret = mw.config.get('wgDBname');
 	if (!cookieStyle) { ret+= '_p'; }
 	return ret;
 }
@@ -7168,7 +7168,7 @@ function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
 		var theWiki=pg.wiki.hostname.split('.');
-		var base='//tools.wmflabs.org/xtools/articleinfo/index.php?&uselang=' + wgUserLanguage +
+		var base='//tools.wmflabs.org/xtools/articleinfo/index.php?&uselang=' + mw.config.get('wgUserLanguage') +
 			'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article='
 	return generalNavLink({url:base+article.urlString(),
 				title: tprintf('editorListHint', [article]),
@@ -7193,7 +7193,7 @@ function getHistoryInfo(wikipage, whatNext) {
 
 function getHistory(wikipage, onComplete) {
 	log('getHistory');
-	if( !window.wgEnableAPI || !wgEnableAPI ) {
+	if( !mw.config.get('wgEnableAPI') ) {
 		alert( 'This function of navigation popups now requires a MediaWiki ' + 
 			'installation with the API enabled.');
 		return false;
@@ -7226,7 +7226,7 @@ function processHistory(download) {
 		edits.push({ oldid: revisions[i]['revid'], editor: revisions[i]['user'] });
 	}
 	log('processed ' + edits.length + ' edits');
-	return finishProcessHistory(edits, wgUserName);
+	return finishProcessHistory( edits, mw.config.get('wgUserName') );
 }
 
 
@@ -7292,9 +7292,9 @@ function useDefaultOptions() { // for testing
 function setOptions() {
 	// user-settable parameters and defaults
 	var userIsSysop = false;
-	if ( wgUserGroups ) {
-		for ( var g = 0; g < wgUserGroups.length; ++g ) {
-			if ( wgUserGroups[g] == "sysop" )
+	if ( mw.config.get('wgUserGroups') ) {
+		for ( var g = 0; g < mw.config.get('wgUserGroups').length; ++g ) {
+			if ( mw.config.get('wgUserGroups')[g] == "sysop" )
 				userIsSysop = true
 		}
 	}
