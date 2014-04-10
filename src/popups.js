@@ -995,6 +995,18 @@ pg.structures.lite.popupTitle=function (x) {
 // ENDFILE: structures.js
 // STARTFILE: autoedit.js
 //<NOLITE>
+function getParamValue(paramName, h) {
+	if (typeof h == 'undefined' ) { h = document.location.href; }
+	var cmdRe=RegExp('[&?]'+paramName+'=([^&]*)');
+	var m=cmdRe.exec(h);
+	if (m) {
+		try {
+			return decodeURIComponent(m[1]);
+		} catch (someError) {}
+	}
+	return null;
+}
+
 function substitute(data,cmdBody) {
 	// alert('sub\nfrom: '+cmdBody.from+'\nto: '+cmdBody.to+'\nflags: '+cmdBody.flags);
 	var fromRe=RegExp(cmdBody.from, cmdBody.flags);
@@ -1075,7 +1087,7 @@ function findNext(str, ch) {
 }
 
 function setCheckbox(param, box) {
-	var val=mw.util.getParamValue(param);
+	var val=getParamValue(param);
 	if (val!==null) {
 		switch (val) {
 		case '1': case 'yes': case 'true':
@@ -1090,13 +1102,13 @@ function setCheckbox(param, box) {
 function autoEdit() {
 	if (!setupPopups.completed) { setupPopups(); }
 	if (!mw.config.get('wgEnableAPI')) { return false; }
-	if (mw.util.getParamValue('autowatchlist') && mw.util.getParamValue('actoken')===autoClickToken()) {
-		modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
+	if (getParamValue('autowatchlist') && getParamValue('actoken')===autoClickToken()) {
+		modifyWatchlist(getParamValue('title'), getParamValue('action'));
 	}
 	if (!document.editform) { return false; }
 	if (window.autoEdit.alreadyRan) { return false; }
 	window.autoEdit.alreadyRan=true;
-	var cmdString=mw.util.getParamValue('autoedit');
+	var cmdString=getParamValue('autoedit');
 	if (cmdString) {
 		try {
 			var editbox=document.editform.wpTextbox1;
@@ -1115,7 +1127,7 @@ function autoEdit() {
 	setCheckbox('autominor', document.editform.wpMinoredit);
 	setCheckbox('autowatch', document.editform.wpWatchthis);
 
-	var rvid = mw.util.getParamValue('autorv');
+	var rvid = getParamValue('autorv');
 	if (rvid) {
 		var url=pg.wiki.apiwikibase + '?action=query&format=json&prop=revisions&revids='+rvid;
 		startDownload(url, null, autoEdit2);
@@ -1123,15 +1135,15 @@ function autoEdit() {
 }
 
 function autoEdit2(d) {
-	var summary=mw.util.getParamValue('autosummary');
-	var summaryprompt=mw.util.getParamValue('autosummaryprompt');
+	var summary=getParamValue('autosummary');
+	var summaryprompt=getParamValue('autosummaryprompt');
 	var summarynotice='';
-	if (d && d.data && mw.util.getParamValue('autorv')) {
+	if (d && d.data && getParamValue('autorv')) {
 		var s = getRvSummary(summary, d.data);
 		if (s===false) {
 			summaryprompt=true;
 			summarynotice=popupString('Failed to get revision information, please edit manually.\n\n');
-			summary = simplePrintf(summary, [mw.util.getParamValue('autorv'), '(unknown)', '(unknown)']);
+			summary = simplePrintf(summary, [getParamValue('autorv'), '(unknown)', '(unknown)']);
 		} else { summary = s; }
 	}
 	if (summaryprompt) {
@@ -1152,9 +1164,9 @@ function autoClickToken() {
 }
 
 function autoEdit3() {
-	if( mw.util.getParamValue('actoken') != autoClickToken()) { return; }
+	if( getParamValue('actoken') != autoClickToken()) { return; }
 
-	var btn=mw.util.getParamValue('autoclick');
+	var btn=getParamValue('autoclick');
 	if (btn) {
 		if (document.editform && document.editform[btn]) {
 			var button=document.editform[btn];
