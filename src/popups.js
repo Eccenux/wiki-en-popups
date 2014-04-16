@@ -6754,7 +6754,7 @@ function wikiLink(l) {
 			break;
 		}
 		var p=parseParams(pg.current.link.href);
-		l.action='edit&autoclick=wpSave&actoken=' + autoClickToken() + '&autosummary=' + revertSummary(l.oldid, p.diff);
+		l.action='edit&autoclick=wpSave&actoken=' + autoClickToken() + '&autoimpl=' + popupString('autoedit_version') + '&autosummary=' + revertSummary(l.oldid, p.diff);
 		if (p.diff=='prev') {
 			l.action += '&direction=prev';
 			revisionString = tprintf('the revision prior to revision %s of %s', oldidData);
@@ -6764,7 +6764,7 @@ function wikiLink(l) {
 		log('revisionString is now '+revisionString);
 		break;
 	case 'nullEdit':
-		l.action='edit&autoclick=wpSave&actoken=' + autoClickToken() + '&autosummary=null';
+		l.action='edit&autoclick=wpSave&actoken=' + autoClickToken() + '&autoimpl=' + popupString('autoedit_version') + '&autosummary=null';
 		break;
 	case 'historyfeed':
 		l.action='history&feed=rss';
@@ -7052,7 +7052,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	cmd += ( x.minor == null ) ? '' : '&autominor='+ encodeURIComponent( x.minor );
 	cmd += ( x.watch == null ) ? '' : '&autowatch='+ encodeURIComponent( x.watch );
 	cmd += '&autosummary='+encodeURIComponent(x.summary);
-	cmd += '&autoimpl=np20140416';
+	cmd += '&autoimpl='+encodeURIComponent( popupString('autoedit_version') );
 	return appendParamsToLink(lk, cmd);
 }
 
