@@ -1089,7 +1089,7 @@ function setCheckbox(param, box) {
 
 function autoEdit() {
 	if (!setupPopups.completed) { setupPopups(); }
-	if (!mw.config.get('wgEnableAPI')) { return false; }
+	if (!mw.config.get('wgEnableAPI') || mw.util.getParamValue('autoimpl') !== popupString('autoedit_version') ) { return false; }
 	if (mw.util.getParamValue('autowatchlist') && mw.util.getParamValue('actoken')===autoClickToken()) {
 		modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
 	}
@@ -7052,6 +7052,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	cmd += ( x.minor == null ) ? '' : '&autominor='+ encodeURIComponent( x.minor );
 	cmd += ( x.watch == null ) ? '' : '&autowatch='+ encodeURIComponent( x.watch );
 	cmd += '&autosummary='+encodeURIComponent(x.summary);
+	cmd += '&autoimpl=np20140416';
 	return appendParamsToLink(lk, cmd);
 }
 
@@ -7648,7 +7649,8 @@ pg.string = {
 	// Popups setup
 	/////////////////////////////////////
 	'Open full-size image': 'Open full-size image',
-	'zxy': 'zxy'
+	'zxy': 'zxy',
+	'autoedit_version': 'np20140416'
 };
 
 
