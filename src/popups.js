@@ -995,18 +995,6 @@ pg.structures.lite.popupTitle=function (x) {
 // ENDFILE: structures.js
 // STARTFILE: autoedit.js
 //<NOLITE>
-function getParamValue(paramName, h) {
-	if (typeof h == 'undefined' ) { h = document.location.href; }
-	var cmdRe=RegExp('[&?]'+paramName+'=([^&]*)');
-	var m=cmdRe.exec(h);
-	if (m) {
-		try {
-			return decodeURIComponent(m[1]);
-		} catch (someError) {}
-	}
-	return null;
-}
-
 function substitute(data,cmdBody) {
 	// alert('sub\nfrom: '+cmdBody.from+'\nto: '+cmdBody.to+'\nflags: '+cmdBody.flags);
 	var fromRe=RegExp(cmdBody.from, cmdBody.flags);
@@ -1087,7 +1075,7 @@ function findNext(str, ch) {
 }
 
 function setCheckbox(param, box) {
-	var val=getParamValue(param);
+	var val=mw.util.getParamValue(param);
 	if (val!==null) {
 		switch (val) {
 		case '1': case 'yes': case 'true':
@@ -1102,13 +1090,13 @@ function setCheckbox(param, box) {
 function autoEdit() {
 	if (!setupPopups.completed) { setupPopups(); }
 	if (!mw.config.get('wgEnableAPI')) { return false; }
-	if (getParamValue('autowatchlist') && getParamValue('actoken')===autoClickToken()) {
-		modifyWatchlist(getParamValue('title'), getParamValue('action'));
+	if (mw.util.getParamValue('autowatchlist') && mw.util.getParamValue('actoken')===autoClickToken()) {
+		modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
 	}
 	if (!document.editform) { return false; }
 	if (window.autoEdit.alreadyRan) { return false; }
 	window.autoEdit.alreadyRan=true;
-	var cmdString=getParamValue('autoedit');
+	var cmdString=mw.util.getParamValue('autoedit');
 	if (cmdString) {
 		try {
 			var editbox=document.editform.wpTextbox1;
@@ -1127,7 +1115,7 @@ function autoEdit() {
 	setCheckbox('autominor', document.editform.wpMinoredit);
 	setCheckbox('autowatch', document.editform.wpWatchthis);
 
-	var rvid = getParamValue('autorv');
+	var rvid = mw.util.getParamValue('autorv');
 	if (rvid) {
 		var url=pg.wiki.apiwikibase + '?action=query&format=json&prop=revisions&revids='+rvid;
 		startDownload(url, null, autoEdit2);
@@ -1135,15 +1123,15 @@ function autoEdit() {
 }
 
 function autoEdit2(d) {
-	var summary=getParamValue('autosummary');
-	var summaryprompt=getParamValue('autosummaryprompt');
+	var summary=mw.util.getParamValue('autosummary');
+	var summaryprompt=mw.util.getParamValue('autosummaryprompt');
 	var summarynotice='';
-	if (d && d.data && getParamValue('autorv')) {
+	if (d && d.data && mw.util.getParamValue('autorv')) {
 		var s = getRvSummary(summary, d.data);
 		if (s===false) {
 			summaryprompt=true;
 			summarynotice=popupString('Failed to get revision information, please edit manually.\n\n');
-			summary = simplePrintf(summary, [getParamValue('autorv'), '(unknown)', '(unknown)']);
+			summary = simplePrintf(summary, [mw.util.getParamValue('autorv'), '(unknown)', '(unknown)']);
 		} else { summary = s; }
 	}
 	if (summaryprompt) {
@@ -1164,9 +1152,9 @@ function autoClickToken() {
 }
 
 function autoEdit3() {
-	if( getParamValue('actoken') != autoClickToken()) { return; }
+	if( mw.util.getParamValue('actoken') != autoClickToken()) { return; }
 
-	var btn=getParamValue('autoclick');
+	var btn=mw.util.getParamValue('autoclick');
 	if (btn) {
 		if (document.editform && document.editform[btn]) {
 			var button=document.editform[btn];
@@ -7018,11 +7006,9 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	if (x.newTarget) {
 		log ('changeLinkTargetLink: newTarget=' + x.newTarget);
 	}
-	// optional: oldTarget (in wikitext)
-	// if x.newTarget omitted or null, remove the link
-
-	//x.text=encodeURI(x.text);  // this buggers things up on zh.wikipedia.org and doesn't seem necessary
-	x.clickButton=encodeURI(x.clickButton);
+	if (x.oldTarget !== decodeURIComponent( x.oldTarget ) ) {
+		log ('This might be an input problem: ' + x.oldTarget );
+	}
 
 	// FIXME: first character of page title as well as namespace should be case insensitive
 	// eg [[category:foo]] and [[Category:Foo]] are equivalent
@@ -7030,12 +7016,11 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	var cA=literalizeRegex(x.oldTarget);
 	var chs=cA.charAt(0).toUpperCase();
 	chs='['+chs + chs.toLowerCase()+']';
-	var currentArticleRegexBit=encodeURIComponent(chs+cA.substring(1));
+	var currentArticleRegexBit=chs+cA.substring(1);
 	currentArticleRegexBit=currentArticleRegexBit
-		.split(RegExp('[_ ]+', 'g')).join('[_ ]+')
-		.split( "%20" ).join('[_ ]+')
-		.split('\\(').join('(?:%2528|\\()')
-		.split('\\)').join('(?:%2529|\\))');
+		.split(RegExp('(?:[_ ]+|%20)', 'g')).join('(?:[_ ]+|%20)')
+		.split('\\(').join('(?:%28|\\()')
+		.split('\\)').join('(?:%29|\\))'); // why does this need to match encoded strings ? links in the document ?
 	// leading and trailing space should be ignored, and anchor bits optional:
 	currentArticleRegexBit = '\\s*(' + currentArticleRegexBit + '(?:#[^\\[\\|]*)?)\\s*';
 	// e.g. Computer (archaic) -> \s*([Cc]omputer[_ ](?:%2528|\()archaic(?:%2528|\)))\s*
@@ -7052,8 +7037,8 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	var cmd='';
 	if (x.newTarget) {
 		// escape '&' and other nasties
-		var t=encodeURIComponent(x.newTarget);
-		var s=encodeURIComponent(literalizeRegex(x.newTarget));
+		var t=x.newTarget;
+		var s=literalizeRegex(x.newTarget);
 		cmd += 's~\\[\\['+currentArticleRegexBit+'\\]\\]~[['+t+'|$1]]~g;';
 		cmd += 's~\\[\\['+currentArticleRegexBit+'[|]~[['+t+'|~g;';
 		cmd += 's~\\[\\['+s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
@@ -7061,11 +7046,13 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 		cmd += 's~\\[\\['+currentArticleRegexBit+'\\]\\]~$1~g;';
 		cmd += 's~\\[\\['+currentArticleRegexBit+'[|](.*?)\\]\\]~$2~g';
 	}
-	cmd += '&autoclick='+x.clickButton + '&actoken=' + autoClickToken();
-	cmd += ( x.minor == null ) ? '' : '&autominor='+x.minor;
-	cmd += ( x.watch == null ) ? '' : '&autowatch='+x.watch;
+	// Build query
+	cmd = 'autoedit=' + encodeURIComponent ( cmd );
+	cmd += '&autoclick='+ encodeURIComponent( x.clickButton ) + '&actoken=' + encodeURIComponent( autoClickToken() );
+	cmd += ( x.minor == null ) ? '' : '&autominor='+ encodeURIComponent( x.minor );
+	cmd += ( x.watch == null ) ? '' : '&autowatch='+ encodeURIComponent( x.watch );
 	cmd += '&autosummary='+encodeURIComponent(x.summary);
-	return appendParamsToLink(lk, 'autoedit='+cmd);
+	return appendParamsToLink(lk, cmd);
 }
 
 
