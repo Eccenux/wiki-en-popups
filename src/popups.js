@@ -7113,7 +7113,7 @@ function editCounterLink(l) {
 	var uN=l.article.userName();
 	var tool=getValueOf('popupEditCounterTool');
 	var url;
-	var soxredToolUrl='//tools.wmflabs.org/xtools/pcount/index.php?name=$1&lang=$2&wiki=$3';
+	var soxredToolUrl='//tools.wmflabs.org/supercount/index.php?user=$1&project=$2.$3';
 
 	switch(tool) {
 	case 'custom':
