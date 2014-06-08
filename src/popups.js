@@ -6282,7 +6282,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'userSpace':      this.print=specialLink; this.specialpage='PrefixIndex'; this.sep='&namespace=2&prefix='; break;
 	case 'search':         this.print=specialLink; this.specialpage='Search'; this.sep='&fulltext=Search&search='; break;
 	case 'unwatch': case 'watch':
-	this.print=magicWatchLink; this.action=this.id+'&autowatchlist=1&actoken='+autoClickToken(); break;
+	this.print=magicWatchLink; this.action=this.id+'&autowatchlist=1&autoimpl=' + popupString('autoedit_version') + '&actoken='+autoClickToken(); break;
 	case 'history': case 'historyfeed': 
 	case 'unprotect': case 'protect':
 	this.print=wikiLink; this.action=this.id; break;
