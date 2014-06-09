@@ -1088,6 +1088,7 @@ function setCheckbox(param, box) {
 }
 
 function autoEdit() {
+	if (!setupPopups.completed) { setupPopups(); }
 	if (!mw.config.get('wgEnableAPI') || mw.util.getParamValue('autoimpl') !== popupString('autoedit_version') ) { return false; }
 	if (mw.util.getParamValue('autowatchlist') && mw.util.getParamValue('actoken')===autoClickToken()) {
 		modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
@@ -5967,7 +5968,10 @@ function setBrowserHacks() {
 	}
 }
 
-function setupPopups() {
+function setupPopups( callback ) {
+	mw.loader.using( 'mediawiki.user', function() {
+	 if (!setupPopups.completed )
+	 {
 		// NB translatable strings should be set up first (strings.js)
 		// basics
 		setupDebugging();
@@ -5991,6 +5995,13 @@ function setupPopups() {
 		// main deal here
 		setupTooltips();
 		Navpopup.tracker.enable();
+
+		setupPopups.completed = true;
+	 }
+	 if ( $.isFunction( callback ) ) {
+			callback();
+	 }
+	});
 }
 // ENDFILE: init.js
 // STARTFILE: navlinks.js
@@ -7664,37 +7675,41 @@ function tprintf(str,subs) {
 // Run things
 ////////////////////////////////////////////////////////////////////
 
-jQuery(function(){
-	mw.loader.using( ['mediawiki.util', 'mediawiki.user'], function() {
+jQuery(window).on('load', setupPopups);
+jQuery(autoEdit);
 
-		setupPopups();
-		autoEdit();
-	
-		// Support for MediaWiki's live preview, VisualEditor's saves and Echo's flyout.
-		var once = true;
-		function dynamicContentHandler( $content ) {
-			// Try to detect the hook fired on initial page load and disregard
-			// it, we already hook to onload (possibly to different parts of
-			// page - it's configurable) and running twice might be bad. Ugly…
-			if ( $content.attr( 'id' ) == 'mw-content-text' ) {
-				if ( once ) {
-					once = false;
-					return;
-				}
+// Support for MediaWiki's live preview, VisualEditor's saves and Echo's flyout.
+( function () {
+	var once = true;
+	function dynamicContentHandler( $content ) {
+		// Try to detect the hook fired on initial page load and disregard
+		// it, we already hook to onload (possibly to different parts of
+		// page - it's configurable) and running twice might be bad. Ugly…
+		if ( $content.attr( 'id' ) == 'mw-content-text' ) {
+			if ( once ) {
+				once = false;
+				return;
 			}
-	
+		}
+
+		function doIt () {
 			$content.each( function () {
 				this.ranSetupTooltipsAlready = false;
 				setupTooltips( this );
 			} );
+		};
+
+		if ( !setupPopups.completed ) {
+			setupPopups( doIt );
+		} else {
+			doIt();
 		}
-	
-		// This hook is also fired after page load.
-		mw.hook( 'wikipage.content' ).add( dynamicContentHandler );
-	
-		mw.hook( 'ext.echo.overlay.beforeShowingOverlay' ).add( function($overlay){
-			dynamicContentHandler( $overlay.find(".mw-echo-state") );
-		});
-		
+	}
+
+	// This hook is also fired after page load.
+	mw.hook( 'wikipage.content' ).add( dynamicContentHandler );
+
+	mw.hook( 'ext.echo.overlay.beforeShowingOverlay' ).add( function($overlay){
+		dynamicContentHandler( $overlay.find(".mw-echo-state") );
 	});
-});
+} )();
