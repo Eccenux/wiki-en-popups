@@ -5968,10 +5968,10 @@ function setBrowserHacks() {
 	}
 }
 
+// We need a callback since this might end up asynchronous because of
+// the mw.loader.using() call.
 function setupPopups( callback ) {
 	mw.loader.using( 'mediawiki.user', function() {
-	 if (!setupPopups.completed )
-	 {
 		// NB translatable strings should be set up first (strings.js)
 		// basics
 		setupDebugging();
@@ -5997,10 +5997,9 @@ function setupPopups( callback ) {
 		Navpopup.tracker.enable();
 
 		setupPopups.completed = true;
-	 }
-	 if ( $.isFunction( callback ) ) {
+		if ( $.isFunction( callback ) ) {
 			callback();
-	 }
+		}
 	});
 }
 // ENDFILE: init.js
@@ -7675,8 +7674,8 @@ function tprintf(str,subs) {
 // Run things
 ////////////////////////////////////////////////////////////////////
 
-jQuery(window).on('load', setupPopups);
-jQuery(autoEdit);
+hookEvent('load', setupPopups);
+addOnloadHook(autoEdit);
 
 // Support for MediaWiki's live preview, VisualEditor's saves and Echo's flyout.
 ( function () {
