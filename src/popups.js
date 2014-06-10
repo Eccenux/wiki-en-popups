@@ -7674,8 +7674,14 @@ function tprintf(str,subs) {
 // Run things
 ////////////////////////////////////////////////////////////////////
 
-hookEvent('load', setupPopups);
-addOnloadHook(autoEdit);
+
+// For some reason popups requires a fully loaded page jQuery.ready(...) causes problems for some.
+// The old addOnloadHook did something similar to the below
+if (document.readyState=="complete")
+	autoEdit(); //will setup popups
+else
+	$( window ).on( 'load', autoEdit );
+
 
 // Support for MediaWiki's live preview, VisualEditor's saves and Echo's flyout.
 ( function () {
