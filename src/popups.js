@@ -215,7 +215,7 @@ function footnoteTarget(a) {
 }
 
 function footnotePreview(x, navpop) {
-	setPopupHTML('<hr>' + x.innerHTML, 'popupPreview',  navpop.idNumber, getValueOf('popupSubpopups')
+	setPopupHTML('<hr />' + x.innerHTML, 'popupPreview',  navpop.idNumber, getValueOf('popupSubpopups')
 		? function() { setupTooltips(document.getElementById('popupPreview' + navpop.idNumber)); }
 		: null);
 }
@@ -546,7 +546,7 @@ function insertArticlePreview(download, art, navpop) {
 	if (download && typeof download.data == typeof ''){
 		if (art.namespaceId()==pg.nsTemplateId && getValueOf('popupPreviewRawTemplates')) {
 			// FIXME compare/consolidate with diff escaping code for wikitext
-			var h='<hr><span style="font-family: monospace;">' + download.data.entify().split('\\n').join('<br />\\n') + '</span>';
+			var h='<hr /><span style="font-family: monospace;">' + download.data.entify().split('\\n').join('<br />\\n') + '</span>';
 			setPopupHTML(h, 'popupPreview', navpop.idNumber);
 		}
 		else {
@@ -920,8 +920,8 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	s.push( move + linkshere + related);
 	if (!shorter) { s.push(nullPurge + search); }
 	if (!shorter) { s.push(viewOptions); }
-	s.push('<hr>' + watch + protectDelete);
-	s.push('<hr>' +
+	s.push('<hr />' + watch + protectDelete);
+	s.push('<hr />' +
 		   'if(talk){<<article|shortcut=a|view article>><<editArticle|edit article>>}' +
 		   'else{<<talk|shortcut=t|talk page>><<editTalk|edit talk>>' +
 		   '<<newTalk|shortcut=+|new topic>>}</menu>' + enddiv);
@@ -939,7 +939,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 		   '<<newUserTalk|shortcut=+|leave comment>>');
 	if(!shorter) { s.push( 'if(ipuser){<<arin>>}else{' + email + '}' ); }
 	else { s.push( 'if(ipuser){}else{' + email + '}' ); }
-	s.push('<hr>' + contribs + '<<userlog|shortcut=L|user log>>');
+	s.push('<hr />' + contribs + '<<userlog|shortcut=L|user log>>');
 	s.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
 	s.push('if(admin){<menurow><<unblock|unblockShort>>|<<block|shortcut=b|block user>></menurow>}');
 	s.push('<<blocklog|shortcut=B|block log>>' + getValueOf('popupExtraUserMenu'));
@@ -2007,7 +2007,7 @@ Insta.convert = function(wiki)
 
 	} else if ($(/^----+$/)) {
 		p=0
-		endl('<hr>')
+		endl('<hr />')
 
 	} else if ($(Insta.BLOCK_IMAGE)) {
 		p=0
@@ -3517,7 +3517,7 @@ function makeFixDab(data, navpop) {
 	var titleToEdit=(navpop.parentPopup && navpop.parentPopup.article.toString());
 	var list=listLinks(data, navpop.originalArticle, titleToEdit);
 	if (list.length===0) { log('listLinks returned empty list'); return null; }
-	var html='<hr>' + popupString('Click to disambiguate this link to:') + '<br>';
+	var html='<hr />' + popupString('Click to disambiguate this link to:') + '<br>';
 	html+=list.join(', ');
 	return html;
 }
@@ -4272,7 +4272,7 @@ Previewmaker.prototype.showPreview = function () {
 	this.makePreview();
 	if (typeof this.html != typeof '') return;
 	if (RegExp('^\\s*$').test(this.html)) return;
-	setPopupHTML('<hr>', 'popupPrePreviewSep', this.owner.idNumber);
+	setPopupHTML('<hr />', 'popupPrePreviewSep', this.owner.idNumber);
 	setPopupTipsAndHTML(this.html, 'popupPreview', this.owner.idNumber, { owner: this.owner });
 	var more = (this.fullLength > this.data.length) ? this.moreLink() : '';
 	setPopupHTML(more, 'popupPreviewMore', this.owner.idNumber);
@@ -4548,12 +4548,12 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	var alt='';
 	try{alt=navpop.parentAnchor.childNodes[0].alt;} catch(e){}
 	if (alt) {
-		ret = ret + '<hr><b>' + popupString('Alt text:') + '</b> ' + pg.escapeQuotesHTML(alt);
+		ret = ret + '<hr /><b>' + popupString('Alt text:') + '</b> ' + pg.escapeQuotesHTML(alt);
 	}
 	if (content) {
 		var p=prepPreviewmaker(content, article, navpop);
 		p.makePreview();
-		if (p.html) { ret += '<hr>' + p.html; }
+		if (p.html) { ret += '<hr />' + p.html; }
 	}
 	if (content!==null && getValueOf('popupSummaryData')) {
 		var info=getPageInfo(content, download);
@@ -4570,7 +4570,7 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 			shared_url = shared_url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
 		}
 
-		ret = ret +'<hr>' + popupString( 'Image from Commons') +
+		ret = ret +'<hr />' + popupString( 'Image from Commons') +
 				': <a href="' + pg.wiki.commonsbase + '?title=' + encart + '">' +
 				popupString( 'Description page') + '</a>';
 		mw.loader.load( shared_url );
@@ -4660,7 +4660,7 @@ function APIuserInfoPreviewHTML(article, download) {
 		}
 	}
 	
-	ret = '<hr>' + ret.join( ', ' );
+	ret = '<hr />' + ret.join( ', ' );
 	return ret;
 }
 
@@ -6656,16 +6656,16 @@ function insertDiff(navpop) {
 	var oldlines2=lines2.a; var newlines2=lines2.b;
 
 	var simpleSplit = !String.prototype.parenSplit.isNative;
-	var html='<hr>';
+	var html='<hr />';
 	if (getValueOf('popupDiffDates')) {
 		html += diffDatesTable(navpop.diffData.Old, navpop.diffData.New);
-		html += '<hr>';
+		html += '<hr />';
 	}
 	html += shortenDiffString(
 		diffString(oldlines2.join('\n'), newlines2.join('\n'), simpleSplit),
-		getValueOf('popupDiffContextCharacters') ).join('<hr>');
+		getValueOf('popupDiffContextCharacters') ).join('<hr />');
 	setPopupTipsAndHTML(html.split('\n').join('<br>') +
-			 (truncated ? '<hr><b>'+popupString('Diff truncated for performance reasons')+'</b>' : '') ,
+			 (truncated ? '<hr /><b>'+popupString('Diff truncated for performance reasons')+'</b>' : '') ,
 				'popupPreview', navpop.idNumber);
 }
 
@@ -7062,7 +7062,7 @@ function redirLink(redirMatch, article) {
 	var ret='';
 
 	if (getValueOf('popupAppendRedirNavLinks') && getValueOf('popupNavLinks')) {
-		ret += '<hr>';
+		ret += '<hr />';
 		if (getValueOf('popupFixRedirs') && typeof autoEdit != 'undefined' && autoEdit) {
 			log('redirLink: newTarget=' + redirMatch);
 			ret += addPopupShortcut(
