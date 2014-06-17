@@ -546,7 +546,7 @@ function insertArticlePreview(download, art, navpop) {
 	if (download && typeof download.data == typeof ''){
 		if (art.namespaceId()==pg.nsTemplateId && getValueOf('popupPreviewRawTemplates')) {
 			// FIXME compare/consolidate with diff escaping code for wikitext
-			var h='<hr><tt>' + download.data.entify().split('\\n').join('<br>\\n') + '</tt>';
+			var h='<hr><span style="font-family: monospace;">' + download.data.entify().split('\\n').join('<br />\\n') + '</span>';
 			setPopupHTML(h, 'popupPreview', navpop.idNumber);
 		}
 		else {
