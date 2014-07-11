@@ -6871,7 +6871,7 @@ function purgePopups() {
 }
 
 function processAllPopups(nullify, banish) {
-	for (var i=0; i<pg.current.links.length; ++i) {
+	for (var i=0; pg.current.links && i<pg.current.links.length; ++i) {
 		if (!pg.current.links[i].navpopup) { continue; }
 		(nullify || banish) && pg.current.links[i].navpopup.banish();
 		pg.current.links[i].simpleNoMore=false;
