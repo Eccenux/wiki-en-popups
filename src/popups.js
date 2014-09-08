@@ -3456,7 +3456,7 @@ function retargetDab(newTarget, oldTarget, friendlyCurrentArticleName, titleToEd
 			hint: tprintf('disambigHint', [newTarget]),
 			summary: simplePrintf(
 					getValueOf('popupFixDabsSummary'), [friendlyCurrentArticleName, newTarget ]),
-			clickButton: 'wpDiff', minor: true, oldTarget: oldTarget,
+			clickButton: getValueOf('popupDabsAutoClick'), minor: true, oldTarget: oldTarget,
 			watch: getValueOf('popupWatchDisambiggedPages'),
 			title: titleToEdit});
 }
@@ -7330,6 +7330,7 @@ function setOptions() {
 	newOption('popupFixRedirs',             false);
 	newOption('popupRedirAutoClick',        'wpDiff');
 	newOption('popupFixDabs',               false);
+	newOption('popupDabsAutoClick',         'wpDiff');
 	newOption('popupRevertSummaryPrompt',   false);
 	newOption('popupMinorReverts',          false);
 	newOption('popupRedlinkRemoval',        false);
