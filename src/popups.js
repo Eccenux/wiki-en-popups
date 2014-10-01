@@ -2327,6 +2327,13 @@ Title.prototype.fromURL=function(h) {
 		return this;
 	}
 
+	//A dummy title object for a Special:Diff link.
+	var specialdiff=pg.re.specialdiff.exec(h);
+	if (specialdiff) {
+		this.setUtf(this.decodeNasties(new Title(mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] + ':Diff')));
+		return this;
+	}
+
 	// no more special cases to check --
 	// hopefully it's not a disguised user-related or specially treated special page
 	var m=pg.re.main.exec(h);
@@ -2522,6 +2529,14 @@ function paramValue(param, url) {
 }
 
 function parseParams(url) {
+	var specialDiff = pg.re.specialdiff.exec(url);
+	if (specialDiff!==null)
+	{
+		var split= specialDiff[1].split('/');
+		if (split.length==1) return {oldid:split[0], diff: 'prev'};
+		else if (split.length==2) return {oldid: split[0], diff: split[1]};
+	}
+
 	var ret={};
 	if (url.indexOf('?')==-1) { return ret; }
 	var s=url.split('?').slice(1).join();
@@ -2537,7 +2552,7 @@ function parseParams(url) {
 		ret.oldid = "prev";
 	}
 	//Documentation seems to say something different, but oldid can also accept prev/next, and Echo is emitting such URLs. Simple fixup during parameter decoding:
-	if (ret.oldid && (ret.oldid==='prev' || ret.oldid==='next'))
+	if (ret.oldid && (ret.oldid==='prev' || ret.oldid==='next' || ret.oldid==='cur'))
 	{
 		var helper = ret.diff;
 		ret.diff = ret.oldid;
@@ -2639,7 +2654,7 @@ function isPopupLink(a) {
 	if (!pg.re.basenames.test(h)) { return false; }
 	if (!pg.re.urlNoPopup.test(h)) { return true;	}
 	return (
-		(pg.re.email.test(h) || pg.re.contribs.test(h) || pg.re.backlinks.test(h)) &&
+		(pg.re.email.test(h) || pg.re.contribs.test(h) || pg.re.backlinks.test(h) || pg.re.specialdiff.test(h)) &&
 		h.indexOf('&limit=') == -1 );
 }
 
@@ -2725,10 +2740,12 @@ var Cookie= {
 */
 function getWiki(article, onComplete, oldid, owner) {
 	// set ctype=text/css to get around opera gzip bug
-	var url = pg.wiki.titlebase + article.removeAnchor().urlString() +
-		'&action=raw&ctype=text/css';
-	if (oldid || oldid===0 || oldid==='0') { url += '&oldid='+oldid; }
-	url += '&maxage=0&smaxage=0';
+	var url = pg.wiki.titlebase;
+	if (oldid || oldid===0 || oldid==='0')
+		url += '&oldid='+oldid;
+	else
+		url += article.removeAnchor().urlString();
+	url += '&action=raw&ctype=text/css&maxage=0&smaxage=0';
 
 	getPageWithCaching(url, onComplete, owner);
 }
@@ -5863,8 +5880,9 @@ function setRegexps() {
 	var sp=nsRe(pg.nsSpecialId);
 	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9]|^#$)') ;
 	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)(.*)') ;
-	pg.re.email	 =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'	 + '(&target=|/|/(?:' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)?)(.*)') ;
+	pg.re.email	    =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'	 + '(&target=|/|/(?:' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)?)(.*)') ;
 	pg.re.backlinks =RegExp('(title=|/)'  + sp + '(?:%3A|:)WhatLinksHere' + '(&target=|/)([^&]*)');
+	pg.re.specialdiff=RegExp('/'          + sp + '(?:%3A|:)Diff/([^?#]*)');
 
 //<NOLITE>
 	var im=nsReImage();
@@ -6496,7 +6514,7 @@ function loadDiff(article, oldid, diff, navpop) {
 			break;
 		default:
 			oldRev = oldid;
-			newRev = 0;
+			newRev = ( oldid || 0 ) + '&direction=cur';
 		}
 		break;
 	case 'prev':
