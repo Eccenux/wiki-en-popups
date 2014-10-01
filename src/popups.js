@@ -2539,6 +2539,7 @@ function parseParams(url) {
 
 	var ret={};
 	if (url.indexOf('?')==-1) { return ret; }
+	url = url.split('#')[0];
 	var s=url.split('?').slice(1).join();
 	var t=s.split('&');
 	for (var i=0; i<t.length; ++i) {
