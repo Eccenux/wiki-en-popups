@@ -2742,10 +2742,10 @@ var Cookie= {
 function getWiki(article, onComplete, oldid, owner) {
 	// set ctype=text/css to get around opera gzip bug
 	var url = pg.wiki.titlebase;
+	if (article.namespaceId() >= 0)
+		url += article.removeAnchor().urlString();
 	if (oldid || oldid===0 || oldid==='0')
 		url += '&oldid='+oldid;
-	else
-		url += article.removeAnchor().urlString();
 	url += '&action=raw&ctype=text/css&maxage=0&smaxage=0';
 
 	getPageWithCaching(url, onComplete, owner);
