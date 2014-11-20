@@ -1470,7 +1470,6 @@ function setupLivePreview() {
 		math: '/math/',
 		images: '//upload.wikimedia.org/wikipedia/en/', // FIXME ( window.getImageUrlStart ? getImageUrlStart(pg.wiki.hostname) : ''),
 		images_fallback: '//upload.wikimedia.org/wikipedia/commons/',
-		magnify_icon: 'skins/common/images/magnify-clip.png'
 		},
 
 		locale: {
@@ -1782,9 +1781,8 @@ Insta.convert = function(wiki)
 				if (!width) width = Insta.conf.wiki.default_thumb_width;
 
 				o += f("<div style='width:?px;'>?", 2+width*1, make_image(filename, caption, width)) +
-					f("<div class='thumbcaption'><div class='magnify' style='float:right'><a href='?' class='internal' title='Enlarge'><img src='?'></a></div>?</div>",
+					f("<div class='thumbcaption'><div class='magnify' style='float:right'><a href='?' title='Enlarge'></a></div>?</div>",
 						htmlescape_attr(Insta.conf.paths.articles + Insta.conf.locale.image + ':' + filename),
-						Insta.conf.paths.magnify_icon,
 						parse_inline_nowiki(caption)
 					)
 			} else {
