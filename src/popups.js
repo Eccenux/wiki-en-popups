@@ -14,13 +14,13 @@
 // **                                                                  **
 // **********************************************************************
 
-$(function () {
 //////////////////////////////////////////////////
 // Globals
 //
 
 // Trying to shove as many of these as possible into the pg (popup globals) object
-var pg = {
+function pg(){} // dummy to stop errors
+window.pg = {
 	re: {},               // regexps
 	ns: {},               // namespaces
 	string: {},           // translatable strings
@@ -36,12 +36,13 @@ var pg = {
 	current: {},          // state info
 	endoflist: null
 };
-var pop = {	              // wrap various functions in here
+window.pop = {	              // wrap various functions in here
 	init: {},
 	util: {},
 	endoflist: null
 };
 function popupsReady() {
+	if (!window.pg) { return false; }
 	if (!pg.flag) { return false; }
 	if (!pg.flag.finishedLoading) { return false; }
 	return true;
@@ -57,7 +58,7 @@ function setupTooltips(container, remove, force, popData) {
 	if (!container) {
 //<NOLITE>
 		// the main initial call
-		if (getValueOf('popupOnEditSelection') && document && document.editform && document.editform.wpTextbox1) {
+		if (getValueOf('popupOnEditSelection') && window.doSelectionPopup && document && document.editform && document.editform.wpTextbox1) {
 			document.editform.wpTextbox1.onmouseup=doSelectionPopup;
 		}
 //</NOLITE>
@@ -179,13 +180,16 @@ function registerHooks(np) {
 		np.addHook(setMaxWidth, 'unhide', 'before');
 	}
 //<NOLITE>
-	np.addHook(addPopupShortcuts, 'unhide', 'after');
-	np.addHook(rmPopupShortcuts, 'hide', 'before');
+	if (window.addPopupShortcuts && window.rmPopupShortcuts) {
+		np.addHook(addPopupShortcuts, 'unhide', 'after');
+		np.addHook(rmPopupShortcuts, 'hide', 'before');
+	}
 //</NOLITE>
 }
 
 
 function mouseOverWikiLink(evt) {
+	if (!window.popupsReady || !window.popupsReady()) { return; }
 	if (!evt && window.event) {evt=window.event;}
 	return mouseOverWikiLink2(this, evt);
 }
@@ -406,7 +410,7 @@ function nonsimplePopupContent(a, article) {
 	var params=parseParams(a.href);
 	var oldid=(typeof params.oldid=='undefined' ? null : params.oldid);
 //<NOLITE>
-	if(getValueOf('popupPreviewDiffs')) {
+	if(getValueOf('popupPreviewDiffs') && window.loadDiff) {
 		diff=params.diff;
 	}
 	if(getValueOf('popupPreviewHistory')) {
@@ -485,8 +489,10 @@ function loadPreviewFromRedir(redirMatch, navpop) {
 	navpop.redir++;
 	navpop.redirTarget=target;
 //<NOLITE>
-	var warnRedir = redirLink(target, navpop.article);
-	setPopupHTML(warnRedir, 'popupWarnRedir', navpop.idNumber);
+	if (window.redirLink) {
+		var warnRedir = redirLink(target, navpop.article);
+		setPopupHTML(warnRedir, 'popupWarnRedir', navpop.idNumber);
+	}
 //</NOLITE>
 	navpop.article=target;
 	fillEmptySpans({redir: true, redirTarget: target, navpopup:navpop});
@@ -521,7 +527,7 @@ function insertPreviewNow(download) {
 
 //<NOLITE>
 	makeFixDabs(wikiText, navpop);
-	if (getValueOf('popupSummaryData')) {
+	if (getValueOf('popupSummaryData') && window.getPageInfo) {
 		var info=getPageInfo(wikiText, download);
 		setPopupTrailer(getPageInfo(wikiText, download), navpop.idNumber);
 	}
@@ -579,7 +585,7 @@ function anchorize(d, anch) {
 }
 
 function killPopup() {
-	if (getValueOf('popupShortcutKeys')) { rmPopupShortcuts(); }
+	if (getValueOf('popupShortcutKeys') && window.rmPopupShortcuts) { rmPopupShortcuts(); }
 	if (!pg) { return; }
 	pg.current.link && pg.current.link.navpopup && pg.current.link.navpopup.banish();
 	pg.current.link=null;
@@ -1088,8 +1094,8 @@ function autoEdit() {
 		modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
 	}
 	if (!document.editform) { return false; }
-	if (autoEdit.alreadyRan) { return false; }
-	autoEdit.alreadyRan=true;
+	if (window.autoEdit.alreadyRan) { return false; }
+	window.autoEdit.alreadyRan=true;
 	var cmdString=mw.util.getParamValue('autoedit');
 	if (cmdString) {
 		try {
@@ -1197,7 +1203,27 @@ function getRvSummary(template, json) {
    @param {String} url The url to download. This can be omitted and supplied later.
 */
 function Downloader(url) {
-	if (typeof XMLHttpRequest!='undefined') { this.http = new XMLHttpRequest(); }
+	// Source: http://jibbering.com/2002/4/httprequest.html
+	/** xmlhttprequest object which we're wrapping */
+	this.http = false;
+
+	/*@cc_on @*/
+	/*@if (@_jscript_version >= 5)
+	// JScript gives us Conditional compilation,
+	// we can cope with old IE versions.
+	// and security blocked creation of the objects.
+	try {
+	this.http = new ActiveXObject("Msxml2.XMLHTTP");
+	} catch (e) {
+	try {
+	this.http = new ActiveXObject("Microsoft.XMLHTTP");
+	} catch (E) {
+	// this.http = false;
+	}
+	}
+	@end @*/
+
+	if (! this.http && typeof XMLHttpRequest!='undefined') { this.http = new XMLHttpRequest(); }
 	/**
 		The url to download
 		@type String
@@ -1442,7 +1468,7 @@ function setupLivePreview() {
 		articles: pg.wiki.articlePath + '/',
 		// Only used for Insta previews with images. (not in popups)
 		math: '/math/',
-		images: '//upload.wikimedia.org/wikipedia/en/', // FIXME getImageUrlStart(pg.wiki.hostname),
+		images: '//upload.wikimedia.org/wikipedia/en/', // FIXME ( window.getImageUrlStart ? getImageUrlStart(pg.wiki.hostname) : ''),
 		images_fallback: '//upload.wikimedia.org/wikipedia/commons/',
 		},
 
@@ -2004,7 +2030,7 @@ Insta.convert = function(wiki)
 	return o
 };
 
-function wiki2html(txt,baseurl) {
+window.wiki2html=function(txt,baseurl) {
 	Insta.conf.baseUrl=baseurl;
 	return Insta.convert(txt);
 };
@@ -3731,6 +3757,7 @@ function checkPopupPosition () { // stop the popup running off the right of the 
 }
 
 function mouseOutWikiLink () {
+	if (!window.popupsReady || !window.popupsReady()) { return; }
 	//console ('mouseOutWikiLink');
 	var a=this;
 	if (a.navpopup==null) return;
@@ -4683,6 +4710,7 @@ function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
 // Debugging functions
 ////////////////////////////////////////////////////////////////////
 
+function log(){}; // dummy to stop errors
 function setupDebugging() {
 //<NOLITE>
 	if (window.popupDebug) { // popupDebug is set from .version
@@ -5093,13 +5121,13 @@ Mousetracker.prototype.track=function (e) {
 	if (e) {
 		if (e.pageX) { x=e.pageX; y=e.pageY; }
 		else if (typeof e.clientX!='undefined') {
-			var left, top, docElt = document.documentElement;
+			var left, top, docElt = window.document.documentElement;
 
 			if (docElt) { left=docElt.scrollLeft; }
-			left = left || document.body.scrollLeft || document.scrollLeft || 0;
+			left = left || window.document.body.scrollLeft || window.document.scrollLeft || 0;
 
 			if (docElt) { top=docElt.scrollTop; }
-			top = top || document.body.scrollTop || document.scrollTop || 0;
+			top = top || window.document.body.scrollTop || window.document.scrollTop || 0;
 
 			x=e.clientX + left;
 			y=e.clientY + top;
@@ -5733,7 +5761,7 @@ function diffString( o, n, simpleSplit ) {
 
 // see http://developer.mozilla.org/en/docs/Core_JavaScript_1.5_Reference:Global_Objects:Object
 // FIXME: use obj.hasOwnProperty instead of this kludge!
-var jsReservedProperties=RegExp('^(constructor|prototype|__((define|lookup)[GS]etter)__' +
+window.jsReservedProperties=RegExp('^(constructor|prototype|__((define|lookup)[GS]etter)__' +
 				   '|eval|hasOwnProperty|propertyIsEnumerable' +
 				   '|to(Source|String|LocaleString)|(un)?watch|valueOf)$');
 function diffBugAlert(word) {
@@ -7708,5 +7736,3 @@ else
 		dynamicContentHandler( $overlay.find(".mw-echo-state") );
 	});
 } )();
-
-});
