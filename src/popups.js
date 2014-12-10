@@ -1439,7 +1439,7 @@ function abortAllDownloads() {
  * - Fixed bug in handling of links inside images
  *
  * To do:
- * - Better support for <math>
+ * - Better support for math tags
  * - Full support for <nowiki>
  * - Parser-based (as opposed to RegExp-based) inline wikicode handling (make it one-pass and bullet-proof)
  * - Support for templates (through AJAX)
