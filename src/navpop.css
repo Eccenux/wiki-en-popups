@@ -4,10 +4,6 @@ a.popupMoreLink {
   cursor: pointer;
 }
 
-.popupData {
-  font-size: 0.8em;
-}
-
 ins.popupDiff {
   background: #afe;
 }
@@ -27,20 +23,11 @@ del.popupDiff {
 }
 
 .navpopup {
-  border: 1px solid #bbb;
-  background-color: #fff;
-  padding: 10px;
-  padding-bottom: 5px;
-  font: 0.875em;
-  
-  -moz-box-shadow: 3px 3px 0px 0px rgba( 0, 0, 0, 0.30 );	
-  box-shadow: 3px 3px 0px 0px rgba( 0, 0, 0, 0.30 );
+  border: 1px solid #ffbe20;
+  background-color: #fffaef;
+  padding: 5px;
+  font-size: 8pt;
   /* opacity: 0.9; */
-}
-
-.navpopup hr {
-  color: #eee !important;
-  background-color: #eee !important;
 }
 
 /* Configure Drag bar color */
@@ -60,7 +47,7 @@ del.popupDiff {
 
 /* popups */
 .popup_menu li {
-  margin: 0px;
+  margin: 3px;
 }
 
 .popup_menu {
@@ -76,16 +63,14 @@ del.popupDiff {
   width: 10em;
   background: white;
   border: 1px solid grey;
-  padding: 0 !important;
+  padding: 0.5em !important;
   margin-left: -6px;
+  margin-top: 1em;
   border-width: 1px 1px 1px 6px;
-  font-size: 0.9em;
 }
 
 .popup_menu a {
   display: block;
-  padding: 3px;
-  color: #555;
 }
 
 .popup_menu_row a {
@@ -96,7 +81,6 @@ del.popupDiff {
   list-style: none;
   padding: 0;
   margin: 0;
-  color: #eee;
   /* border: 1px solid red; */
 }
 
@@ -105,39 +89,27 @@ del.popupDiff {
   position: relative;
 }
 
-.popup_drop a {
-  color: #555;
-  padding: 3px;
-  margin: 0;
-  font-weight: bold;
-}
-
 .popup_drop:hover .popup_menu,
 .popup_drop .popup_menu:hover {
   display: inline;
   background: white;
-  color: #555;
+  padding: 2px;
 }
 
-.popup_drop:hover > a {
-  background: grey;
-  color: #fff;
+.popup_drop:hover {
+  background: #ccf;
+  color: #44f;
 }
 
 /* other colours, styles and so on */
 .popup_menu a:hover {
-  background: grey;
-  color: #fff;
-  text-decoration: none;
+  background: #ccf;
+  color: #44f;
 }
 
 .popup_mainlink {
   font-size: 140%;
   font-weight: bold;
-}
-
-.popup_mainlink a{
-	color: #000;
 }
 
 a.popup_change_title_link {
