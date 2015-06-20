@@ -4339,7 +4339,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		htmlGenerator=APIhistoryPreviewHTML;
 		break;
 	case 'category':
-		url += 'list=categorymembers&cmtitle=' + art;
+		url += 'list=categorymembers&rawcontinue=&cmtitle=' + art;
 		htmlGenerator=APIcategoryPreviewHTML;
 		break;
 	case 'userinfo':
@@ -4365,7 +4365,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		htmlGenerator=APIimagepagePreviewHTML;
 		break;
 	case 'backlinks':
-		url += 'list=backlinks&bltitle=' + art;
+		url += 'list=backlinks&rawcontinue=&bltitle=' + art;
 		htmlGenerator=APIbacklinksPreviewHTML;
 		break;
 	}
