@@ -3259,7 +3259,7 @@ function encode_utf8(rohtext) {
 
 function getJsObj(json) {
 	try {
-		var json_ret = eval('(' + json + ')');
+		var json_ret = JSON.parse(json);
 	} catch (someError) {
 		errlog('Something went wrong with getJsobj, json='+json);
 		return 1;
