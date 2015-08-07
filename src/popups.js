@@ -1207,21 +1207,6 @@ function Downloader(url) {
 	/** xmlhttprequest object which we're wrapping */
 	this.http = false;
 
-	/*@cc_on @*/
-	/*@if (@_jscript_version >= 5)
-	// JScript gives us Conditional compilation,
-	// we can cope with old IE versions.
-	// and security blocked creation of the objects.
-	try {
-	this.http = new ActiveXObject("Msxml2.XMLHTTP");
-	} catch (e) {
-	try {
-	this.http = new ActiveXObject("Microsoft.XMLHTTP");
-	} catch (E) {
-	// this.http = false;
-	}
-	}
-	@end @*/
 
 	if (! this.http && typeof XMLHttpRequest!='undefined') { this.http = new XMLHttpRequest(); }
 	/**
