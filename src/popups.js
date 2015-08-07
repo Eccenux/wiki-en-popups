@@ -1205,10 +1205,7 @@ function getRvSummary(template, json) {
 function Downloader(url) {
 	// Source: http://jibbering.com/2002/4/httprequest.html
 	/** xmlhttprequest object which we're wrapping */
-	this.http = false;
-
-
-	if (! this.http && typeof XMLHttpRequest!='undefined') { this.http = new XMLHttpRequest(); }
+	
 	/**
 		The url to download
 		@type String
