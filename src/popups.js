@@ -17,9 +17,9 @@
 //////////////////////////////////////////////////
 // Globals
 //
-
+$(function () {
 // Trying to shove as many of these as possible into the pg (popup globals) object
-function pg(){} // dummy to stop errors
+
 window.pg = {
 	re: {},               // regexps
 	ns: {},               // namespaces
@@ -7721,3 +7721,5 @@ else
 		dynamicContentHandler( $overlay.find(".mw-echo-state") );
 	});
 } )();
+
+});
