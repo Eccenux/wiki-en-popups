@@ -34,6 +34,7 @@ var pg = {
 	timer: {},            // all sorts of timers (too damn many)
 	counter: {},          // .. and all sorts of counters
 	current: {},          // state info
+	fn: {},               // functions
 	endoflist: null
 };
 var pop = {	              // wrap various functions in here
@@ -41,6 +42,9 @@ var pop = {	              // wrap various functions in here
 	util: {},
 	endoflist: null
 };
+/* Export to global context */
+window.pg = pg;
+
 function popupsReady() {
 	if (!pg.flag) { return false; }
 	if (!pg.flag.finishedLoading) { return false; }
@@ -1085,7 +1089,7 @@ function autoEdit() {
 	if (!setupPopups.completed) { setupPopups(); }
 	if (!mw.config.get('wgEnableAPI') || mw.util.getParamValue('autoimpl') !== popupString('autoedit_version') ) { return false; }
 	if (mw.util.getParamValue('autowatchlist') && mw.util.getParamValue('actoken')===autoClickToken()) {
-		modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
+		pg.fn.modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
 	}
 	if (!document.editform) { return false; }
 	if (autoEdit.alreadyRan) { return false; }
@@ -6817,7 +6821,7 @@ function titledWikiLink(l) {
 				className: cssClass, noPopup:l.noPopup, onclick:l.onclick});
 }
 
-function getLastContrib(wikipage, newWin) {
+pg.fn.getLastContrib = function getLastContrib(wikipage, newWin) {
 	getHistoryInfo(wikipage, function(x){processLastContribInfo(x,{page: wikipage, newWin: newWin})});
 }
 function processLastContribInfo(info, stuff) {
@@ -6829,7 +6833,7 @@ function processLastContribInfo(info, stuff) {
 	var newUrl=pg.wiki.titlebase + new Title(stuff.page).urlString() + '&diff=cur&oldid='+info.firstNewEditor.oldid;
 	displayUrl(newUrl, stuff.newWin);
 }
-function getDiffSinceMyEdit(wikipage, newWin) {
+pg.fn.getDiffSinceMyEdit = function getDiffSinceMyEdit(wikipage, newWin) {
 	getHistoryInfo(wikipage, function(x){processDiffSinceMyEdit(x,{page: wikipage, newWin: newWin})});
 }
 function processDiffSinceMyEdit(info, stuff) {
@@ -6852,7 +6856,7 @@ function displayUrl(url, newWin){
 	else { document.location=url; }
 }
 
-function purgePopups() {
+pg.fn.purgePopups = function purgePopups() {
 	processAllPopups(true);
 	setupCache(); // deletes all cached items (not browser cached, though...)
 	pg.option={};
@@ -6868,12 +6872,12 @@ function processAllPopups(nullify, banish) {
 	}
 }
 
-function disablePopups(){
+pg.fn.disablePopups = function disablePopups(){
 	processAllPopups(false, true);
 	setupTooltips(null, true);
 }
 
-function togglePreviews() {
+pg.fn.togglePreviews = function togglePreviews() {
 	processAllPopups(true, true);
 	pg.option.simplePopups=!pg.option.simplePopups;
 	abortAllDownloads();
@@ -6881,11 +6885,11 @@ function togglePreviews() {
 
 function magicWatchLink(l) {
 	//Yuck!! Would require a thorough redesign to add this as a click event though ...
-	l.onclick = simplePrintf( 'modifyWatchlist(\'%s\',\'%s\');return false;', [l.article.toString(true).split("\\").join("\\\\").split("'").join("\\'"), this.id] );
+	l.onclick = simplePrintf( 'pg.fn.modifyWatchlist(\'%s\',\'%s\');return false;', [l.article.toString(true).split("\\").join("\\\\").split("'").join("\\'"), this.id] );
 	return wikiLink(l);
 }
 
-function modifyWatchlist(title, action) {
+pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 		var reqData = {
 			'action': 'watch',
 			'format': 'json',
@@ -6909,28 +6913,31 @@ function modifyWatchlist(title, action) {
 function magicHistoryLink(l) {
 	// FIXME use onclick change href trick to sort this out instead of window.open
 
-	var jsUrl='', title='';
+	var jsUrl='', title='', onClick='';
 	switch(l.id) {
 	case 'lastContrib':
-		jsUrl=simplePrintf('javascript:getLastContrib(\'%s\',%s)',
+		onClick=simplePrintf('pg.fn.getLastContrib(\'%s\',%s)',
 			[l.article.toString(true).split("\\").join("\\\\").split("'").join("\\'"), l.newWin]);
 		title=popupString('lastContribHint');
 		break;
 	case 'sinceMe':
-		jsUrl=simplePrintf('javascript:getDiffSinceMyEdit(\'%s\',%s)',
+		onClick=simplePrintf('pg.fn.getDiffSinceMyEdit(\'%s\',%s)',
 			[l.article.toString(true).split("\\").join("\\\\").split("'").join("\\'"), l.newWin]);
 		title=popupString('sinceMeHint');
 		break;
 	}
+	jsUrl = 'javascript:' + onClick;
+	onClick += ';return false;';
 
 	return generalNavLink({url: jsUrl, newWin: false, // can't have new windows with JS links, I think
-				title: title, text: l.text, noPopup: l.noPopup});
+				title: title, text: l.text, noPopup: l.noPopup, onclick: onClick });
 }
 
 function popupMenuLink(l) {
-	var jsUrl=simplePrintf('javascript:%s()', [l.id]);
+	var jsUrl=simplePrintf('javascript:pg.fn.%s()', [l.id]);
 	var title=popupString(simplePrintf('%sHint', [l.id]));
-	return generalNavLink({url: jsUrl, newWin:false, title:title, text:l.text, noPopup:l.noPopup});
+	var onClick=simplePrintf('pg.fn.%s();return false;', [l.id]);
+	return generalNavLink({url: jsUrl, newWin:false, title:title, text:l.text, noPopup:l.noPopup, onclick: onClick});
 }
 
 function specialLink(l) {
