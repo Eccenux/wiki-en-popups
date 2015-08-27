@@ -4512,7 +4512,7 @@ function APIbacklinksPreviewHTML(article, download, navpop) {
 	return html;
 }
 
-function APIsharedImagePagePreviewHTML(obj) {
+pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj) {
 	log( "APIsharedImagePagePreviewHTML" );
 	var popupid = obj['requestid'];
 	if( obj['query'] && obj['query']['pages'] )
@@ -4556,7 +4556,7 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	if (page && page.imagerepository == "shared" ) {
 		var art=new Title(article);
 		var encart = encodeURIComponent( "File:" + art.stripNamespace() );
-		var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=APIsharedImagePagePreviewHTML' +
+		var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=pg.fn.APIsharedImagePagePreviewHTML' +
 							'&requestid=' + navpop.idNumber +
 							'&action=query&prop=revisions&rvprop=content&titles=' + encart;
 		if (pg.flag.isIE) {
