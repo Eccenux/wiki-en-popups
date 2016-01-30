@@ -1183,7 +1183,7 @@ function getRvSummary(template, json) {
 		var edit = anyChild(o.query.pages).revisions[0];
 	} catch (badness) {return false;}
 	var timestamp = edit.timestamp.split(/[A-Z]/g).join(' ').replace(/^ *| *$/g, '');
-	return simplePrintf(template, [edit.revid, timestamp, edit.user]);
+	return simplePrintf(template, [edit.revid, timestamp, edit.userhidden === undefined ? edit.user : '(hidden)']);
 }
 
 //</NOLITE>
