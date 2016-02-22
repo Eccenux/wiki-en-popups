@@ -3830,7 +3830,6 @@ Previewmaker.prototype.setData=function() {
 Previewmaker.prototype.killComments = function () {
 	// this also kills one trailing newline, eg [[diamyo]]
 	this.data=this.data.replace(RegExp('^<!--[^$]*?-->\\n|\\n<!--[^$]*?-->(?=\\n)|<!--[^$]*?-->', 'g'), '');
-	this.data=this.data.replace(RegExp('<!--[\\s\\S]*?-->\\n?', 'g'), ''); 
 };
 /**
    @private
