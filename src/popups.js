@@ -4634,6 +4634,7 @@ function APIuserInfoPreviewHTML(article, download) {
 				case '*':
 				case 'user':
 				case 'autoconfirmed':
+				case 'extendedconfirmed':	
 					break;
 				default:
 					ret.push( pg.escapeQuotesHTML(user.groups[i]) );
