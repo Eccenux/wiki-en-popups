@@ -4325,7 +4325,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		if (pg.re.ipUser.test(username)) {
 			url += 'list=blocks&bkprop=range&bkip=' + usernameart;
 		} else {
-			url += 'list=users&usprop=blockinfo|groups|editcount|registration&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups|unattached&guiuser="+ usernameart;
+			url += 'list=users&usprop=blockinfo|groups|editcount|registration|gender&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups|unattached&guiuser="+ usernameart;
 		}
 		htmlGenerator=APIuserInfoPreviewHTML;
 		break;
@@ -4627,6 +4627,12 @@ function APIuserInfoPreviewHTML(article, download) {
 			if (lockedSulAccountIsAttachedToThis) {
 				if (globaluserinfo.locked != null) ret.push('<b><i>' + popupString('LOCKED') + '</i></b>');
 				if (globaluserinfo.hidden != null) ret.push('<b><i>' + popupString('HIDDEN') + '</i></b>');
+			}
+		}
+		if( user.gender ) {
+			switch( user.gender ) {
+				case "male": ret.push( popupString( "\u2642" ) ); break;
+				case "female": ret.push( popupString( "\u2640" ) ); break;
 			}
 		}
 		for( var i=0; (user.groups && i < user.groups.length); i++) {
