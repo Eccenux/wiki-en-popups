@@ -887,6 +887,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	if (!shorter) { hist = '<menurow>' + hist +
 			'|<<historyfeed|rss>>if(mainspace_en){|<<editors|shortcut=E>>}</menurow>'; }
 	var lastedit='<<lastEdit|shortcut=/|show last edit>>';
+	var thank='if(diff){<<thank|send thanks>>}';
 	var jsHistory='<<lastContrib|last set of edits>><<sinceMe|changes since mine>>';
 	var linkshere='<<whatLinksHere|shortcut=l|what links here>>';
 	var related='<<relatedChanges|shortcut=r|related changes>>';
@@ -913,7 +914,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 		s.push( dropdiv + '<<mainlink>>');
 	}
 	s.push( '<menu>');
-	s.push( editRow + markPatrolled + newTopic + hist + lastedit );
+	s.push( editRow + markPatrolled + newTopic + hist + lastedit + thank );
 	if (!shorter) { s.push(jsHistory); }
 	s.push( move + linkshere + related);
 	if (!shorter) { s.push(nullPurge + search); }
@@ -6291,6 +6292,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'deletelog':      this.print=specialLink; this.specialpage='Log'; this.sep='&type=delete&page='; break;
 	case 'userSpace':      this.print=specialLink; this.specialpage='PrefixIndex'; this.sep='&namespace=2&prefix='; break;
 	case 'search':         this.print=specialLink; this.specialpage='Search'; this.sep='&fulltext=Search&search='; break;
+	case 'thank':          this.print=specialLink; this.specialpage='Thanks'; this.sep='/'; this.article.value = this.diff; break;
 	case 'unwatch': case 'watch':
 	this.print=magicWatchLink; this.action=this.id+'&autowatchlist=1&autoimpl=' + popupString('autoedit_version') + '&actoken='+autoClickToken(); break;
 	case 'history': case 'historyfeed': 
@@ -7491,6 +7493,7 @@ pg.string = {
 	'protectHint': 'Restrict editing rights to %s',
 	'unprotectShort': 'un',
 	'unprotectHint': 'Allow %s to be edited by anyone again',
+	'ThanksHint': 'Send a thank you notification to this user',
 	'move': 'move',
 	'move page': 'move page',
 	'MovepageHint': 'Change the title of %s',
