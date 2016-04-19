@@ -4630,7 +4630,7 @@ function APIuserInfoPreviewHTML(article, download) {
 				if (globaluserinfo.hidden != null) ret.push('<b><i>' + popupString('HIDDEN') + '</i></b>');
 			}
 		}
-		if( user.gender ) {
+		if( getValueOf('popupShowGender') && user.gender ) {
 			switch( user.gender ) {
 				case "male": ret.push( popupString( "\u2642" ) ); break;
 				case "female": ret.push( popupString( "\u2640" ) ); break;
@@ -7403,6 +7403,7 @@ function setOptions() {
 	newOption('popupHistoryPreviewLimit', 25);
 	newOption('popupContribsPreviewLimit',25);
 	newOption('popupRevDelUrl',          '//en.wikipedia.org/wiki/Wikipedia:Revision_deletion');
+	newOption('popupShowGender',          true);
 //</NOLITE>
 
 	// new windows
