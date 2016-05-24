@@ -3434,7 +3434,6 @@ pg.jsescape = function(s)
   }
   return res;
 }
-
 // ENDFILE: tools.js
 // STARTFILE: dab.js
 //<NOLITE>
@@ -4326,7 +4325,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		if (pg.re.ipUser.test(username)) {
 			url += 'list=blocks&bkprop=range&bkip=' + usernameart;
 		} else {
-			url += 'list=users&usprop=blockinfo|groups|editcount|registration|gender&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups|unattached&guiuser="+ usernameart;
+			url += 'list=users|usercontribs&usprop=blockinfo|groups|editcount|registration|gender&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups|unattached&guiuser="+ usernameart + "&uclimit=1&ucprop=timestamp&ucuser=" + usernameart;
 		}
 		htmlGenerator=APIuserInfoPreviewHTML;
 		break;
@@ -4653,6 +4652,10 @@ function APIuserInfoPreviewHTML(article, download) {
 		if( user.editcount || user.registration )
 			ret.push( pg.escapeQuotesHTML((user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
 	}
+
+	if (queryobj.usercontribs) {
+		ret.push( popupString('last edit on ') + dayFormat(getDateFromTimestamp(queryobj.usercontribs[0].timestamp)) );
+	}
 	
 	if (queryobj.blocks) {
 		ret.push( popupString( 'IP user') ); //we only request list=blocks for IPs
@@ -4936,7 +4939,6 @@ function nsRe(namespaceId) {
 function nsReImage() {
 	return nsRe(pg.nsImageId);
 }
-
 // ENDFILE: namespaces.js
 // STARTFILE: selpop.js
 //<NOLITE>
@@ -7646,6 +7648,7 @@ pg.string = {
 	'Not a registered username': 'Not a registered username',
 	'BLOCKED': 'BLOCKED',
 	' edits since: ': ' edits since: ',
+	'last edit on ': 'last edit on ',
 	/////////////////////////////////////
 	// Autoediting
 	/////////////////////////////////////
@@ -7676,8 +7679,7 @@ function tprintf(str,subs) {
 
 //</NOLITE>
 // ENDFILE: strings.js
-
-
+// STARTFILE: run.js
 ////////////////////////////////////////////////////////////////////
 // Run things
 ////////////////////////////////////////////////////////////////////
@@ -7728,3 +7730,4 @@ else
 } )();
 
 });
+// ENDFILE: run.js
