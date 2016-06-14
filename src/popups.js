@@ -194,6 +194,12 @@ function mouseOverWikiLink(evt) {
 	return mouseOverWikiLink2(this, evt);
 }
 
+/**
+ * Gets the references list item that the provided footnote link targets. This
+ * is typically a li element within the ol.references element inside the reflist.
+ * @param {Element} a - A footnote link.
+ * @returns {Element|boolean} The targeted element, or false if one can't be found. 
+ */
 function footnoteTarget(a) {
 	var aTitle=Title.fromAnchor(a);
 	// We want ".3A" rather than "%3A" or "?" here, so use the anchor property directly
@@ -215,9 +221,7 @@ function footnoteTarget(a) {
 }
 
 function footnotePreview(x, navpop) {
-	setPopupHTML('<hr />' + x.innerHTML, 'popupPreview',  navpop.idNumber, getValueOf('popupSubpopups')
-		? function() { setupTooltips(document.getElementById('popupPreview' + navpop.idNumber)); }
-		: null);
+	setPopupHTML('<hr />' + x.innerHTML, 'popupPreview', navpop.idNumber, getValueOf('popupSubpopups'));
 }
 
 // var modid=0;
@@ -418,10 +422,9 @@ function nonsimplePopupContent(a, article) {
 	}
 //</NOLITE>
 	a.navpopup.pending=0;
-	var x;
-	
-	if (x=footnoteTarget(a)) {
-		footnotePreview(x, a.navpopup);
+	var referenceElement = footnoteTarget(a);
+	if (referenceElement) {
+		footnotePreview(referenceElement, a.navpopup);
 //<NOLITE>
 	} else if ( diff || diff === 0 ) {
 		loadDiff(article, oldid, diff, a.navpopup);
@@ -585,7 +588,7 @@ function anchorize(d, anch) {
 function killPopup() {
 	if (getValueOf('popupShortcutKeys')) { rmPopupShortcuts(); }
 	if (!pg) { return; }
-	pg.current.link && pg.current.link.navpopup && pg.current.link.navpopup.banish();
+	if (pg.current.link && pg.current.link.navpopup) { pg.current.link.navpopup.banish(); }
 	pg.current.link=null;
 	abortAllDownloads();
 	if (pg.timer.checkPopupPosition !== null) {
@@ -792,18 +795,17 @@ pg.structures.nostalgia.popupTopLinks=function(x)  {
 	// talkpage   -> edit|new - history - un|watch - article|edit
 	// other page -> edit - history - un|watch - talk|edit|new
 	var editstr='<<edit|shortcut=e>>';
-	var editOldidStr='if(oldid){<<editOld|shortcut=e>>|<<revert|shortcut=v|rv>>|<<edit|cur>>}else{'
-	+ editstr + '}';
+	var editOldidStr='if(oldid){<<editOld|shortcut=e>>|<<revert|shortcut=v|rv>>|<<edit|cur>>}else{' +
+		editstr + '}';
 	var historystr='<<history|shortcut=h>>';
 	var watchstr='<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
 
-	str+='<br>if(talk){' +
+	str += '<br>if(talk){' +
 		editOldidStr+'|<<new|shortcut=+>>' + '*' + historystr+'*'+watchstr + '*' +
 		'<b><<article|shortcut=a>></b>|<<editArticle|edit>>' +
 		'}else{' + // not a talk page
 		editOldidStr + '*' + historystr + '*' + watchstr + '*' +
-		'<b><<talk|shortcut=t>></b>|<<editTalk|edit>>|<<newTalk|shortcut=+|new>>'
-		+ '}';
+		'<b><<talk|shortcut=t>></b>|<<editTalk|edit>>|<<newTalk|shortcut=+|new>>}';
 
 	// misc links
 	str += '<br><<whatLinksHere|shortcut=l>>*<<relatedChanges|shortcut=r>>';
@@ -932,7 +934,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 
 
 	s.push('if(user){*' + dropdiv + menuTitle('user'));
-	s.push('<menu>'); +
+	s.push('<menu>');
 	s.push('<menurow><<userPage|shortcut=u|user&nbsp;page>>|<<userSpace|space>></menurow>');
 	s.push('<<userTalk|shortcut=t|user talk>><<editUserTalk|edit user talk>>' +
 		   '<<newUserTalk|shortcut=+|leave comment>>');
@@ -1099,11 +1101,11 @@ function autoEdit() {
 	if (cmdString) {
 		try {
 			var editbox=document.editform.wpTextbox1;
+			var cmdList=parseCmd(cmdString);
+			var input=editbox.value;
+			var output=execCmds(input, cmdList);
+			editbox.value=output;
 		} catch (dang) { return; }
-		var cmdList=parseCmd(cmdString);
-		var input=editbox.value;
-		var output=execCmds(input, cmdList);
-		editbox.value=output;
 		// wikEd user script compatibility
 		if (typeof(wikEdUseWikEd) != 'undefined') {
 			if (wikEdUseWikEd === true) {
@@ -1182,9 +1184,11 @@ function getRvSummary(template, json) {
 	try {
 		var o=getJsObj(json);
 		var edit = anyChild(o.query.pages).revisions[0];
-	} catch (badness) {return false;}
-	var timestamp = edit.timestamp.split(/[A-Z]/g).join(' ').replace(/^ *| *$/g, '');
-	return simplePrintf(template, [edit.revid, timestamp, edit.userhidden === undefined ? edit.user : '(hidden)']);
+		var timestamp = edit.timestamp.split(/[A-Z]/g).join(' ').replace(/^ *| *$/g, '');
+		return simplePrintf(template, [edit.revid, timestamp, edit.userhidden === undefined ? edit.user : '(hidden)']);
+	} catch (badness) {
+		return false;
+	}
 }
 
 //</NOLITE>
