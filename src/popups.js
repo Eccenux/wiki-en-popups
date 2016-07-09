@@ -7021,20 +7021,18 @@ function magicHistoryLink(l) {
 		title=popupString('sinceMeHint');
 		break;
 	}
-	//jsUrl = 'javascript:' + onClick;
-	// The above line was commented out because it's redundant to the onclick.
+	jsUrl = 'javascript:' + onClick; // jshint ignore:line
 	onClick += ';return false;';
 
-	return generalNavLink({newWin: false, // can't have new windows with JS links, I think
+	return generalNavLink({url: jsUrl, newWin: false, // can't have new windows with JS links, I think
 				title: title, text: l.text, noPopup: l.noPopup, onclick: onClick });
 }
 
 function popupMenuLink(l) {
-	//var jsUrl=simplePrintf('javascript:pg.fn.%s()', [l.id]);
-	// The above line was commented out because the javascript URL is redundant to the onclick.
+	var jsUrl=simplePrintf('javascript:pg.fn.%s()', [l.id]); // jshint ignore:line
 	var title=popupString(simplePrintf('%sHint', [l.id]));
 	var onClick=simplePrintf('pg.fn.%s();return false;', [l.id]);
-	return generalNavLink({newWin:false, title:title, text:l.text, noPopup:l.noPopup, onclick: onClick});
+	return generalNavLink({url: jsUrl, newWin:false, title:title, text:l.text, noPopup:l.noPopup, onclick: onClick});
 }
 
 function specialLink(l) {
