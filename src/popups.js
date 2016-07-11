@@ -2416,8 +2416,11 @@ Title.prototype.toTalkPage=function() {
 		var localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId+1];
 		if (typeof localizedNamespace!=='undefined')
 		{
-			this.value = (localizedNamespace !== '') ? (localizedNamespace.split(' ').join('_') + ':') : '';
-			this.value += this.stripNamespace();
+			if (localizedNamespace === '') {
+				this.value = this.stripNamespace();
+			} else {
+				this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
+			}
 			return this.value;
 		}
 	}
