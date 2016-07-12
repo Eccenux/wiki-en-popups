@@ -2456,13 +2456,16 @@ Title.prototype.toArticleFromTalkPage=function() {
 	if (this.value === null) { return null; }
 	
 	var namespaceId = this.namespaceId();
-	if (namespaceId>=0 && namespaceId % 2 == 1) //non-special and talk namespace
+	if (namespaceId >= 0 && namespaceId % 2 == 1) //non-special and talk namespace
 	{
 		var localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId-1];
 		if (typeof localizedNamespace!=='undefined')
 		{
-			this.value = (localizedNamespace !== '') ? (localizedNamespace.split(' ').join('_') + ':') : '';
-			this.value += this.stripNamespace();
+			if (localizedNamespace === '') {
+				this.value = this.stripNamespace();
+			} else {
+				this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
+			}
 			return this.value;
 		}
 	}
