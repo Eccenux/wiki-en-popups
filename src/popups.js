@@ -2750,7 +2750,7 @@ function getWiki(article, onComplete, oldid, owner) {
 		url += article.removeAnchor().urlString();
 	if (oldid || oldid === 0 || oldid==='0')
 		url += '&oldid='+oldid;
-	url += '&action=raw&ctype=text/css&maxage=0&smaxage=0';
+	url += '&action=raw';
 
 	getPageWithCaching(url, onComplete, owner);
 }
