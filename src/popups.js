@@ -3770,7 +3770,7 @@ function checkPopupPosition () { // stop the popup running off the right of the 
 function mouseOutWikiLink () {
 	//console ('mouseOutWikiLink');
 	var a=this;
-	if (a.navpopup === null) return;
+	if (a.navpopup === null || typeof a.navpopup === 'undefined') return;
 	if ( ! a.navpopup.isVisible() ) {
 		a.navpopup.banish();
 		return;
