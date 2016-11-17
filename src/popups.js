@@ -4654,7 +4654,7 @@ function APIuserInfoPreviewHTML(article, download) {
 	try{
 		queryobj=getJsObj(download.data).query;
 	} catch(someError) { return 'Userinfo preview failed :('; }
-	
+
 	var user=anyChild(queryobj.users);
 	if (user) {
 		var globaluserinfo=queryobj.globaluserinfo;
@@ -4665,8 +4665,7 @@ function APIuserInfoPreviewHTML(article, download) {
 		}
 		if( user.blockedby )
 			ret.push('<b>' + popupString('BLOCKED') + '</b>');
-		log(globaluserinfo);
-		if( globaluserinfo && ( globaluserinfo.locked || globaluserinfo.hidden ) ) {
+		if( globaluserinfo && ( 'locked' in globaluserinfo || 'hidden' in globaluserinfo ) ) {
 			var lockedSulAccountIsAttachedToThis = true;
 			for( var i=0; globaluserinfo.unattached && i < globaluserinfo.unattached.length; i++) {
 				if ( globaluserinfo.unattached[i].wiki === mw.config.get('wgDBname') ) {
@@ -4675,8 +4674,8 @@ function APIuserInfoPreviewHTML(article, download) {
 				}
 			}
 			if (lockedSulAccountIsAttachedToThis) {
-				if (globaluserinfo.locked) ret.push('<b><i>' + popupString('LOCKED') + '</i></b>');
-				if (globaluserinfo.hidden) ret.push('<b><i>' + popupString('HIDDEN') + '</i></b>');
+				if ( 'locked' in globaluserinfo ) ret.push('<b><i>' + popupString('LOCKED') + '</i></b>');
+				if ( 'hidden' in globaluserinfo ) ret.push('<b><i>' + popupString('HIDDEN') + '</i></b>');
 			}
 		}
 		if( getValueOf('popupShowGender') && user.gender ) {
@@ -7108,7 +7107,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	}
 
 	// FIXME: first character of page title as well as namespace should be case insensitive
-	// eg [[category:foo]] and [[Category:Foo]] are equivalent
+	// eg [[category:X1]] and [[Category:X1]] are equivalent
 	// this'll break if charAt(0) is nasty
 	var cA=literalizeRegex(x.oldTarget);
 	var chs=cA.charAt(0).toUpperCase();
