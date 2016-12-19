@@ -3276,7 +3276,7 @@ function getJsObj(json) {
 		}
 		return json_ret;
 	} catch (someError) {
-		errlog('Something went wrong with getJsobj, json='+json);
+		errlog('Something went wrong with getJsObj, json='+json);
 		return 1;
 	}
 }
@@ -6990,24 +6990,49 @@ function magicWatchLink(l) {
 }
 
 pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
-		var reqData = {
-			'action': 'watch',
-			'format': 'json',
-			'title': title,
-			'token': mw.user.tokens.get('watchToken'),
-			'uselang': mw.config.get('wgUserLanguage')
-		};
-		if (action==='unwatch') reqData.unwatch = '';
+	var reqData = {
+		'action': 'watch',
+		'format': 'json',
+		'title': title,
+		'token': mw.user.tokens.get('watchToken'),
+		'uselang': mw.config.get('wgUserLanguage')
+	};
+	if ( action === 'unwatch' ) reqData.unwatch = '';
 
-		jQuery.ajax({
-			url: mw.util.wikiScript('api'),
-			dataType: 'json',
-			type: 'POST',
-			data: reqData,
-			success: function( data, textStatus, xhr ) {
-				mw.util.jsMessage( data.watch.message, 'watch' );
-			}
-		});
+	jQuery.ajax( {
+		url: mw.util.wikiScript( 'api' ),
+		dataType: 'json',
+		type: 'POST',
+		data: reqData,
+		success: function ( data, textStatus, xhr ) {
+
+			// Grab the text of MediaWiki:Addedwatchtext or MediaWiki:Removedwatchtext
+			jQuery.ajax( {
+				url: mw.util.wikiScript('api'),
+				type: 'GET',
+				data: {
+					'action': 'query',
+					'format': 'json',
+					'prop': 'revisions',
+					'rvprop': 'content',
+					'titles': ( action === 'unwatch' ) ? 'MediaWiki:Removedwatchtext' : 'MediaWiki:Addedwatchtext'
+				},
+				success: function ( data ) {
+					var template = anyChild( data.query.pages ).revisions[0]['*'];
+					var watchlistLink = titledWikiLink( {
+						article: new Title( title ),
+						action: 'view',
+						text: safeDecodeURI( title )
+					} );
+					var notificationElement = document.createElement( 'span' );
+					notificationElement.innerHTML = template
+						.replace( '[[:$1]]', watchlistLink )
+						.replace( /\[\[.*?\|(.+?)\]\]/g, '$1');
+					mw.notify( notificationElement );
+				}
+			} );
+		}
+	} );
 };
 
 function magicHistoryLink(l) {
