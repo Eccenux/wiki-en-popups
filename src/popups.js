@@ -7003,35 +7003,23 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 		url: mw.util.wikiScript( 'api' ),
 		dataType: 'json',
 		type: 'POST',
-		data: reqData,
-		success: function ( data, textStatus, xhr ) {
-
-			// Grab the text of MediaWiki:Addedwatchtext or MediaWiki:Removedwatchtext
-			jQuery.ajax( {
-				url: mw.util.wikiScript('api'),
-				type: 'GET',
-				data: {
-					'action': 'query',
-					'format': 'json',
-					'prop': 'revisions',
-					'rvprop': 'content',
-					'titles': ( action === 'unwatch' ) ? 'MediaWiki:Removedwatchtext' : 'MediaWiki:Addedwatchtext'
-				},
-				success: function ( data ) {
-					var template = anyChild( data.query.pages ).revisions[0]['*'];
-					var watchlistLink = titledWikiLink( {
-						article: new Title( title ),
-						action: 'view',
-						text: safeDecodeURI( title )
-					} );
-					var notificationElement = document.createElement( 'span' );
-					notificationElement.innerHTML = template
-						.replace( '[[:$1]]', watchlistLink )
-						.replace( /\[\[.*?\|(.+?)\]\]/g, '$1');
-					mw.notify( notificationElement );
-				}
-			} );
+		data: reqData
+	} ).done( function () {
+		// Load the Addedwatchtext or Removedwatchtext message and show it
+		var mwTitle = mw.Title.newFromText( title );
+		var messageName;
+		if ( mwTitle && mwTitle.getNamespaceId() > 0 && mwTitle.getNamespaceId() % 2 === 1 ) {
+			messageName = action === 'watch' ? 'addedwatchtext-talk' : 'removedwatchtext-talk';
+		} else {
+			messageName = action === 'watch' ? 'addedwatchtext' : 'removedwatchtext';
 		}
+		mw.loader.using( [ 'mediawiki.api.messages', 'mediawiki.jqueryMsg' ] )
+			.then( function () {
+				return new mw.Api().loadMessagesIfMissing( [ messageName ] )
+			} )
+			.done( function ( messages ) {
+				mw.notify( mw.message( messageName, title ).parseDom() );
+			} );	
 	} );
 };
 
