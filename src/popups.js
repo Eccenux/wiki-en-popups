@@ -4451,7 +4451,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			'&diff=' + curRevid + '&oldid=' + h[i].revid + '">' + popupString('cur') + '</a>';
 		var last_link = '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
 			'&diff=prev&oldid=' + h[i].revid + '">' + popupString('last') + '</a>';
-		html.push('<td>(' + cur_link + ' | ' + last_link + ')</td>');
+		html.push('<td>(' + cur_link + '&nbsp;|&nbsp;' + last_link + ')</td>');
 		html.push('<td>' +
 			'<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
 			'&oldid=' + h[i].revid + '">' + thisTime + '</a></td>');
