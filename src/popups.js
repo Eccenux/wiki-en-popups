@@ -4431,6 +4431,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 	var day=null;
 	var curart=article;
 	var page=null;
+	var curRevid = h[0].revid; // for making "cur" links
 	for (var i=0; i<h.length; ++i) {
 		if (reallyContribs) { 
 			page=h[i].title; curart = new Title(page);
@@ -4446,8 +4447,11 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 				  thisDay+'</span></td></tr>' );
 		}
 		html.push('<tr class="popup_history_row_' + ( (i%2) ? 'odd' : 'even') + '">');
-		html.push('<td>(<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
-			'&diff=prev&oldid=' + h[i].revid + '">' + popupString('last') + '</a>)</td>');
+		var cur_link = '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
+			'&diff=' + curRevid + '&oldid=' + h[i].revid + '">' + popupString('cur') + '</a>';
+		var last_link = '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
+			'&diff=prev&oldid=' + h[i].revid + '">' + popupString('last') + '</a>';
+		html.push('<td>(' + cur_link + ' | ' + last_link + ')</td>');
 		html.push('<td>' +
 			'<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
 			'&oldid=' + h[i].revid + '">' + thisTime + '</a></td>');
