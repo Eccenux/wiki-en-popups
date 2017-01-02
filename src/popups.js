@@ -4449,9 +4449,9 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		html.push('<tr class="popup_history_row_' + ( (i%2) ? 'odd' : 'even') + '">');
 		var cur_link = '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
 			'&diff=' + curRevid + '&oldid=' + h[i].revid + '">' + popupString('cur') + '</a>';
-		var prev_link = '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
-			'&diff=prev&oldid=' + h[i].revid + '">' + popupString('prev') + '</a>';
-		html.push('<td>(' + cur_link + '&nbsp;|&nbsp;' + prev_link + ')</td>');
+		var last_link = '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
+			'&diff=prev&oldid=' + h[i].revid + '">' + popupString('last') + '</a>';
+		html.push('<td>(' + cur_link + '&nbsp;|&nbsp;' + last_link + ')</td>');
 		html.push('<td>' +
 			'<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
 			'&oldid=' + h[i].revid + '">' + thisTime + '</a></td>');
@@ -7614,7 +7614,7 @@ pg.string = {
 	'hist': 'hist',			   ///// history, diffs, editors, related
 	'history': 'history',
 	'historyHint': 'List the changes made to %s',
-	'last': 'last',
+	'last': 'prev', // For labelling the previous revision in history pages; the key is "last" for backwards compatibility
 	'lastEdit': 'lastEdit',
 	'mark patrolled': 'mark patrolled',
 	'markpatrolledHint': 'Mark this edit as patrolled',
