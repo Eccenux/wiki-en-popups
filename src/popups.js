@@ -4426,32 +4426,69 @@ function getTimeOffset(tz) {
 	return 0;
 }
 
+/*
+ * Creates a HTML table that's shown in the history and user-contribs popups.
+ * @param {Object[]} h - a list of revisions, returned from the API
+ * @param {boolean} reallyContribs - true only if we're displaying user contributions
+ */
 function editPreviewTable(article, h, reallyContribs, timeOffset) {
 	var html=['<table>'];
 	var day=null;
 	var curart=article;
 	var page=null;
-	var curRevid = h[0].revid; // for making "cur" links
+
+	var makeFirstColumnLinks;
+	if(reallyContribs) {
+
+		// We're showing user contributions, so make (diff | hist) links
+		makeFirstColumnLinks = function(currentRevision) {
+			var result = '(';
+			result += '<a href="' + pg.wiki.titlebase +
+				new Title(currentRevision.title).urlString() + '&diff=prev' +
+				'&oldid=' + currentRevision.revid + '">' + popupString('diff') + '</a>';
+			result += '&nbsp;|&nbsp;';
+			result += '<a href="' + pg.wiki.titlebase + 
+				new Title(currentRevision.title).urlString() + '&action=history">' +
+				popupString('hist') + '</a>';
+			result += ')';
+			return result;
+		};
+	} else {
+
+		// It's a regular history page, so make (cur | last) links
+		var firstRevid = h[0].revid;
+		makeFirstColumnLinks = function(currentRevision) {
+			var result = '(';
+			result += '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
+				'&diff=' + firstRevid + '&oldid=' + h[i].revid + '">' + popupString('cur') + '</a>';
+			result += '&nbsp;|&nbsp;';
+			result += '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
+				'&diff=prev&oldid=' + h[i].revid + '">' + popupString('last') + '</a>';
+			result += ')';
+			return result;
+		};
+	}
+
 	for (var i=0; i<h.length; ++i) {
 		if (reallyContribs) { 
-			page=h[i].title; curart = new Title(page);
+			page = h[i].title;
+			curart = new Title(page);
 		}
-		var minor=typeof h[i].minor=='undefined' ? '' : '<b>m </b>';
-		var editDate=adjustDate(getDateFromTimestamp(h[i].timestamp), timeOffset);
+		var minor = (typeof h[i].minor == 'undefined') ? '' : '<b>m </b>';
+		var editDate = adjustDate(getDateFromTimestamp(h[i].timestamp), timeOffset);
 		var thisDay = dayFormat(editDate);
 		var thisTime = timeFormat(editDate);
-		if (thisDay==day) { thisDay=''; }
-		else { day=thisDay; }
+		if (thisDay == day) {
+			thisDay = '';
+		} else {
+			day = thisDay;
+		}
 		if (thisDay) {
 			html.push( '<tr><td colspan=3><span class="popup_history_date">' +
 				  thisDay+'</span></td></tr>' );
 		}
 		html.push('<tr class="popup_history_row_' + ( (i%2) ? 'odd' : 'even') + '">');
-		var cur_link = '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
-			'&diff=' + curRevid + '&oldid=' + h[i].revid + '">' + popupString('cur') + '</a>';
-		var last_link = '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
-			'&diff=prev&oldid=' + h[i].revid + '">' + popupString('last') + '</a>';
-		html.push('<td>(' + cur_link + '&nbsp;|&nbsp;' + last_link + ')</td>');
+		html.push('<td>' + makeFirstColumnLinks(h[i]) + '</td>');
 		html.push('<td>' +
 			'<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
 			'&oldid=' + h[i].revid + '">' + thisTime + '</a></td>');
