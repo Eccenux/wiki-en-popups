@@ -4738,11 +4738,11 @@ function APIuserInfoPreviewHTML(article, download) {
 				ret.push( '<i>'+pg.escapeQuotesHTML(globaluserinfo.groups[k])+'</i>' );
 			}
 		}
-		if( user.editcount || user.registration )
-			ret.push( pg.escapeQuotesHTML((user.editcount?user.editcount:'') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
+		if( user.registration )
+			ret.push( pg.escapeQuotesHTML((user.editcount?user.editcount:'0') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
 	}
 
-	if (queryobj.usercontribs) {
+	if (queryobj.usercontribs.length) {
 		ret.push( popupString('last edit on ') + dayFormat(getDateFromTimestamp(queryobj.usercontribs[0].timestamp)) );
 	}
 	
