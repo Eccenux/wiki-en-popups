@@ -7635,6 +7635,7 @@ pg.string = {
 	'protectHint': 'Restrict editing rights to %s',
 	'unprotectShort': 'un',
 	'unprotectHint': 'Allow %s to be edited by anyone again',
+	'send thanks': 'send thanks',
 	'ThanksHint': 'Send a thank you notification to this user',
 	'move': 'move',
 	'move page': 'move page',
