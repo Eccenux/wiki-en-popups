@@ -6090,7 +6090,9 @@ function setBrowserHacks() {
 // We need a callback since this might end up asynchronous because of
 // the mw.loader.using() call.
 function setupPopups( callback ) {
-	mw.loader.using( 'mediawiki.user', function() {
+	// These dependencies are also enforced from the gadget,
+	// but not everyone loads this as a gadget, so double check
+	mw.loader.using( ['mediawiki.util', 'mediawiki.user'] ).then( function() {
 		// NB translatable strings should be set up first (strings.js)
 		// basics
 		setupDebugging();
