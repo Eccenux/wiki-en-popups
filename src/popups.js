@@ -42,6 +42,10 @@ var pop = {	              // wrap various functions in here
 	util: {},
 	endoflist: null
 };
+/* Bail if the gadget/script is being loaded twice */
+if( window.pg ) {
+	return;
+}
 /* Export to global context */
 window.pg = pg;
 
