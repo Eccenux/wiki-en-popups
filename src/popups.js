@@ -4746,7 +4746,7 @@ function APIuserInfoPreviewHTML(article, download) {
 			ret.push( pg.escapeQuotesHTML((user.editcount?user.editcount:'0') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
 	}
 
-	if (queryobj.usercontribs.length) {
+	if (queryobj.usercontribs && queryobj.usercontribs.length) {
 		ret.push( popupString('last edit on ') + dayFormat(getDateFromTimestamp(queryobj.usercontribs[0].timestamp)) );
 	}
 	
