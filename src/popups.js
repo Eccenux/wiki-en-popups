@@ -7852,8 +7852,18 @@ else
 				return;
 			}
 		}
-
+				
+		function registerHooksForVisibleNavpops () {
+			for (var i=0; pg.current.links && i<pg.current.links.length; ++i) {
+				var navpop = pg.current.links[i].navpopup;
+				if (!navpop || !navpop.isVisible()) { continue; }
+				
+				Navpopup.tracker.addHook(posCheckerHook(navpop));
+			}
+		}
+		
 		function doIt () {
+			registerHooksForVisibleNavpops();
 			$content.each( function () {
 				this.ranSetupTooltipsAlready = false;
 				setupTooltips( this );
