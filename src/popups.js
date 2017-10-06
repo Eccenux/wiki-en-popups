@@ -1093,38 +1093,39 @@ function setCheckbox(param, box) {
 }
 
 function autoEdit() {
-	if (!setupPopups.completed) { setupPopups(); }
-	if (!mw.config.get('wgEnableAPI') || mw.util.getParamValue('autoimpl') !== popupString('autoedit_version') ) { return false; }
-	if (mw.util.getParamValue('autowatchlist') && mw.util.getParamValue('actoken')===autoClickToken()) {
-		pg.fn.modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
-	}
-	if (!document.editform) { return false; }
-	if (autoEdit.alreadyRan) { return false; }
-	autoEdit.alreadyRan=true;
-	var cmdString=mw.util.getParamValue('autoedit');
-	if (cmdString) {
-		try {
-			var editbox=document.editform.wpTextbox1;
-			var cmdList=parseCmd(cmdString);
-			var input=editbox.value;
-			var output=execCmds(input, cmdList);
-			editbox.value=output;
-		} catch (dang) { return; }
-		// wikEd user script compatibility
-		if (typeof(wikEdUseWikEd) != 'undefined') {
-			if (wikEdUseWikEd === true) {
-				WikEdUpdateFrame();
+	setupPopups( function () {
+		if (!mw.config.get('wgEnableAPI') || mw.util.getParamValue('autoimpl') !== popupString('autoedit_version') ) { return false; }
+		if (mw.util.getParamValue('autowatchlist') && mw.util.getParamValue('actoken')===autoClickToken()) {
+			pg.fn.modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
+		}
+		if (!document.editform) { return false; }
+		if (autoEdit.alreadyRan) { return false; }
+		autoEdit.alreadyRan=true;
+		var cmdString=mw.util.getParamValue('autoedit');
+		if (cmdString) {
+			try {
+				var editbox=document.editform.wpTextbox1;
+				var cmdList=parseCmd(cmdString);
+				var input=editbox.value;
+				var output=execCmds(input, cmdList);
+				editbox.value=output;
+			} catch (dang) { return; }
+			// wikEd user script compatibility
+			if (typeof(wikEdUseWikEd) != 'undefined') {
+				if (wikEdUseWikEd === true) {
+					WikEdUpdateFrame();
+				}
 			}
 		}
-	}
-	setCheckbox('autominor', document.editform.wpMinoredit);
-	setCheckbox('autowatch', document.editform.wpWatchthis);
-
-	var rvid = mw.util.getParamValue('autorv');
-	if (rvid) {
-		var url=pg.wiki.apiwikibase + '?action=query&format=json&prop=revisions&revids='+rvid;
-		startDownload(url, null, autoEdit2);
-	} else { autoEdit2(); }
+		setCheckbox('autominor', document.editform.wpMinoredit);
+		setCheckbox('autowatch', document.editform.wpWatchthis);
+	
+		var rvid = mw.util.getParamValue('autorv');
+		if (rvid) {
+			var url=pg.wiki.apiwikibase + '?action=query&format=json&prop=revisions&revids='+rvid;
+			startDownload(url, null, autoEdit2);
+		} else { autoEdit2(); }
+	} );
 }
 
 function autoEdit2(d) {
@@ -6094,6 +6095,9 @@ function setBrowserHacks() {
 // We need a callback since this might end up asynchronous because of
 // the mw.loader.using() call.
 function setupPopups( callback ) {
+	if ( setupPopups.completed ) {
+		return;
+	}
 	// These dependencies are also enforced from the gadget,
 	// but not everyone loads this as a gadget, so double check
 	mw.loader.using( ['mediawiki.util', 'mediawiki.user'] ).then( function() {
@@ -7870,11 +7874,7 @@ else
 			} );
 		}
 
-		if ( !setupPopups.completed ) {
-			setupPopups( doIt );
-		} else {
-			doIt();
-		}
+		setupPopups( doIt );
 	}
 
 	// This hook is also fired after page load.
