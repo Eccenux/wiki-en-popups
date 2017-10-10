@@ -6096,6 +6096,9 @@ function setBrowserHacks() {
 // the mw.loader.using() call.
 function setupPopups( callback ) {
 	if ( setupPopups.completed ) {
+		if ( $.isFunction( callback ) ) {
+			callback();
+		}
 		return;
 	}
 	// These dependencies are also enforced from the gadget,
