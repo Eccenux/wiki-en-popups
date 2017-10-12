@@ -828,7 +828,7 @@ pg.structures.fancy.popupTitle=function (x) {
 	return navlinkStringToHTML('<font size=+0><<mainlink>></font>',x.article,x.params);
 };
 pg.structures.fancy.popupTopLinks=function(x) {
-	var hist='<<history|shortcut=h|hist>>|<<lastEdit|shortcut=/|last>>if(mainspace_en){|<<editors|shortcut=E|eds>>}';
+	var hist='<<history|shortcut=h|hist>>|<<lastEdit|shortcut=/|last>>|<<editors|shortcut=E|eds>>';
 	var watch='<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
 	var move='<<move|shortcut=m|move>>';
 	return navlinkStringToHTML('if(talk){' +
@@ -891,7 +891,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	var endspan='</span>';
 	var hist='<<history|shortcut=h>>';
 	if (!shorter) { hist = '<menurow>' + hist +
-			'|<<historyfeed|rss>>if(mainspace_en){|<<editors|shortcut=E>>}</menurow>'; }
+			'|<<historyfeed|rss>>|<<editors|shortcut=E>></menurow>'; }
 	var lastedit='<<lastEdit|shortcut=/|show last edit>>';
 	var thank='if(diff){<<thank|send thanks>>}';
 	var jsHistory='<<lastContrib|last set of edits>><<sinceMe|changes since mine>>';
@@ -6150,7 +6150,7 @@ function defaultNavlinkSpec() {
 	// other page -> edit - history - un|watch - talk|edit|new
 	var editstr='<<edit|shortcut=e>>';
 	var editOldidStr='if(oldid){<<editOld|shortcut=e>>|<<revert|shortcut=v|rv>>|<<edit|cur>>}else{' + editstr + '}';
-	var historystr='<<history|shortcut=h>>if(mainspace_en){|<<editors|shortcut=E|>>}';
+	var historystr='<<history|shortcut=h>>|<<editors|shortcut=E|>>';
 	var watchstr='<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
 
 	str+='<br>if(talk){' +
@@ -7309,10 +7309,11 @@ function googleLink(l) {
 function editorListLink(l) {
 	if(!saneLinkCheck(l)) return null;
 	var article= l.article.articleFromTalkPage() || l.article;
-		var theWiki=pg.wiki.hostname.split('.');
-		var base='//tools.wmflabs.org/xtools/articleinfo/index.php?&uselang=' + mw.config.get('wgUserLanguage') +
-			'lang=' + theWiki[0] + '&wiki=' + theWiki[1] + '&begin=&end=&article=';
-	return generalNavLink({url:base+article.urlString(),
+	var url='https://xtools.wmflabs.org/articleinfo/' + 
+		encodeURI( pg.wiki.hostname ) + '/' +
+		article.urlString() +
+		'?uselang=' + mw.config.get('wgUserLanguage');
+	return generalNavLink({url:url,
 				title: tprintf('editorListHint', [article]),
 				newWin:l.newWin, text: l.text, noPopup:1});
 }
