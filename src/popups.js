@@ -1234,7 +1234,7 @@ function Downloader(url) {
 	*/
 	this.aborted = false;
 	/**
-	   HTTP method. See http://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html for possibilities.
+	   HTTP method. See https://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html for possibilities.
 	   @type String
 	*/
 	this.method='GET';
@@ -1394,7 +1394,7 @@ function abortAllDownloads() {
  * InstaView - a Mediawiki to HTML converter in JavaScript
  * Version 0.6.1
  * Copyright (C) Pedro Fayolle 2005-2006
- * http://en.wikipedia.org/wiki/User:Pilaf
+ * https://en.wikipedia.org/wiki/User:Pilaf
  * Distributed under the BSD license
  *
  * Changelog:
@@ -2398,7 +2398,7 @@ Title.prototype.toTalkPage=function() {
 	// In other words: return null if this ALREADY IS a talk page
 	// and return the corresponding talk page otherwise
 	//
-	// Per http://www.mediawiki.org/wiki/Manual:Namespace#Subject_and_talk_namespaces
+	// Per https://www.mediawiki.org/wiki/Manual:Namespace#Subject_and_talk_namespaces
 	// * All discussion namespaces have odd-integer indices
 	// * The discussion namespace index for a specific namespace with index n is n + 1
 	if (this.value === null) { return null; }
@@ -3484,7 +3484,7 @@ function retargetDab(newTarget, oldTarget, friendlyCurrentArticleName, titleToEd
 
 function listLinks(wikitext, oldTarget, titleToEdit) {
 	// mediawiki strips trailing spaces, so we do the same
-	// testcase: http://en.wikipedia.org/w/index.php?title=Radial&oldid=97365633
+	// testcase: https://en.wikipedia.org/w/index.php?title=Radial&oldid=97365633
 	var reg=RegExp('\\[\\[([^|]*?) *(\\||\\]\\])', 'gi');
 	var ret=[];
 	var splitted=wikitext.parenSplit(reg);
@@ -4379,7 +4379,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		/* The API is not available */
 		htmlGenerator=function(a,d){
 			return 'This function of navigation popups now requires a MediaWiki ' + 
-			'installation with the <a href="http://www.mediawiki.org/wiki/API">API</a> enabled.'; };
+			'installation with the <a href="https://www.mediawiki.org/wiki/API">API</a> enabled.'; };
 	}
 	var callback=function(d){
 		log( "callback of API functions was hit" );
@@ -5012,7 +5012,7 @@ function setRedirs() {
 
 function setInterwiki() {
 	if (pg.wiki.wikimedia) {
-		// From http://meta.wikimedia.org/wiki/List_of_Wikipedias
+		// From https://meta.wikimedia.org/wiki/List_of_Wikipedias
 		pg.wiki.interwiki='aa|ab|ace|af|ak|als|am|an|ang|ar|arc|arz|as|ast|av|ay|az|ba|bar|bat-smg|bcl|be|be-x-old|bg|bh|bi|bjn|bm|bn|bo|bpy|br|bs|bug|bxr|ca|cbk-zam|cdo|ce|ceb|ch|cho|chr|chy|ckb|co|cr|crh|cs|csb|cu|cv|cy|da|de|diq|dsb|dv|dz|ee|el|eml|en|eo|es|et|eu|ext|fa|ff|fi|fiu-vro|fj|fo|fr|frp|frr|fur|fy|ga|gag|gan|gd|gl|glk|gn|got|gu|gv|ha|hak|haw|he|hi|hif|ho|hr|hsb|ht|hu|hy|hz|ia|id|ie|ig|ii|ik|ilo|io|is|it|iu|ja|jbo|jv|ka|kaa|kab|kbd|kg|ki|kj|kk|kl|km|kn|ko|koi|kr|krc|ks|ksh|ku|kv|kw|ky|la|lad|lb|lbe|lg|li|lij|lmo|ln|lo|lt|ltg|lv|map-bms|mdf|mg|mh|mhr|mi|mk|ml|mn|mo|mr|mrj|ms|mt|mus|mwl|my|myv|mzn|na|nah|nap|nds|nds-nl|ne|new|ng|nl|nn|no|nov|nrm|nv|ny|oc|om|or|os|pa|pag|pam|pap|pcd|pdc|pfl|pi|pih|pl|pms|pnb|pnt|ps|pt|qu|rm|rmy|rn|ro|roa-rup|roa-tara|ru|rue|rw|sa|sah|sc|scn|sco|sd|se|sg|sh|si|simple|sk|sl|sm|sn|so|sq|sr|srn|ss|st|stq|su|sv|sw|szl|ta|te|tet|tg|th|ti|tk|tl|tn|to|tpi|tr|ts|tt|tum|tw|ty|udm|ug|uk|ur|uz|ve|vec|vi|vls|vo|wa|war|wo|wuu|xal|xh|yi|yo|za|zea|zh|zh-classical|zh-min-nan|zh-yue|zu';
 		pg.re.interwiki=RegExp('^'+pg.wiki.interwiki+':');
 	} else {
@@ -7298,7 +7298,7 @@ function globalSearchLink(l) {
 function googleLink(l) {
 	if(!saneLinkCheck(l)) return null;
 
-	var base='http://www.google.com/search?q=';
+	var base='https://www.google.com/search?q=';
 	var article=l.article.urlString({keepSpaces:true});
 
 	return generalNavLink({url:base + '%22' + article + '%22', newWin:l.newWin,
@@ -7559,7 +7559,7 @@ function setOptions() {
 //////////////////////////////////////////////////
 //
 // See instructions at
-// http://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups/Translation
+// https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups/Translation
 
 pg.string = {
 	/////////////////////////////////////
