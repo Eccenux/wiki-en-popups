@@ -7390,14 +7390,6 @@ function finishProcessHistory(edits, userName) {
 
 // check for cookies and existing value, else use default
 function defaultize(x) {
-	var val=null;
-	if (x!='popupCookies') {
-		defaultize('popupCookies');
-		if (pg.option.popupCookies && (val=Cookie.read(x))) {
-			pg.option[x]=val;
-			return;
-		}
-	}
 	if (pg.option[x]===null || typeof pg.option[x]=='undefined') {
 		if (typeof window[x] != 'undefined' ) pg.option[x]=window[x];
 		else pg.option[x]=pg.optionDefault[x];
@@ -7529,7 +7521,6 @@ function setOptions() {
 	newOption('popupRmDabLinkSummary',         popupString('defaultpopupRmDabLinkSummary') );
 //</NOLITE>
 	// misc
-	newOption('popupCookies',             false);
 	newOption('popupHistoryLimit',        50);
 //<NOLITE>
 	newOption('popupFilters',             [popupFilterStubDetect,     popupFilterDisambigDetect,
