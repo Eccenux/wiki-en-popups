@@ -975,18 +975,6 @@ pg.structures.shortmenus.popupTopLinks=function(x) {
 };
 pg.structures.shortmenus.popupRedirTopLinks=pg.structures.shortmenus.popupTopLinks;
 
-copyStructure('shortmenus', 'dabshortmenus');
-pg.structures.dabshortmenus.popupLayout=function () {
-	return ['popupError', 'popupImage', 'popupTopLinks', 'popupTitle', 'popupOtherLinks',
-		'popupRedir', ['popupWarnRedir', 'popupRedirTopLinks', 'popupRedirTitle', 'popupRedirData', 'popupRedirOtherLinks'],
-		'popupData', 'popupMiscTools', ['popupRedlink'], 'popupFixDab',
-		'popupPrePreviewSep', 'popupPreview', 'popupSecondPreview', 'popupPreviewMore', 'popupPostPreview'];
-};
-
-copyStructure('menus', 'dabmenus');
-pg.structures.dabmenus.popupLayout=pg.structures.dabshortmenus.popupLayout;
-
-
 //</NOLITE>
 pg.structures.lite={};
 pg.structures.lite.popupLayout=function () {
