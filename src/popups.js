@@ -2623,11 +2623,12 @@ function isValidImageName(str){ // extend as needed...
 }
 
 function isInStrippableNamespace(article) {
-	//I believe that this method means to return whether the given article is in a namspace without subpages. Meaning, it's broken.
-	return ( article.namespace() !== '' );
+	// Does the namespace allow subpages
+	// Note, would be better if we had access to wgNamespacesWithSubpages
+	return ( article.namespaceId() !== 0 );
 }
 
-function isInMainNamespace(article) { return !isInStrippableNamespace(article); }
+function isInMainNamespace(article) { return article.namespaceId() === 0; }
 
 function anchorContainsImage(a) {
 	// iterate over children of anchor a
@@ -6440,6 +6441,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'mainlink':
 		if (typeof this.text=='undefined') { this.text=this.article.toString().entify(); }
 		if (getValueOf('popupSimplifyMainLink') && isInStrippableNamespace(this.article)) {
+			// only show the /subpage part of the title text
 			var s=this.text.split('/'); this.text=s[s.length-1];
 			if (this.text==='' && s.length > 1) { this.text=s[s.length-2]; }
 		}
