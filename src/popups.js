@@ -264,30 +264,18 @@ function dealWithModifier(a,evt) {
 		// if the modifier is needed and not pressed, listen for it until
 		// we mouseout of this link.
 		restoreTitle(a);
-		var addHandler='addEventListener';
-		var rmHandler='removeEventListener';
-		var on='';
-		if (!document.addEventListener) {
-			addHandler='attachEvent';
-			rmHandler='detachEvent';
-			on='on';
-		}
-		if (!document[addHandler]) { // forget it
-			return;
-		}
-
 		a.modifierKeyHandler=modifierKeyHandler(a);
 
 		switch (action) {
 		case 'enable':
-			document[addHandler](on+'keydown', a.modifierKeyHandler, false);
-			a[addHandler](on+'mouseout', function() {
-					document[rmHandler](on+'keydown',
+			document.addEventListener('keydown', a.modifierKeyHandler, false);
+			a.addEventListener('mouseout', function() {
+					document.removeEventListener(on+'keydown',
 								a.modifierKeyHandler, false);
 				}, true);
 			break;
 		case 'disable':
-			document[addHandler](on+'keyup', a.modifierKeyHandler, false);
+			document.addEventListener('keyup', a.modifierKeyHandler, false);
 		}
 
 		return true;
