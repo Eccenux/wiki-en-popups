@@ -1040,7 +1040,7 @@ function setCheckbox(param, box) {
 
 function autoEdit() {
 	setupPopups( function () {
-		if (!mw.config.get('wgEnableAPI') || mw.util.getParamValue('autoimpl') !== popupString('autoedit_version') ) { return false; }
+		if (mw.util.getParamValue('autoimpl') !== popupString('autoedit_version') ) { return false; }
 		if (mw.util.getParamValue('autowatchlist') && mw.util.getParamValue('actoken')===autoClickToken()) {
 			pg.fn.modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
 		}
@@ -4321,12 +4321,6 @@ function loadAPIPreview(queryType, article, navpop) {
 		break;
 	}
 	pendingNavpopTask(navpop);
-	if( !mw.config.get('wgEnableAPI') ) {
-		/* The API is not available */
-		htmlGenerator=function(a,d){
-			return 'This function of navigation popups now requires a MediaWiki ' + 
-			'installation with the <a href="https://www.mediawiki.org/wiki/API">API</a> enabled.'; };
-	}
 	var callback=function(d){
 		log( "callback of API functions was hit" );
 		showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
@@ -4749,7 +4743,7 @@ function loadImage(image, navpop) {
 	if (typeof image.stripNamespace != 'function') { alert('loadImages bad'); }
 	// API call to retrieve image info.
 
-	if ( !getValueOf('popupImages') || !mw.config.get('wgEnableAPI') ) return;
+	if ( !getValueOf('popupImages') ) return;
 	if ( !isValidImageName(image) ) return false;
 	
 	var art=image.urlString();
@@ -6545,7 +6539,7 @@ function loadDiff(article, oldid, diff, navpop) {
 		getWiki(article, doneDiffOld, oldRev, navpop);
 
 		var tz = Cookie.read('popTz');
-		if ( mw.config.get('wgEnableAPI') && getValueOf('popupAdjustDiffDates') && tz === null) {
+		if ( getValueOf('popupAdjustDiffDates') && tz === null) {
 			pendingNavpopTask(navpop);
 			getPageWithCaching(pg.wiki.apiwikibase + '?format=json&action=query&meta=userinfo&uiprop=options',
 					   function(d) {
@@ -6778,11 +6772,6 @@ function wikiLink(l) {
 		break;
 	case 'raw&ctype=text/css': hint=popupString('rawHint'); break;
 	case 'revert':
-		if ( !mw.config.get('wgEnableAPI') ) {
-			alert( 'This function of navigation popups now requires a MediaWiki ' + 
-			'installation with the API enabled.');
-			break;
-		}
 		var p=parseParams(pg.current.link.href);
 		l.action='edit&autoclick=wpSave&actoken=' + autoClickToken() + '&autoimpl=' + popupString('autoedit_version') + '&autosummary=' + revertSummary(l.oldid, p.diff);
 		if (p.diff=='prev') {
@@ -7237,11 +7226,6 @@ function getHistoryInfo(wikipage, whatNext) {
 
 function getHistory(wikipage, onComplete) {
 	log('getHistory');
-	if( !mw.config.get('wgEnableAPI') ) {
-		alert( 'This function of navigation popups now requires a MediaWiki ' + 
-			'installation with the API enabled.');
-		return false;
-	}
 	var url = pg.wiki.apiwikibase + '?format=json&action=query&prop=revisions&titles=' +
 			new Title(wikipage).urlString() + '&rvlimit=' + getValueOf('popupHistoryLimit');
 	log('getHistory: url='+url);
