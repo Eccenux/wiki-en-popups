@@ -2875,17 +2875,11 @@ String.prototype.entify=function() {
 	return this.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;'/*+shy*/).split('"').join('&quot;');
 };
 
-function removeNulls(list) {
-	var ret=[];
-	for (var i=0; i<list.length; ++i) {
-		if (list[i]) {
-			ret.push(list[i]);
-		}
-	}
-	return ret;
-}
+// Array filter function
+function removeNulls(val) { return val !== null; }
+
 function joinPath(list) {
-	return removeNulls(list).join('/');
+	return list.filter(removeNulls).join('/');
 }
 
 
