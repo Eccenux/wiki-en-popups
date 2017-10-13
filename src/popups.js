@@ -3305,14 +3305,6 @@ String.prototype.entify=function() {
 	return this.split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;'/*+shy*/).split('"').join('&quot;');
 };
 
-function findThis(array, value) {
-	if (typeof array.length == 'undefined') { return null; }
-	for (var i=0; i<array.length; ++i) {
-		if (array[i]==value) { return i; }
-	}
-	return null;
-}
-
 function removeNulls(list) {
 	var ret=[];
 	for (var i=0; i<list.length; ++i) {
@@ -3605,9 +3597,9 @@ function fillEmptySpans2(args) { // if redir is present and true then redirTarge
 	var redirs=pg.misc.redirSpans;
 
 	for (var i=0; i<numspans; ++i) {
-		var f=findThis(redirs, spans[i]);
-		//log('redir='+redir+', f='+f+', spans[i]='+spans[i]);
-		if ( (f && !redir) || (!f && redir) ) {
+		var found = redirs && (redirs.indexOf( spans[i] ) !== -1);
+		//log('redir='+redir+', found='+found+', spans[i]='+spans[i]);
+		if ( (found && !redir) || (!found && redir) ) {
 			//log('skipping this set of the loop');
 			continue;
 		}
