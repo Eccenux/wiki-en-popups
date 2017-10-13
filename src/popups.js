@@ -228,24 +228,12 @@ function footnotePreview(x, navpop) {
 	setPopupHTML('<hr />' + x.innerHTML, 'popupPreview', navpop.idNumber);
 }
 
-// var modid=0;
-// if(!window.opera) { window.opera={postError: console.log}; }
-
 function modifierKeyHandler(a) {
 	return function(evt) {
-		//		opera.postError('modifierKeyHandler called' + (++modid));
-		//		opera.postError(''+evt + modid);
-		//		for (var i in evt) {
-		//			opera.postError('' + modid + ' ' + i + ' ' + evt[i]);
-		//		}
-		//		opera.postError(''+evt.ctrlKey + modid);
 		var mod=getValueOf('popupModifier');
 		if (!mod) { return true; }
 
 		if (!evt && window.event) {evt=window.event;}
-		//		opera.postError('And now....'+modid);
-		//		opera.postError(''+evt+modid);
-		//		opera.postError(''+evt.ctrlKey+modid);
 
 		var modPressed = modifierPressed(evt);
 		var action = getValueOf('popupModifierAction');
@@ -263,9 +251,6 @@ function modifierPressed(evt) {
 		if (!mod) { return false; }
 
 		if (!evt && window.event) {evt=window.event;}
-//		opera.postError('And now....'+modid);
-//		opera.postError(''+evt+modid);
-//		opera.postError(''+evt.ctrlKey+modid);
 
 		return ( evt && mod && evt[mod.toLowerCase() + 'Key'] );
 
