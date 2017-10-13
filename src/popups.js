@@ -168,21 +168,6 @@ function registerHooks(np) {
 		var setMaxWidth = function () {
 			np.mainDiv.style.maxWidth = popupMaxWidth + 'px';
 			np.maxWidth = popupMaxWidth;
-
-			try {
-				// hack for IE
-				// see http://www.svendtofte.com/code/max_width_in_ie/
-				// use setExpression as documented here on msdn: http://tinyurl dot com/dqljn
-	
-				if (np.mainDiv.style.setExpression) {
-					np.mainDiv.style.setExpression(
-						'width', 'document.body.clientWidth > ' +
-						popupMaxWidth + ' ? "' +popupMaxWidth + 'px": "auto"');
-				}
-			}
-			catch (errors) {
-				errlog( "Running on IE8 are we not?: " + errors );
-			}
 		};
 		np.addHook(setMaxWidth, 'unhide', 'before');
 	}
