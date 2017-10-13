@@ -2472,13 +2472,6 @@ Title.prototype.toUrl=function() {
 	return pg.wiki.titlebase + this.urlString();
 };
 
-
-function paramValue(param, url) {
-	var s=url.parenSplit(RegExp('[?&]' + literalizeRegex(param) + '=([^?&]*)'));
-	if (!url) { return null; }
-	return s[1] || null;
-}
-
 function parseParams(url) {
 	var specialDiff = pg.re.specialdiff.exec(url);
 	if (specialDiff)
@@ -2515,10 +2508,6 @@ function parseParams(url) {
 
 // all sorts of stuff here
 // FIXME almost everything needs to be rewritten
-
-function oldidFromAnchor(a) { return paramValue('oldid', a.href); }
-//function diffFromAnchor(a) { return paramValue('diff', a.href); }
-
 
 function wikiMarkupToAddressFragment (str) { // for images
 	var ret = safeDecodeURI(str);
