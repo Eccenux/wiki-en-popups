@@ -2265,10 +2265,6 @@ Title.prototype.fromURL=function(h) {
 	var splitted=h.split('?');
 	splitted[0]=splitted[0].split('&').join('%26');
 
-	if (pg.flag.linksLikeIE6) {
-		splitted[0]=encodeURI(decode_utf8(splitted[0]));
-	}
-
 	h=splitted.join('?');
 
 	var contribs=pg.re.contribs.exec(h);
@@ -2344,7 +2340,7 @@ Title.fromWikiText=function(txt) {
 };
 Title.prototype.fromWikiText=function(txt) {
 	// FIXME - testing needed
-	if (!pg.flag.linksLikeIE6) { txt=myDecodeURI(txt); }
+	txt=myDecodeURI(txt);
 	this.setUtf(txt);
 	return this;
 };
@@ -4358,9 +4354,6 @@ function loadAPIPreview(queryType, article, navpop) {
 		log( "callback of API functions was hit" );
 		showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
 	};
-	if (pg.flag.isIE) {
-		url = url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
-	}
 	var go = function(){
 		getPageWithCaching(url, callback, navpop);
 		return true;
@@ -4602,9 +4595,6 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 			var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=pg.fn.APIsharedImagePagePreviewHTML' +
 								'&requestid=' + navpop.idNumber +
 								'&action=query&prop=revisions&rvprop=content&titles=' + encart;
-			if (pg.flag.isIE) {
-				shared_url = shared_url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
-			}
 
 			ret = ret +'<hr />' + popupString( 'Image from Commons') +
 					': <a href="' + pg.wiki.commonsbase + '?title=' + encart + '">' +
@@ -4790,9 +4780,6 @@ function loadImage(image, navpop) {
 	var url=pg.wiki.apiwikibase + '?format=json&action=query';
 	url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + getValueOf('popupImageSizeLarge');
 	url += '&titles=' + art;
-	if (pg.flag.isIE) {
-		url = url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
-	}
 
 	pendingNavpopTask(navpop);
 	var callback=function(d){
@@ -6019,41 +6006,6 @@ function leadingInteger(s){
 	return null;
 }
 
-function setBrowserHacks() {
-	var useOriginal=false;
-	var webkitUnder420 = false;
-	// browser-specific hacks
-	if (typeof window.opera != 'undefined') {
-		//if (leadingInteger(opera.version()) < 9)
-		{ useOriginal=true; } // v9 beta still seems to have buggy css
-		setDefault('popupNavLinkSeparator', ' &#183; ');
-	} else if (navigator.appName=='Konqueror') {
-		setDefault('popupNavLinkSeparator', ' &bull; ');
-		pg.flag.isKonq=true;
-	} else if ( navigator.vendor && navigator.vendor.toLowerCase().indexOf('apple computer')===0) {
-		pg.flag.isSafari=true;
-		var webkit=+navigator.userAgent.replace(RegExp('^.*AppleWebKit[/](\\d+).*', 'i'), '$1');
-		if (webkit < 420) {
-			useOriginal=true;
-			webkitUnder420 = true;
-		}
-	} else if (navigator.appName.indexOf("Microsoft")!=-1) {
-		setDefault('popupNavLinkSeparator', ' &#183; ');
-		var ver=+navigator.userAgent.replace(RegExp('^.*MSIE (\\d+).*'), '$1');
-		pg.flag.isIE=true;
-		pg.flag.IEVersion=ver;
-	}
-	if (pg.flag.isIE && pg.flag.IEVersion < 8) {
-		useOriginal=true;
-	}
-	if ((pg.flag.isIE && pg.flag.IEVersion < 7) || pg.flag.isKonq || (pg.flag.isSafari && webkitUnder420)) {
-		pg.flag.linksLikeIE6=true;
-	}
-	if (useOriginal && pg.structures.original) {
-		setDefault('popupStructure','original');
-	}
-}
-
 // We need a callback since this might end up asynchronous because of
 // the mw.loader.using() call.
 function setupPopups( callback ) {
@@ -6082,7 +6034,6 @@ function setupPopups( callback ) {
 		setRedirs();
 
 		// other stuff
-		setBrowserHacks();
 		setMisc();
 		setupLivePreview();
 
@@ -7317,9 +7268,6 @@ function getHistory(wikipage, onComplete) {
 	var url = pg.wiki.apiwikibase + '?format=json&action=query&prop=revisions&titles=' +
 			new Title(wikipage).urlString() + '&rvlimit=' + getValueOf('popupHistoryLimit');
 	log('getHistory: url='+url);
-	if (pg.flag.isIE) {
-		url = url + '&*'; //to circumvent https://bugzilla.wikimedia.org/show_bug.cgi?id=28840
-	}
 	return startDownload(url, pg.idNumber+'history', onComplete);
 }
 
