@@ -3160,7 +3160,7 @@ function bit_rol(num, cnt)
 // i.e. 'abc'.split(/(b)/)) should return ['a','b','c'], not ['a','c']
 
 if (String('abc'.split(/(b)/))!='a,b,c') {
-	// broken String.split, e.g. konq, IE
+	// broken String.split, e.g. konq, IE < 10
 	String.prototype.parenSplit=function (re) {
 		re=nonGlobalRegex(re);
 		var s=this;
