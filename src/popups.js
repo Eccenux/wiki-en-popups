@@ -255,7 +255,7 @@ function dealWithModifier(a,evt) {
 		case 'enable':
 			document.addEventListener('keydown', a.modifierKeyHandler, false);
 			a.addEventListener('mouseout', function() {
-					document.removeEventListener(on+'keydown',
+					document.removeEventListener('keydown',
 								a.modifierKeyHandler, false);
 				}, true);
 			break;
