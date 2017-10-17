@@ -2069,7 +2069,7 @@ function popupFilterStubDetect(data, download, article)	 {
 }
 
 function popupFilterDisambigDetect(data, download, article) {
-	if (getValueOf('popupOnlyArticleDabStub') && article.namespace()) { return ''; }
+	if (!getValueOf('popupAllDabsStubs') && article.namespace()) { return ''; }
 	return (isDisambig(data, article)) ? popupString('disambig') : '';
 }
 
