@@ -6735,18 +6735,20 @@ function editCounterLink(l) {
 	var uN=l.article.userName();
 	var tool=getValueOf('popupEditCounterTool');
 	var url;
-	var soxredToolUrl='//tools.wmflabs.org/supercount/index.php?user=$1&project=$2.$3';
+	var defaultToolUrl='//tools.wmflabs.org/supercount/index.php?user=$1&project=$2.$3';
 
 	switch(tool) {
 	case 'custom':
 		url=simplePrintf(getValueOf('popupEditCounterUrl'), [ encodeURIComponent(uN), toolDbName() ]);
 		break;
-	case 'kate':
-	case 'interiot':
+	case 'soxred':  // no longer available
+	case 'kate':    // no longer available
+	case 'interiot':// no longer available
 		/* fall through */
+	case 'supercount':
 	default:
 		var theWiki=pg.wiki.hostname.split('.');
-		url=simplePrintf(soxredToolUrl, [ encodeURIComponent(uN), theWiki[0], theWiki[1] ]);
+		url=simplePrintf(defaultToolUrl, [ encodeURIComponent(uN), theWiki[0], theWiki[1] ]);
 	}
 	return generalNavLink({url:url, title: tprintf('editCounterLinkHint', [uN]),
 				newWin:l.newWin, text: l.text, noPopup:1});
@@ -6945,7 +6947,7 @@ function setOptions() {
 	newOption('popupNavLinks',          true);
 	newOption('popupNavLinkSeparator',  ' &sdot; ');
 	newOption('popupLastEditLink',      true);
-	newOption('popupEditCounterTool',   'soxred');
+	newOption('popupEditCounterTool',   'supercount');
 	newOption('popupEditCounterUrl',    '');
 	newOption('popupExtraUserMenu',     '');
 //</NOLITE>
