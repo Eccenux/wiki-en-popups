@@ -3864,7 +3864,7 @@ function loadAPIPreview(queryType, article, navpop) {
 	var usernameart = '';
 	switch (queryType) {
 	case 'history':
-		url += 'meta=userinfo&uiprop=options&titles=' + art + '&prop=revisions&rvlimit=' +
+		url += 'titles=' + art + '&prop=revisions&rvlimit=' +
 			getValueOf('popupHistoryPreviewLimit');
 		htmlGenerator=APIhistoryPreviewHTML;
 		break;
@@ -3884,7 +3884,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		break;
 	case 'contribs':
 		usernameart = encodeURIComponent( new Title( article ).userName() );
-		url += 'list=usercontribs&meta=userinfo&uiprop=options&ucuser=' + usernameart +
+		url += 'list=usercontribs&ucuser=' + usernameart +
 			'&uclimit=' + getValueOf('popupContribsPreviewLimit');
 		htmlGenerator=APIcontribsPreviewHTML;
 		break;
@@ -3923,8 +3923,10 @@ function linkList(list) {
 	return buf.join(', ');
 }
 
-function getTimeOffset(tz) {
-	if( tz ) {
+function getTimeOffset() {
+	var tz = mw.user.options.get('timecorrection');
+
+	if(tz) {
 		if( tz.indexOf('|') > -1 ) {
 			// New format
 			return parseInt(tz.split('|')[1],10);
@@ -4271,17 +4273,14 @@ function APIcontribsPreviewHTML(article, download, navpop) {
 function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
 	try {
 		var jsobj=getJsObj(download.data);
-		var tz=jsobj.query.userinfo.options.timecorrection;
 		var edits = [];
 		if( reallyContribs ) {
 			edits=jsobj.query.usercontribs;
 		} else {
 			edits=anyChild(jsobj.query.pages).revisions;
 		}
-		var timeOffset = getTimeOffset(tz);
-		Cookie.create('popTz', timeOffset, 1);
 
-		var ret=editPreviewTable(article, edits, reallyContribs, timeOffset);
+		var ret=editPreviewTable(article, edits, reallyContribs, getTimeOffset());
 		return ret;
 	} catch (someError) {
 		return 'History preview failed :-(';
@@ -5567,7 +5566,7 @@ function setupPopups( callback ) {
 	}
 	// These dependencies are also enforced from the gadget,
 	// but not everyone loads this as a gadget, so double check
-	mw.loader.using( ['mediawiki.util', 'mediawiki.user'] ).then( function() {
+	mw.loader.using( ['mediawiki.util', 'mediawiki.user', 'user.options'] ).then( function() {
 		// NB translatable strings should be set up first (strings.js)
 		// basics
 		setupDebugging();
@@ -6117,31 +6116,10 @@ function loadDiff(article, oldid, diff, navpop) {
 		pendingNavpopTask(navpop);
 		getWiki(article, doneDiffOld, oldRev, navpop);
 
-		var tz = Cookie.read('popTz');
-		if ( getValueOf('popupAdjustDiffDates') && tz === null) {
-			pendingNavpopTask(navpop);
-			getPageWithCaching(pg.wiki.apiwikibase + '?format=json&action=query&meta=userinfo&uiprop=options',
-					   function(d) {
-						   completedNavpopTask(navpop);
-						   setTimecorrectionCookie(d);
-						   if (diffDownloadsComplete(navpop)) { insertDiff(navpop); }
-					   },  navpop);
-		}
 		return true; // remove hook once run
 	};
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
 	else { navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS'); }
-}
-
-function setTimecorrectionCookie(d) {
-	try {
-		var jsobj=getJsObj(d.data);
-		var tz=jsobj.query.userinfo.options.timecorrection;
-		Cookie.create( 'popTz', getTimeOffset(tz), 1);
-	} catch (someError) {
-		logerr( 'setTimecorretion failed' );
-		return;
-	}
 }
 
 function doneDiff(download, isOld) {
@@ -6155,7 +6133,6 @@ function doneDiff(download, isOld) {
 }
 
 function diffDownloadsComplete(navpop) {
-	if ( Cookie.read('popTz')===null) { return false; }
 	return navpop.diffData.Old && navpop.diffData.New;
 }
 
@@ -6286,15 +6263,8 @@ function diffDatesTableRow( dl, label ) {
 	} else {
 		var datePrint=getValueOf('popupDiffDatePrinter');
 		if (typeof dl.lastModified[datePrint] == 'function') {
-			if (getValueOf('popupAdjustDiffDates')) {
-				var off = Cookie.read('popTz');
-				if (off) {
-					var d2 = adjustDate(dl.lastModified, off);
-					txt = dayFormat(d2, true) + ' ' + timeFormat(d2, true);
-				}
-			} else {
-				txt = dl.lastModified[datePrint]();
-			}
+			var d2 = adjustDate(dl.lastModified, getTimeOffset());
+			txt = dayFormat(d2, true) + ' ' + timeFormat(d2, true);
 		} else {
 			txt = tprintf('Invalid %s %s', ['popupDiffDatePrinter', datePrint]);
 		}
@@ -6915,7 +6885,6 @@ function setOptions() {
 	newOption('popupLazyDownloads',       true);
 	newOption('popupAllDabsStubs',        false);
 	newOption('popupDebugging',           false);
-	newOption('popupAdjustDiffDates',     true);
 	newOption('popupActiveNavlinks',      true);
 	newOption('popupModifier',            false); // ctrl, shift, alt or meta
 	newOption('popupModifierAction',      'enable'); // or 'disable'
@@ -7322,6 +7291,10 @@ else
 		}
 
 		setupPopups( doIt );
+	}
+	// We no longer use cookies for this, so let's clear them
+	if( Cookie.read('popTz') ) {
+		Cookie.erase('popTz');
 	}
 
 	// This hook is also fired after page load.
