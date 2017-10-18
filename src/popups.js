@@ -4535,8 +4535,7 @@ function nsRe(namespaceId) {
 	var imageNamespaceVariants = [];
 	jQuery.each(mw.config.get('wgNamespaceIds'), function(_localizedNamespaceLc, _namespaceId) {
 		if (_namespaceId!=namespaceId) return;
-		//todo: escape regexp fragments!
-		_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);
+		_localizedNamespaceLc = mw.RegExp.escape(upcaseFirst(_localizedNamespaceLc));
 		imageNamespaceVariants.push(_localizedNamespaceLc.split(' ').join('[ _]'));
 		imageNamespaceVariants.push(encodeURI(_localizedNamespaceLc));
 	});
@@ -5479,8 +5478,8 @@ function setRegexps() {
 	setMainRegex();
 	var sp=nsRe(pg.nsSpecialId);
 	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9]|^#$)') ;
-	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)(.*)') ;
-	pg.re.email	    =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'	 + '(&target=|/|/(?:' + mw.config.get('wgFormattedNamespaces')[pg.nsUserId]+':)?)(.*)') ;
+	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + nsRe(pg.nsUserId)+':)(.*)') ;
+	pg.re.email	    =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'	 + '(&target=|/|/(?:' + nsRe(pg.nsUserId)+':)?)(.*)') ;
 	pg.re.backlinks =RegExp('(title=|/)'  + sp + '(?:%3A|:)WhatLinksHere' + '(&target=|/)([^&]*)');
 	pg.re.specialdiff=RegExp('/'          + sp + '(?:%3A|:)Diff/([^?#]*)');
 
@@ -5566,7 +5565,7 @@ function setupPopups( callback ) {
 	}
 	// These dependencies are also enforced from the gadget,
 	// but not everyone loads this as a gadget, so double check
-	mw.loader.using( ['mediawiki.util', 'mediawiki.user', 'user.options'] ).then( function() {
+	mw.loader.using( ['mediawiki.util', 'mediawiki.user', 'user.options', 'mediawiki.RegExp'] ).then( function() {
 		// NB translatable strings should be set up first (strings.js)
 		// basics
 		setupDebugging();
