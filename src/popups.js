@@ -6977,7 +6977,6 @@ function setOptions() {
 	// edit summaries. God, these are ugly.
 	newOption('popupFixDabsSummary',           popupString('defaultpopupFixDabsSummary') );
 	newOption('popupExtendedRevertSummary',    popupString('defaultpopupExtendedRevertSummary') );
-	newOption('popupTimeOffset',               null);
 	newOption('popupRevertSummary',            popupString('defaultpopupRevertSummary') );
 	newOption('popupRevertToPreviousSummary',  popupString('defaultpopupRevertToPreviousSummary') );
 	newOption('popupQueriedRevertSummary',            popupString('defaultpopupQueriedRevertSummary') );
