@@ -4535,9 +4535,9 @@ function nsRe(namespaceId) {
 	var imageNamespaceVariants = [];
 	jQuery.each(mw.config.get('wgNamespaceIds'), function(_localizedNamespaceLc, _namespaceId) {
 		if (_namespaceId!=namespaceId) return;
-		_localizedNamespaceLc = mw.RegExp.escape(upcaseFirst(_localizedNamespaceLc));
-		imageNamespaceVariants.push(_localizedNamespaceLc.split(' ').join('[ _]'));
-		imageNamespaceVariants.push(encodeURI(_localizedNamespaceLc));
+		_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);
+		imageNamespaceVariants.push(mw.RegExp.escape(_localizedNamespaceLc).split(' ').join('[ _]'));
+		imageNamespaceVariants.push(mw.RegExp.escape(encodeURI(_localizedNamespaceLc)));
 	});
 
 	return '(?:' + imageNamespaceVariants.join('|') + ')';
