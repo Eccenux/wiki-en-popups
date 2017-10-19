@@ -905,7 +905,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	s.push('<hr />' + contribs + '<<userlog|shortcut=L|user log>>');
 	s.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
 	s.push('if(admin){<menurow><<unblock|unblockShort>>|<<block|shortcut=b|block user>></menurow>}');
-	s.push('<<blocklog|shortcut=B|block log>>' + getValueOf('popupExtraUserMenu'));
+	s.push('<<blocklog|shortcut=B|block log>>');
 	s.push('</menu>'  + enddiv + '}');
 
 	// popups menu starts here
@@ -6917,7 +6917,6 @@ function setOptions() {
 	newOption('popupLastEditLink',      true);
 	newOption('popupEditCounterTool',   'supercount');
 	newOption('popupEditCounterUrl',    '');
-	newOption('popupExtraUserMenu',     '');
 //</NOLITE>
 
 	// previews etc
