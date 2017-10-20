@@ -1222,6 +1222,7 @@ Downloader.prototype.getData = function () {if (!this.http) { return null; } ret
 Downloader.prototype.setTarget = function () {
 	if (!this.http) { return null; }
 	this.http.open(this.method, this.url, this.async);
+	this.http.setRequestHeader( 'Api-User-Agent', 'Navigation popups/1.0 (' + mw.config.get( 'wgServerName' ) +')' );
 };
 /** Gets the state of the download. */
 Downloader.prototype.getReadyState=function () {if (!this.http) { return null; } return this.http.readyState;};
