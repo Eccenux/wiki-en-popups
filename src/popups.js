@@ -3868,7 +3868,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		if (article.oldid) {
 			url += 'revids=' + article.oldid;
 		} else {
-			url += 'titles=' + art ;
+			url += 'titles=' + article.removeAnchor().urlString ;
 		}
 		url += '&prop=revisions|pageprops|info|images|categories&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max&formatversion=2';
 		htmlGenerator=APIrevisionPreviewHTML;
