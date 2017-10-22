@@ -37,23 +37,12 @@ var pg = {
 	fn: {},               // functions
 	endoflist: null
 };
-var pop = {	              // wrap various functions in here
-	init: {},
-	util: {},
-	endoflist: null
-};
 /* Bail if the gadget/script is being loaded twice */
 if( window.pg ) {
 	return;
 }
 /* Export to global context */
 window.pg = pg;
-
-function popupsReady() {
-	if (!pg.flag) { return false; }
-	if (!pg.flag.finishedLoading) { return false; }
-	return true;
-}
 
 /// Local Variables: ///
 /// mode:c ///
