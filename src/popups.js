@@ -885,7 +885,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	s.push('<hr />' + contribs + '<<userlog|shortcut=L|user log>>');
 	s.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
 	s.push('if(admin){<menurow><<unblock|unblockShort>>|<<block|shortcut=b|block user>></menurow>}');
-	s.push('<<blocklog|shortcut=B|block log>>');
+	s.push('<<blocklog|shortcut=B|block log>>' + getValueOf('popupExtraUserMenu'));
 	s.push('</menu>'  + enddiv + '}');
 
 	// popups menu starts here
@@ -4529,9 +4529,9 @@ function nsRe(namespaceId) {
 	var imageNamespaceVariants = [];
 	jQuery.each(mw.config.get('wgNamespaceIds'), function(_localizedNamespaceLc, _namespaceId) {
 		if (_namespaceId!=namespaceId) return;
-		_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);
-		imageNamespaceVariants.push(mw.RegExp.escape(_localizedNamespaceLc).split(' ').join('[ _]'));
-		imageNamespaceVariants.push(mw.RegExp.escape(encodeURI(_localizedNamespaceLc)));
+		_localizedNamespaceLc = mw.RegExp.escape(upcaseFirst(_localizedNamespaceLc));
+		imageNamespaceVariants.push(_localizedNamespaceLc.split(' ').join('[ _]'));
+		imageNamespaceVariants.push(encodeURI(_localizedNamespaceLc));
 	});
 
 	return '(?:' + imageNamespaceVariants.join('|') + ')';
@@ -6125,7 +6125,7 @@ function loadDiff(article, oldid, diff, navpop) {
 			}
 		
 		api.get( params ).then( function( data ) {
-			navpop.diffData.old.revid = data.compare.fromrevid,
+			navpop.diffData.old.revid = data.compare.fromrevid;
 			navpop.diffData.new.revid = data.compare.torevid;
 			var go = function() {
 				pendingNavpopTask(navpop);
@@ -6943,6 +6943,7 @@ function setOptions() {
 	newOption('popupLastEditLink',      true);
 	newOption('popupEditCounterTool',   'supercount');
 	newOption('popupEditCounterUrl',    '');
+	newOption('popupExtraUserMenu',     '');
 //</NOLITE>
 
 	// previews etc
