@@ -37,12 +37,23 @@ var pg = {
 	fn: {},               // functions
 	endoflist: null
 };
+var pop = {	              // wrap various functions in here
+	init: {},
+	util: {},
+	endoflist: null
+};
 /* Bail if the gadget/script is being loaded twice */
 if( window.pg ) {
 	return;
 }
 /* Export to global context */
 window.pg = pg;
+
+function popupsReady() {
+	if (!pg.flag) { return false; }
+	if (!pg.flag.finishedLoading) { return false; }
+	return true;
+}
 
 /// Local Variables: ///
 /// mode:c ///
@@ -421,9 +432,16 @@ function startArticlePreview(article, oldid, navpop) {
 }
 
 function loadPreview(article, oldid, navpop) {
+	pendingNavpopTask(navpop);
 	if (!navpop.redir) { navpop.originalArticle=article; }
-	article.oldid = oldid;
-	loadAPIPreview('revision', article, navpop);
+	if (!navpop.visible && getValueOf('popupLazyDownloads')) {
+		var id=(navpop.redir) ? 'DOWNLOAD_PREVIEW_REDIR_HOOK' : 'DOWNLOAD_PREVIEW_HOOK';
+		navpop.addHook(function() {
+				getWiki(article, insertPreview, oldid, navpop);
+				return true; }, 'unhide', 'before', id);
+	} else {
+		getWiki(article, insertPreview, oldid, navpop);
+	}
 }
 
 function loadPreviewFromRedir(redirMatch, navpop) {
@@ -449,6 +467,7 @@ function insertPreview(download) {
 
 	var redirMatch = pg.re.redirect.exec(download.data);
 	if (download.owner.redir === 0 && redirMatch) {
+		completedNavpopTask(download.owner);
 		loadPreviewFromRedir(redirMatch, download.owner);
 		return;
 	}
@@ -466,6 +485,7 @@ function insertPreviewNow(download) {
 	if (!download.owner) { return; }
 	var wikiText=download.data;
 	var navpop=download.owner;
+	completedNavpopTask(navpop);
 	var art=navpop.redirTarget || navpop.originalArticle;
 
 //<NOLITE>
@@ -885,7 +905,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	s.push('<hr />' + contribs + '<<userlog|shortcut=L|user log>>');
 	s.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
 	s.push('if(admin){<menurow><<unblock|unblockShort>>|<<block|shortcut=b|block user>></menurow>}');
-	s.push('<<blocklog|shortcut=B|block log>>' + getValueOf('popupExtraUserMenu'));
+	s.push('<<blocklog|shortcut=B|block log>>');
 	s.push('</menu>'  + enddiv + '}');
 
 	// popups menu starts here
@@ -2622,12 +2642,31 @@ var Cookie= {
 
 // Schematic for a getWiki call
 //
-//             getPageWithCaching
+//   getWiki->-getPageWithCaching
 //					|
 //	   false		|		  true
 // getPage<-[findPictureInCache]->-onComplete(a fake download)
 //   \.
 //	 (async)->addPageToCache(download)->-onComplete(download)
+
+
+/** @todo {document}
+	@param {Title} article
+	@param {Function} onComplete
+	@param {integer} oldid
+	@param {Navapopup} owner
+*/
+function getWiki(article, onComplete, oldid, owner) {
+	// set ctype=text/css to get around opera gzip bug
+	var url = pg.wiki.titlebase;
+	if (article.namespaceId() >= 0)
+		url += article.removeAnchor().urlString();
+	if (oldid || oldid === 0 || oldid==='0')
+		url += '&oldid='+oldid;
+	url += '&action=raw';
+
+	getPageWithCaching(url, onComplete, owner);
+}
 
 // check cache to see if page exists
 
@@ -2764,11 +2803,7 @@ function getJsObj(json) {
 		var json_ret = JSON.parse(json);
 		if( json_ret.warnings ) {
 			for( var w=0; w < json_ret.warnings.length; w++ ) {
-				if( json_ret.warnings[w]['*'] ) {
-					log( json_ret.warnings[w]['*'] );
-				} else {
-					log( json_ret.warnings[w]['warnings'] );
-				}
+				log( json_ret.warnings[w]['*'] );
 			}
 		} else if ( json_ret.error ) {
 			errlog( json_ret.error.code + ': ' + json_ret.error.info );
@@ -3864,15 +3899,6 @@ function loadAPIPreview(queryType, article, navpop) {
 		url += 'list=backlinks&rawcontinue=&bltitle=' + art;
 		htmlGenerator=APIbacklinksPreviewHTML;
 		break;
-	case 'revision':
-		if (article.oldid) {
-			url += 'revids=' + article.oldid;
-		} else {
-			url += 'titles=' + art ;
-		}
-		url += '&prop=revisions|pageprops|info|images|categories&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max&formatversion=2';
-		htmlGenerator=APIrevisionPreviewHTML;
-		break;
 	}
 	pendingNavpopTask(navpop);
 	var callback=function(d){
@@ -3883,7 +3909,6 @@ function loadAPIPreview(queryType, article, navpop) {
 		getPageWithCaching(url, callback, navpop);
 		return true;
 	};
-
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
 	else { navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_'+queryType+'_QUERY_DATA'); }
 }
@@ -4048,32 +4073,14 @@ function timeFormat(editDate, utc) {
 function showAPIPreview(queryType, html, id, navpop, download) {
 	// DJ: done
 	var target='popupPreview';
-	completedNavpopTask(navpop);
-
 	switch (queryType) {
-		case 'imagelinks':
-		case 'category':
-		case 'userinfo':
-			target='popupPostPreview'; break;
-		case 'revision':
-			insertPreview(download);
-			return;
+	case 'imagelinks':
+	case 'category':
+	case 'userinfo':
+		target='popupPostPreview'; break;
 	}
 	setPopupTipsAndHTML(html, target, id);
-}
-
-function APIrevisionPreviewHTML(article, download) {
-	try{
-		var jsObj=getJsObj(download.data);
-		var page=anyChild(jsObj.query.pages);
-		var content=(page && page.revisions ) ? page.revisions[0]['content'] : null;
-		if( content ) 
-		{
-			download.data = content;
-		}
-	} catch(someError) {
-		return 'Revision preview failed :(';
-	}
+	completedNavpopTask(navpop);
 }
 
 function APIbacklinksPreviewHTML(article, download, navpop) {
@@ -4529,9 +4536,9 @@ function nsRe(namespaceId) {
 	var imageNamespaceVariants = [];
 	jQuery.each(mw.config.get('wgNamespaceIds'), function(_localizedNamespaceLc, _namespaceId) {
 		if (_namespaceId!=namespaceId) return;
-		_localizedNamespaceLc = mw.RegExp.escape(upcaseFirst(_localizedNamespaceLc));
-		imageNamespaceVariants.push(_localizedNamespaceLc.split(' ').join('[ _]'));
-		imageNamespaceVariants.push(encodeURI(_localizedNamespaceLc));
+		_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);
+		imageNamespaceVariants.push(mw.RegExp.escape(_localizedNamespaceLc).split(' ').join('[ _]'));
+		imageNamespaceVariants.push(mw.RegExp.escape(encodeURI(_localizedNamespaceLc)));
 	});
 
 	return '(?:' + imageNamespaceVariants.join('|') + ')';
@@ -6073,102 +6080,64 @@ function addPopupShortcut(html, key) {
 // ENDFILE: shortcutkeys.js
 // STARTFILE: diffpreview.js
 //<NOLITE>
-//lets jump through hoops to find the rev ids we need to retrieve
 function loadDiff(article, oldid, diff, navpop) {
-	navpop.diffData={ old: {}, 'new': {} };
-	mw.loader.using( 'mediawiki.api' ).then( function() {
-		var api = new mw.Api( {
-		    ajax: {
-		        headers: { 'Api-User-Agent': 'Example/1.0' }
-		    }
-		} );
-		var params = {
-			action: 'compare',
-			prop: 'ids|title'
-		};
-		if(article.title){
-			params.fromtitle = article.title;
+	navpop.diffData={};
+	var oldRev, newRev;
+	switch (diff) {
+	case 'cur':
+		switch ( oldid ) {
+		case null:
+		case '':
+		case 'prev':
+			// eg newmessages diff link
+			oldRev='0&direction=prev';
+			newRev=0;
+			break;
+		default:
+			oldRev = oldid;
+			newRev = ( oldid || 0 ) + '&direction=cur';
 		}
-		
-		switch (diff) {
-			case 'cur':
-				switch ( oldid ) {
-				case null:
-				case '':
-				case 'prev':
-					// this can only work if we have the title
-					// cur -> prev
-					params.torelative = 'prev';
-					break;
-				default:
-					params.fromrev = oldid;
-					params.torelative = 'cur';
-					break;
-				}
-				break;
-			case 'prev':
-				if( oldid ) {
-					params.fromrev = oldid;
-				} else {
-					params.fromtitle;
-				}
-				params.torelative = 'prev';
-				break;
-			case 'next':
-				params.fromrev = oldid || 0;
-				params.torelative = 'next';
-				break;
-			default:
-				params.fromrev = oldid || 0;
-				params.torev = diff || 0;
-				break;
-			}
-		
-		api.get( params ).then( function( data ) {
-			navpop.diffData.old.revid = data.compare.fromrevid;
-			navpop.diffData.new.revid = data.compare.torevid;
-			var go = function() {
-				pendingNavpopTask(navpop);
-				var url=pg.wiki.apiwikibase + '?format=json&action=query&';
-	
-				url += 'revids=' + navpop.diffData.old.revid + '|' + navpop.diffData.new.revid;
-				url += '&prop=revisions&rvprop=ids|timestamp|content&formatversion=2'
-			
-				getPageWithCaching(url, doneDiff, navpop);
-		
-				return true; // remove hook once run
-			};
-			if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
-			else { navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS'); }
-		} );
-	} );
+		break;
+	case 'prev':
+		oldRev = ( oldid || 0 ) + '&direction=prev'; newRev = oldid; break;
+	case 'next':
+		oldRev = oldid; newRev = oldid + '&direction=next';
+		break;
+	default:
+		oldRev = oldid || 0; newRev = diff || 0; break;
+	}
+	oldRev = oldRev || 0;
+	newRev = newRev || 0;
+
+	var go = function() {
+		pendingNavpopTask(navpop);
+		getWiki(article, doneDiffNew, newRev, navpop);
+
+		pendingNavpopTask(navpop);
+		getWiki(article, doneDiffOld, oldRev, navpop);
+
+		return true; // remove hook once run
+	};
+	if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
+	else { navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS'); }
 }
 
-function doneDiff(download) {
+function doneDiff(download, isOld) {
 	if (!download.owner || !download.owner.diffData) { return; }
 	var navpop=download.owner;
-	completedNavpopTask(navpop);
-	
-	var pages, revisions=[];
-	try{
-		// Process the downloads
-		pages = getJsObj(download.data).query.pages;
-		for(var i=0; i < pages.length; i++ ) {
-			revisions = revisions.concat(pages[i].revisions);
-		}
-		for(i=0; i< revisions.length; i++){
-			if(revisions[i].revid == navpop.diffData.old.revid) {
-				navpop.diffData.old.revision = revisions[i];
-			} else if (revisions[i].revid == navpop.diffData.new.revid) {
-				navpop.diffData.new.revision = revisions[i];
-			}
-		}
-	} catch(someError) {
-		errlog( 'Could not get diff' );
-	}
-	
-	insertDiff(navpop);
+	var label= (isOld) ? 'Old' : 'New';
+	var otherLabel=(isOld) ? 'New' : 'Old';
+	navpop.diffData[label]=download;
+	completedNavpopTask(download.owner);
+	if (diffDownloadsComplete(navpop)) { insertDiff(navpop); }
 }
+
+function diffDownloadsComplete(navpop) {
+	return navpop.diffData.Old && navpop.diffData.New;
+}
+
+function doneDiffNew(download) { doneDiff(download, false); }
+function doneDiffOld(download) { doneDiff(download, true);  }
 
 function rmBoringLines(a,b,context) {
 
@@ -6244,8 +6213,8 @@ function stripOuterCommonLines(a,b,context) {
 function insertDiff(navpop) {
 	// for speed reasons, we first do a line-based diff, discard stuff that seems boring, then do a word-based diff
 	// FIXME: sometimes this gives misleading diffs as distant chunks are squashed together
-	var oldlines = navpop.diffData.old.revision.content.split('\n');
-	var newlines = navpop.diffData.new.revision.content.split('\n');
+	var oldlines=navpop.diffData.Old.data.split('\n');
+	var newlines=navpop.diffData.New.data.split('\n');
 	var inner=stripOuterCommonLines(oldlines,newlines,getValueOf('popupDiffContextLines'));
 	oldlines=inner.a; newlines=inner.b;
 	var truncated=false;
@@ -6266,7 +6235,7 @@ function insertDiff(navpop) {
 	var simpleSplit = !String.prototype.parenSplit.isNative;
 	var html='<hr />';
 	if (getValueOf('popupDiffDates')) {
-		html += diffDatesTable(navpop);
+		html += diffDatesTable(navpop.diffData.Old, navpop.diffData.New);
 		html += '<hr />';
 	}
 	html += shortenDiffString(
@@ -6277,24 +6246,30 @@ function insertDiff(navpop) {
 				'popupPreview', navpop.idNumber);
 }
 
-function diffDatesTable( navpop ) {
+function diffDatesTable( oldDl, newDl ) {
 	var html='<table class="popup_diff_dates">';
-	html += diffDatesTableRow( navpop.diffData.new.revision, tprintf('New revision'));
-	html += diffDatesTableRow( navpop.diffData.old.revision, tprintf('Old revision'));
+	html += diffDatesTableRow( newDl, tprintf('New revision'));
+	html += diffDatesTableRow( oldDl, tprintf('Old revision'));
 	html += '</table>';
 	return html;
 }
-function diffDatesTableRow( revision, label ) {
+function diffDatesTableRow( dl, label ) {
 	var txt='';
-	var lastModifiedDate = new Date(revision.timestamp);
-	var datePrint=getValueOf('popupDiffDatePrinter');
-	if (typeof lastModifiedDate[datePrint] == 'function') {
-		var d2 = adjustDate(lastModifiedDate, getTimeOffset());
-		txt = dayFormat(d2, true) + ' ' + timeFormat(d2, true);
+	if (!dl) {
+		txt=popupString('Something went wrong :-(');
+	} else if (!dl.lastModified) {
+		txt= (/^\s*$/.test(dl.data)) ?
+			popupString('Empty revision, maybe non-existent') : popupString('Unknown date');
 	} else {
-		txt = tprintf('Invalid %s %s', ['popupDiffDatePrinter', datePrint]);
+		var datePrint=getValueOf('popupDiffDatePrinter');
+		if (typeof dl.lastModified[datePrint] == 'function') {
+			var d2 = adjustDate(dl.lastModified, getTimeOffset());
+			txt = dayFormat(d2, true) + ' ' + timeFormat(d2, true);
+		} else {
+			txt = tprintf('Invalid %s %s', ['popupDiffDatePrinter', datePrint]);
+		}
 	}
-	var revlink = generalLink({url: mw.config.get('wgScript') + '?oldid='+revision.revid,
+	var revlink = generalLink({url: dl.url.replace(/&.*?(oldid=[0-9]+(?:&direction=[^&]*)?).*/, '&$1'),
 				   text: label, title: label});
 	return simplePrintf('<tr><td>%s</td><td>%s</td></tr>', [ revlink, txt ]);
 }
@@ -6943,7 +6918,6 @@ function setOptions() {
 	newOption('popupLastEditLink',      true);
 	newOption('popupEditCounterTool',   'supercount');
 	newOption('popupEditCounterUrl',    '');
-	newOption('popupExtraUserMenu',     '');
 //</NOLITE>
 
 	// previews etc
