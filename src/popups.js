@@ -4066,6 +4066,11 @@ function APIrevisionPreviewHTML(article, download) {
 	try{
 		var jsObj=getJsObj(download.data);
 		var page=anyChild(jsObj.query.pages);
+		if( page.missing ) {
+			// TODO we need to fix this proper later on
+			download.owner = null;
+			return;
+		}
 		var content=(page && page.revisions ) ? page.revisions[0]['content'] : null;
 		if( content ) 
 		{
