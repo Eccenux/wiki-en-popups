@@ -3912,6 +3912,7 @@ function APIrevisionPreviewHTML(article, download) {
 		if( content ) 
 		{
 			download.data = content;
+			download.lastModified = new Date(page.revisions[0].timestamp);
 		}
 	} catch(someError) {
 		return 'Revision preview failed :(';
