@@ -13,6 +13,12 @@
 // **                      test: مدیا מיוחד Мэдыя                      **
 // **                                                                  **
 // **********************************************************************
+/* eslint-env browser */
+/* global $, jQuery, mw, window */
+
+// Fix later
+/* global log, errlog, popupStrings, wikEdUseWikEd, WikEdUpdateFrame */
+/* eslint no-mixed-spaces-and-tabs: 0, no-empty: 0 */
 
 $(function () {
 //////////////////////////////////////////////////
@@ -82,7 +88,7 @@ function defaultPopupsContainer() {
 function setupTooltipsLoop(anchors,begin,howmany,sleep, remove, popData) {
 	log(simplePrintf('setupTooltipsLoop(%s,%s,%s,%s,%s)', arguments));
 	var finish=begin+howmany;
-	var loopend = min(finish, anchors.length);
+	var loopend = Math.min(finish, anchors.length);
 	var j=loopend - begin;
 	log ('setupTooltips: anchors.length=' + anchors.length + ', begin=' + begin +
 		 ', howmany=' + howmany + ', loopend=' + loopend + ', remove=' + remove);
@@ -115,7 +121,7 @@ function rmTocTooltips() {
 	if (toc) {
 		var tocLinks=toc.getElementsByTagName('A');
 		var tocLen = tocLinks.length;
-		for (j=0; j<tocLen; ++j) {
+		for (var j=0; j<tocLen; ++j) {
 			removeTooltip(tocLinks[j], true);
 		}
 	}
@@ -209,7 +215,8 @@ function modifierKeyHandler(a) {
 
 		if (!evt && window.event) {evt=window.event;}
 
-		var modPressed = modifierPressed(evt);
+		// FIXME
+//		var modPressed = modifierPressed(evt);
 		var action = getValueOf('popupModifierAction');
 
 		// FIXME: probable bug - modifierPressed should be modPressed below?
@@ -273,16 +280,9 @@ function mouseOverWikiLink2(a, evt) {
 	pg.current.article = article;
 
 	if (!a.navpopup) {
-		// FIXME: this doesn't behave well if you mouse out of a popup
-		// directly into a link with the same href
-		if (pg.current.linksHash[a.href] && false) {
-			a.navpopup = pg.current.linksHash[a.href];
-		}
-		else {
-			a.navpopup=newNavpopup(a, article);
-			pg.current.linksHash[a.href] = a.navpopup;
-			pg.current.links.push(a);
-		}
+		a.navpopup=newNavpopup(a, article);
+		pg.current.linksHash[a.href] = a.navpopup;
+		pg.current.links.push(a);
 	}
 	if (a.navpopup.pending === null || a.navpopup.pending !== 0) {
 		// either fresh popups or those with unfinshed business are redone from scratch
@@ -359,7 +359,6 @@ function newNavpopup(a, article) {
 	return navpopup;
 }
 
-
 function nonsimplePopupContent(a, article) {
 	var diff=null, history=null;
 	var params=parseParams(a.href);
@@ -432,7 +431,6 @@ function loadPreviewFromRedir(redirMatch, navpop) {
 	// overwrite (or add) anchor from original target
 	// mediawiki does overwrite; eg [[User:Lupin/foo3#Done]]
 	if ( navpop.article.anchor ) { target.anchor = navpop.article.anchor; }
-	var trailingRubbish=redirMatch[4];
 	navpop.redir++;
 	navpop.redirTarget=target;
 //<NOLITE>
@@ -471,7 +469,7 @@ function insertPreviewNow(download) {
 //<NOLITE>
 	makeFixDabs(wikiText, navpop);
 	if (getValueOf('popupSummaryData')) {
-		var info=getPageInfo(wikiText, download);
+		getPageInfo(wikiText, download);
 		setPopupTrailer(getPageInfo(wikiText, download), navpop.idNumber);
 	}
 
@@ -511,7 +509,7 @@ function prepPreviewmaker(data, article, navpop) {
 // Try to imitate the way mediawiki generates HTML anchors from section titles
 function anchorize(d, anch) {
 	if (!anch) { return d; }
-	var anchRe=RegExp('(?:=+\\s*' + literalizeRegex(anch).replace(/[_ ]/g, '[_ ]') + '\\s*=+|\\{\\{\\s*'+getValueOf('popupAnchorRegexp')+'\\s*(?:\\|[^|}]*)*?\\s*'+literalizeRegex(anch)+'\\s*(?:\\|[^}]*)?\}\})');
+	var anchRe=RegExp('(?:=+\\s*' + literalizeRegex(anch).replace(/[_ ]/g, '[_ ]') + '\\s*=+|\\{\\{\\s*'+getValueOf('popupAnchorRegexp')+'\\s*(?:\\|[^|}]*)*?\\s*'+literalizeRegex(anch)+'\\s*(?:\\|[^}]*)?}})');
 	var match=d.match(anchRe);
 	if(match && match.length > 0 && match[0]) { return d.substring(d.indexOf(match[0])); }
 
@@ -812,21 +810,12 @@ pg.structures.menus.popupLayout=function () {
 		'popupData', 'popupMiscTools', ['popupRedlink'],
 		'popupPrePreviewSep', 'popupPreview', 'popupSecondPreview', 'popupPreviewMore', 'popupPostPreview', 'popupFixDab'];
 };
-function toggleSticky(uid) {
-	var popDiv=document.getElementById('navpopup_maindiv'+uid);
-	if (!popDiv) { return; }
-	if (!popDiv.navpopup.sticky) { popDiv.navpopup.stick(); }
-	else {
-		popDiv.navpopup.unstick();
-		popDiv.navpopup.hide();
-	}
-}
+
 pg.structures.menus.popupTopLinks = function (x, shorter) {
 	// FIXME maybe this stuff should be cached
 	var s=[];
 	var dropdiv='<div class="popup_drop">';
 	var enddiv='</div>';
-	var endspan='</span>';
 	var hist='<<history|shortcut=h>>';
 	if (!shorter) { hist = '<menurow>' + hist +
 			'|<<historyfeed|rss>>|<<editors|shortcut=E>></menurow>'; }
@@ -993,9 +982,11 @@ function skipOver(str,sep) {
 	return {segment: segment, remainder: str.substring(endSegment+1)};
 }
 
+/*eslint-disable*/
 function skipToEnd(str,sep) {
 	return {segment: str, remainder: ''};
 }
+/*eslint-enable */
 
 function findNext(str, ch) {
 	for (var i=0; i<str.length; ++i) {
@@ -1322,7 +1313,7 @@ function abortAllDownloads() {
 			pg.misc.downloadsInProgress[x].aborted=true;
 			pg.misc.downloadsInProgress[x].abort();
 			delete pg.misc.downloadsInProgress[x];
-		} catch (e) { }
+		} catch (e) {}
 	}
 }
 // ENDFILE: downloader.js
@@ -1459,13 +1450,10 @@ Insta.convert = function(wiki)
 		return htmlescape_text(s).replace(/'/g,"&#39;").replace(/"/g,"&quot;");
 	}
 
-	function max(a,b) { return (a>b)?a:b; }
-	function min(a,b) { return (a<b)?a:b; }
-
 	// return the first non matching character position between two strings
 	function str_imatch(a, b)
 	{
-		for (var i=0, l=min(a.length, b.length); i<l; i++) {
+		for (var i=0, l=Math.min(a.length, b.length); i<l; i++) {
 			if (a.charAt(i)!=b.charAt(i)) { break; }
 		}
 		return i;
@@ -1633,11 +1621,12 @@ Insta.convert = function(wiki)
 //<NOLITE>
 		// get what's in between "[[Image:" and "]]"
 		var tag = str.substring(str.indexOf(':') + 1, str.length - 2);
-
+		/* eslint-disable no-unused-vars */
 		var width;
 		var attr = [], filename, caption = '';
 		var thumb=0, frame=0, center=0;
 		var align='';
+		/* eslint-enable no-unused-vars */
 
 		if (tag.match(/\|/)) {
 			// manage nested links
@@ -1694,36 +1683,7 @@ Insta.convert = function(wiki)
 
 		} else filename = tag;
 
-
-		var o='';
-
-		if (frame) {
-
-			if (align === '') align = 'right';
-
-			o += f("<div class='thumb t?'>", align);
-
-			if (thumb) {
-				if (!width) width = Insta.conf.wiki.default_thumb_width;
-
-				o += f("<div style='width:?px;'>?", 2+width*1, make_image(filename, caption, width)) +
-					f("<div class='thumbcaption'><div class='magnify' style='float:right'><a href='?' title='Enlarge'></a></div>?</div>",
-						htmlescape_attr(Insta.conf.paths.articles + Insta.conf.locale.image + ':' + filename),
-						parse_inline_nowiki(caption)
-					);
-			} else {
-				o += '<div>' + make_image(filename, caption) + f("<div class='thumbcaption'>?</div>", parse_inline_nowiki(caption));
-			}
-
-			o += '</div></div>';
-
-		} else if (align !== '') {
-			o += f("<div class='float?'><span>?</span></div>", align, make_image(filename, caption, width));
-		} else {
-			return make_image(filename, caption, width);
-		}
-
-		return center? f("<div class='center'>?</div>", o): o;
+		return '';
 //</NOLITE>
 	}
 
@@ -1761,11 +1721,6 @@ Insta.convert = function(wiki)
 		}
 
 		return html + parse_inline_wiki(str.substr(lastend));
-	}
-
-	function make_image(filename, caption, width)
-	{
-		return;
 	}
 
 	function parse_inline_images(str)
@@ -1829,8 +1784,6 @@ Insta.convert = function(wiki)
 
 	function parse_inline_wiki(str)
 	{
-		var aux_match;
-
 		str = parse_inline_images(str);
 		str = parse_inline_formatting(str);
 
@@ -1851,7 +1804,7 @@ Insta.convert = function(wiki)
 			replace(/~{3}(?!~)/g, Insta.conf.user.name).
 
 			// [[:Category:...]], [[:Image:...]], etc...
-			replace(RegExp('\\[\\[:((?:'+Insta.conf.locale.category+'|Image|File|'+Insta.conf.locale.image+'|'+Insta.conf.wiki.interwiki+'):[^|]*?)\\]\\](\w*)','gi'), function($0,$1,$2){return f("<a href='?'>?</a>", Insta.conf.paths.articles + htmlescape_attr($1), htmlescape_text($1) + htmlescape_text($2));}).
+			replace(RegExp('\\[\\[:((?:'+Insta.conf.locale.category+'|Image|File|'+Insta.conf.locale.image+'|'+Insta.conf.wiki.interwiki+'):[^|]*?)\\]\\](\\w*)','gi'), function($0,$1,$2){return f("<a href='?'>?</a>", Insta.conf.paths.articles + htmlescape_attr($1), htmlescape_text($1) + htmlescape_text($2));}).
 			// remove straight category and interwiki tags
 			replace(RegExp('\\[\\[(?:'+Insta.conf.locale.category+'|'+Insta.conf.wiki.interwiki+'):.*?\\]\\]','gi'),'').
 
@@ -1876,20 +1829,11 @@ Insta.convert = function(wiki)
 			// External links
 			replace(/\[(https?|news|ftp|mailto|gopher|irc):(\/*)([^\]]*?) (.*?)\]/g, function($0,$1,$2,$3,$4){return f("<a class='external' href='?:?'>?</a>", htmlescape_attr($1), htmlescape_attr($2) + htmlescape_attr($3), htmlescape_text($4)); }).
 			replace(/\[http:\/\/(.*?)\]/g, function($0,$1){return f("<a class='external' href='http://?'>[#]</a>", htmlescape_attr($1)); }).
-			replace(/\[(news|ftp|mailto|gopher|irc):(\/*)(.*?)\]/g, function($0,$1,$2,$3,$4){return f("<a class='external' href='?:?'>?:?</a>", htmlescape_attr($1), htmlescape_attr($2) + htmlescape_attr($3), htmlescape_text($1), htmlescape_text($2) + htmlescape_text($3)); }).
+			replace(/\[(news|ftp|mailto|gopher|irc):(\/*)(.*?)\]/g, function($0,$1,$2,$3){return f("<a class='external' href='?:?'>?:?</a>", htmlescape_attr($1), htmlescape_attr($2) + htmlescape_attr($3), htmlescape_text($1), htmlescape_text($2) + htmlescape_text($3)); }).
 			replace(/(^| )(https?|news|ftp|mailto|gopher|irc):(\/*)([^ $]*[^.,!?;: $])/g, function($0,$1,$2,$3,$4){return f("?<a class='external' href='?:?'>?:?</a>", htmlescape_text($1), htmlescape_attr($2), htmlescape_attr($3) + htmlescape_attr($4), htmlescape_text($2), htmlescape_text($3) + htmlescape_text($4)); }).
 
 			replace('__NOTOC__','').
 			replace('__NOEDITSECTION__','');
-	}
-/*
-*/
-	function strip_inline_wiki(str)
-	{
-		return str
-			.replace(/\[\[[^\]]*\|(.*?)\]\]/g,'$1')
-			.replace(/\[\[(.*?)\]\]/g,'$1')
-			.replace(/''(.*?)''/g,'$1');
 	}
 
 	// begin parsing
@@ -2409,7 +2353,7 @@ Title.prototype.setUtf=function(value){
 Title.prototype.setUrl=function(urlfrag) {
 	var anch=urlfrag.indexOf('#');
 	this.value=safeDecodeURI(urlfrag.substring(0,anch));
-	this.anchor=value.substring(anch+1);
+	this.anchor=this.value.substring(anch+1);
 };
 Title.prototype.append=function(x){
 	this.setUtf(this.value + x);
@@ -2462,16 +2406,6 @@ function parseParams(url) {
 	return ret;
 }
 
-// all sorts of stuff here
-// FIXME almost everything needs to be rewritten
-
-function wikiMarkupToAddressFragment (str) { // for images
-	var ret = safeDecodeURI(str);
-	ret = ret.split(' ').join('_');
-	ret = encodeURI(ret);
-	return ret;
-}
-
 // (a) myDecodeURI (first standard decodeURI, then pg.re.urlNoPopup)
 // (b) change spaces to underscores
 // (c) encodeURI (just the straight one, no pg.re.urlNoPopup)
@@ -2496,8 +2430,6 @@ function safeDecodeURI(str) { var ret=myDecodeURI(str); return ret || str; }
 ///////////
 
 //<NOLITE>
-function isIpUser(user) {return pg.re.ipUser.test(user);}
-
 function isDisambig(data, article) {
 	if (!getValueOf('popupAllDabsStubs') && article.namespace()) { return false; }
 	return ! article.isTalkPage() && pg.re.disambig.test(data);
@@ -2533,7 +2465,7 @@ function anchorContainsImage(a) {
 	// iterate over children of anchor a
 	// see if any are images
 	if (a === null) { return false; }
-	kids=a.childNodes;
+	var kids=a.childNodes;
 	for (var i=0; i<kids.length; ++i) { if (kids[i].nodeName=='IMG') { return true; } }
 	return false;
 }
@@ -2703,7 +2635,7 @@ if (String('abc'.split(/(b)/))!='a,b,c') {
 
 function nonGlobalRegex(re) {
 	var s=re.toString();
-	flags='';
+	var flags='';
 	for (var j=s.length; s.charAt(j) != '/'; --j) {
 		if (s.charAt(j) != 'g') { flags += s.charAt(j); }
 	}
@@ -2735,29 +2667,7 @@ function nonGlobalRegex(re) {
 // Source: http://aktuell.de.selfhtml.org/artikel/javascript/utf8b64/utf8.htm
 
 //<NOLITE>
-function encode_utf8(rohtext) {
-	// dient der Normalisierung des Zeilenumbruchs
-	rohtext = rohtext.replace(/\r\n/g,"\n");
-	var utftext = "";
-	for(var n=0; n<rohtext.length; n++)
-	{
-		// ermitteln des Unicodes des  aktuellen Zeichens
-		var c=rohtext.charCodeAt(n);
-		// alle Zeichen von 0-127 => 1byte
-		if (c<128)
-			utftext += String.fromCharCode(c);
-		// alle Zeichen von 127 bis 2047 => 2byte
-		else if((c>127) && (c<2048)) {
-			utftext += String.fromCharCode((c>>6)|192);
-			utftext += String.fromCharCode((c&63)|128);}
-		// alle Zeichen von 2048 bis 66536 => 3byte
-		else {
-			utftext += String.fromCharCode((c>>12)|224);
-			utftext += String.fromCharCode(((c>>6)&63)|128);
-			utftext += String.fromCharCode((c&63)|128);}
-	}
-	return utftext;
-}
+
 
 function getJsObj(json) {
 	try {
@@ -2789,28 +2699,6 @@ function anyChild(obj) {
 
 //</NOLITE>
 
-function decode_utf8(utftext) {
-	var plaintext = ""; var i=0, c=0, c1=0, c2=0;
-	// while-Schleife, weil einige Zeichen uebersprungen werden
-	while(i<utftext.length)
-	{
-		c = utftext.charCodeAt(i);
-		if (c<128) {
-			plaintext += String.fromCharCode(c);
-			i++;}
-		else if((c>191) && (c<224)) {
-			c2 = utftext.charCodeAt(i+1);
-			plaintext += String.fromCharCode(((c&31)<<6) | (c2&63));
-			i+=2;}
-		else {
-			c2 = utftext.charCodeAt(i+1); c3 = utftext.charCodeAt(i+2);
-			plaintext += String.fromCharCode(((c&15)<<12) | ((c2&63)<<6) | (c3&63));
-			i+=3;}
-	}
-	return plaintext;
-}
-
-
 function upcaseFirst(str) {
 	if (typeof str != typeof '' || str === '') return '';
 	return str.charAt(0).toUpperCase() + str.substring(1);
@@ -2824,6 +2712,7 @@ function findInArray(arr, foo) {
 	return -1;
 }
 
+/* eslint-disable no-unused-vars */
 function nextOne (array, value) {
 	// NB if the array has two consecutive entries equal
 	//	then this will loop on successive calls
@@ -2831,9 +2720,10 @@ function nextOne (array, value) {
 	if (i<0) { return null; }
 	return array[i+1];
 }
+/* eslint-enable no-unused-vars */
 
 function literalizeRegex(str){
-	return str.replace(RegExp('([-.|()\\\\+?*^${}\\[\\]])', 'g'), '\\$1');
+	return mw.RegExp.escape(str);
 }
 
 String.prototype.entify=function() {
@@ -2868,18 +2758,16 @@ function simplePrintf(str, subs) {
 	} while (s.length > 0);
 	return ret.join('');
 }
-
-function max(a,b){return a<b ? b : a;}
-function min(a,b){return a>b ? b : a;}
-
+/* eslint-disable no-unused-vars */
 function isString(x) { return (typeof x === 'string' || x instanceof String); }
-//function isNumber(x) { return (typeof x === 'number' || x instanceof Number); }
+function isNumber(x) { return (typeof x === 'number' || x instanceof Number); }
 function isRegExp(x) { return x instanceof RegExp; }
 function isArray (x) { return x instanceof Array; }
 function isObject(x) { return x instanceof Object; }
 function isFunction(x) {
 	return !isRegExp(x) && ($.isFunction(x) || x instanceof Function);
 }
+/* eslint-enable no-unused-vars */
 
 function repeatString(s,mult) {
 	var ret='';
@@ -2918,40 +2806,6 @@ pg.escapeQuotesHTML = function ( text ) {
 		.replace(/>/g, "&gt;");
 };
 
-pg.jsescape = function(s)
-{
-	if (typeof s !== "string") throw "Invalid type in pg.jsescape";
-	var res = "";
-	//this can be optimized by copying substrings instead of char by char!
-	for (var i=0; i<s.length; i++)
-	{
-		var c = s[i];
-	switch (c)
-	{
-	  case '\b': res += '\\b'; continue;
-	  case '\f': res += '\\f'; continue;
-	  case '\n': res += '\\n'; continue;
-	  case '\0': res += '\\0'; continue;
-	  case '\r': res += '\\r'; continue;
-	  case '\t': res += '\\t'; continue;
-	  case '\v': res += '\\v'; continue;
-	  case '\\': res += '\\\\'; continue;
-	  case '\"':  res += '\\\"'; continue;
-	  case '\'':  res += '\\\''; continue;
-	  default:
-			if (c < ' ' || c==='<' || c==='>' || c==="'")
-			{
-					var unicodeChar = c.charCodeAt(0).toString(16).toUpperCase();
-					res += "\\u" + (unicodeChar.length>1?"00":"000") + unicodeChar;
-			}
-			else
-			{
-				res += c;
-			}
-	}
-  }
-  return res;
-};
 // ENDFILE: tools.js
 // STARTFILE: dab.js
 //<NOLITE>
@@ -3055,14 +2909,8 @@ function popupRedlinkHTML(article) {
 // ENDFILE: dab.js
 // STARTFILE: htmloutput.js
 
-function appendPopupContent(obj, elementId, popupId, onSuccess) {
-	return setPopupHTML(obj, elementId, popupId, onSuccess, true);
-}
-
 // this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
 function setPopupHTML (str, elementId, popupId, onSuccess, append) {
-	if (elementId=='popupPreview') {
-	}
 	if (typeof popupId === 'undefined') {
 		//console.error('popupId is not defined in setPopupHTML, html='+str.substring(0,100));
 		popupId = pg.idNumber;
@@ -3092,14 +2940,13 @@ function setPopupHTML (str, elementId, popupId, onSuccess, append) {
 function setPopupTrailer(str,id) {return setPopupHTML(str, 'popupData', id);}
 //</NOLITE>
 
-
-function fillEmptySpans(args) { return fillEmptySpans2(args); }
-
 // args.navpopup is mandatory
 // optional: args.redir, args.redirTarget
 // FIXME: ye gods, this is ugly stuff
-function fillEmptySpans2(args) { // if redir is present and true then redirTarget is mandatory
+function fillEmptySpans(args) { 
+	// if redir is present and true then redirTarget is mandatory
 	var redir=true;
+	var rcid;
 	if (typeof args != 'object' || typeof args.redir == 'undefined' || !args.redir) { redir=false; }
 	var a=args.navpopup.parentAnchor;
 
@@ -3332,14 +3179,16 @@ function runStopPopupTimer(navpop) {
 function Previewmaker(wikiText, baseUrl, owner) {
 	/** The wikitext which is manipulated to generate the preview. */
 	this.originalData=wikiText;
-	this.setData();
 	this.baseUrl=baseUrl;
 	this.owner=owner;
+
 	this.maxCharacters=getValueOf('popupMaxPreviewCharacters');
 	this.maxSentences=getValueOf('popupMaxPreviewSentences');
+
+	this.setData();
 }
 Previewmaker.prototype.setData=function() {
-	var maxSize=max(10000, 2*this.maxCharacters);
+	var maxSize=Math.max(10000, 2*this.maxCharacters);
 	this.data=this.originalData.substring(0,maxSize);
 };
 /** Remove HTML comments
@@ -3547,7 +3396,7 @@ Previewmaker.prototype.firstBit = function () {
 		this.data=this.data.replace(RegExp('([:;]) *\\n{2,}', 'g'), '$1\n');
 
 		this.data=this.data.replace(RegExp('^[\\s\\n]*'), '');
-		stuff=(RegExp('^([^\\n]|\\n[^\\n\\s])*')).exec(this.data);
+		var stuff=(RegExp('^([^\\n]|\\n[^\\n\\s])*')).exec(this.data);
 		if (stuff) { d = stuff[0]; }
 		if (!getValueOf('popupPreviewFirstParOnly')) { d = this.data; }
 
@@ -3566,7 +3415,6 @@ Previewmaker.prototype.firstBit = function () {
 	d = this.fixSentenceEnds(d, notSentenceEnds);
 
 	this.fullLength=d.join('').length;
-	var maxChars=getValueOf('popupMaxPreviewCharacters') + this.extraCharacters;
 	var n=this.maxSentences;
 	var dd=this.firstSentences(d,n); 
 
@@ -3583,8 +3431,6 @@ Previewmaker.prototype.fixSentenceEnds = function(strs, reg) {
 	// take an array of strings, strs
 	// join strs[i] to strs[i+1] & strs[i+2] if strs[i] matches regex reg
 
-	var abbrevRe=/\b[a-z][^a-z]*$/i;
-
 	for (var i=0; i<strs.length-2; ++i) {
 		if (reg.test(strs[i])) {
 			var a=[];
@@ -3594,17 +3440,6 @@ Previewmaker.prototype.fixSentenceEnds = function(strs, reg) {
 				if (j>i+2) a[j-2]=strs[j];
 			}
 			return this.fixSentenceEnds(a,reg);
-		}
-		// BUGGY STUFF - trying to fix up [[S. C. Johnson & Son]] preview
-		if (false && abbrevRe.test(strs[i])) {
-			var prevI=i, buf='';
-			do {
-				buf=buf+strs[i]+strs[i+1];
-				i=i+2;
-			} while (i<strs.length-2 && abbrevRe.test(strs[i]));
-			strs[i]=buf+strs[i];
-			return this.fixSentenceEnds((prevI?strs.slice(0,prevI-1):[]).concat(strs.slice(i)),
-				reg);
 		}
 	}
 	return strs;
@@ -3713,6 +3548,7 @@ Previewmaker.prototype.editSummaryPreview=function() {
 //<NOLITE>
 /** Test function for debugging preview problems one step at a time.
  */
+/*eslint-disable */
 function previewSteps(txt) {
 	try {
 		txt=txt || document.editform.wpTextbox1.value;
@@ -3753,6 +3589,7 @@ function previewSteps(txt) {
 	p.stripLongTemplates(); if (!confirm('done stripLongTemplates(). Continue?\n---\n' + p.html)) { return; }
 	alert('finished preview - end result follows.\n---\n' + p.html);
 }
+/*eslint-enable */
 //</NOLITE>
 
 /**
@@ -3766,8 +3603,8 @@ Previewmaker.prototype.fixHTML = function() {
 
 	// fix question marks in wiki links
 	// maybe this'll break some stuff :-(
-	ret=ret.replace(RegExp('\(<a href="' + pg.wiki.articlePath + '/[^"]*\)[?]\(.*?"\)', 'g'), '$1%3F$2');
-	ret=ret.replace(RegExp('\(<a href=\'' + pg.wiki.articlePath + '/[^\']*\)[?]\(.*?\'\)', 'g'), '$1%3F$2');
+	ret=ret.replace(RegExp('(<a href="' + pg.wiki.articlePath + '/[^"]*)[?](.*?")', 'g'), '$1%3F$2');
+	ret=ret.replace(RegExp('(<a href=\'' + pg.wiki.articlePath + '/[^\']*)[?](.*?\')', 'g'), '$1%3F$2');
 	// FIXME fix up % too
 	
 	
@@ -3826,7 +3663,7 @@ Previewmaker.prototype.killMultilineTemplates = function() {
 function loadAPIPreview(queryType, article, navpop) {
 	var art=new Title(article).urlString();
 	var url=pg.wiki.apiwikibase + '?format=json&action=query&';
-	var htmlGenerator=function(a,d){alert('invalid html generator');};
+	var htmlGenerator=function(/*a, d*/){alert('invalid html generator');};
 	var usernameart = '';
 	switch (queryType) {
 	case 'history':
@@ -3948,10 +3785,10 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		makeFirstColumnLinks = function(currentRevision) {
 			var result = '(';
 			result += '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
-				'&diff=' + firstRevid + '&oldid=' + h[i].revid + '">' + popupString('cur') + '</a>';
+				'&diff=' + firstRevid + '&oldid=' + currentRevision.revid + '">' + popupString('cur') + '</a>';
 			result += '&nbsp;|&nbsp;';
 			result += '<a href="' + pg.wiki.titlebase + new Title(curart).urlString() +
-				'&diff=prev&oldid=' + h[i].revid + '">' + popupString('last') + '</a>';
+				'&diff=prev&oldid=' + currentRevision.revid + '">' + popupString('last') + '</a>';
 			result += ')';
 			return result;
 		};
@@ -4081,7 +3918,7 @@ function APIrevisionPreviewHTML(article, download) {
 	}
 }
 
-function APIbacklinksPreviewHTML(article, download, navpop) {
+function APIbacklinksPreviewHTML(article, download/*, navpop*/ ) {
 	try {
 		var jsObj=getJsObj(download.data);
 		var list=jsObj.query.backlinks;
@@ -4306,8 +4143,8 @@ function setupDebugging() {
 		log('Initializing logger');
 	} else {
 //</NOLITE>
-		window.log = function(x) {};
-		window.errlog = function(x) {};
+		window.log = function() {};
+		window.errlog = function() {};
 //<NOLITE>
 	}
 //</NOLITE>
@@ -4406,7 +4243,7 @@ function toggleSize() {
 		alert('imgContainer is null :/');
 		return;
 	}
-	img=imgContainer.firstChild;
+	var img=imgContainer.firstChild;
 	if (!img) {
 		alert('img is null :/');
 		return;
@@ -4458,11 +4295,6 @@ function removeMatchesUnless(str, re1, parencount, re2) {
 // STARTFILE: namespaces.js
 // Set up namespaces and other non-strings.js localization
 // (currently that means redirs too)
-
-
-function namespaceListToRegex(list) {
-	return RegExp('^('+list.join('|').split(' ').join('[ _]')+'):');
-}
 
 function setNamespaces() {
 	pg.nsSpecialId   = -1;
@@ -4790,7 +4622,7 @@ Mousetracker.prototype.disable = function () {
    @constructor
    @class The Navpopup class. This generates popup hints, and does some management of them.
 */
-function Navpopup(init) {
+function Navpopup(/*init*/) {
 	//alert('new Navpopup(init)');
 	/** UID for each Navpopup instance.
 		Read-only.
@@ -5026,21 +4858,6 @@ Navpopup.prototype.showSoonIfStable = function (time) {
 };
 
 /**
-   Makes the popup unhidable until we call {@link #unstick}.
-*/
-Navpopup.prototype.stick=function() {
-	this.noshow=false;
-	this.sticky=true;
-};
-
-/**
-   Allows the popup to be hidden.
-*/
-Navpopup.prototype.unstick=function() {
-	this.sticky=false;
-};
-
-/**
    Sets the {@link #noshow} flag and hides the popup. This should be called
    when the mouse leaves the link before
    (or after) it's actually been displayed.
@@ -5131,7 +4948,7 @@ Navpopup.prototype.createMainDiv = function () {
    Calls the {@link #raise} method.
    @private
 */
-Navpopup.prototype.onclickHandler=function(e) {
+Navpopup.prototype.onclickHandler=function(/*e*/) {
 	this.raise();
 };
 /**
@@ -5166,7 +4983,6 @@ Navpopup.prototype.makeDraggable=function(handleName) {
 Navpopup.prototype.hide = function () {
 	this.runHooks('hide', 'before');
 	this.abortDownloads();
-	if (this.sticky) { return; }
 	if (typeof this.visible != 'undefined' && this.visible) {
 		this.mainDiv.style.display='none';
 		this.visible=false;
@@ -5547,12 +5363,6 @@ function setMisc() {
 
 }
 
-function leadingInteger(s){
-	var n=s.match(/^(\d*)/)[1];
-	if (n) { return +n; }
-	return null;
-}
-
 // We need a callback since this might end up asynchronous because of
 // the mw.loader.using() call.
 function setupPopups( callback ) {
@@ -5774,7 +5584,6 @@ function navlinkStringToHTML(s,article,params) {
 	var html='';
 	var menudepth = 0; // nested menus not currently allowed, but doesn't do any harm to code for it
 	var menurowdepth = 0;
-	var wrapping = null;
 	for (var i=0; i<p.length; ++i) {
 		if (typeof p[i] == typeof '') {
 			html+=navlinkSubstituteHTML(p[i]);
@@ -5833,8 +5642,6 @@ navlinkTag.prototype.getNewWin=function() {
 navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	// this.id and this.article should already be defined
 	if (typeof this.id!=typeof '' || typeof this.article!=typeof {} ) { return; }
-	var html='';
-	var a,t;
 
 	this.noPopup=1;
 	switch (this.id) {
@@ -5906,7 +5713,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 		this.print=wikiLink;
 		this.action=this.id; break;
 	case 'raw':
-		this.print=wikiLink; this.action='raw&ctype=text/css'; break;
+		this.print=wikiLink; this.action='raw'; break;
 	case 'new':
 		this.print=wikiLink; this.action='edit&section=new'; break;
 	case 'mainlink':
@@ -5966,9 +5773,6 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 		this.print=wikiLink; this.action='edit'; break;
 	case 'undo':
 		this.print=wikiLink; this.action='edit&undo='; break;
-	case 'markpatrolled':
-		this.print=wikiLink; this.action='markpatrolled';
-	/* fall through */
 	case 'revert':
 		this.print=wikiLink; this.action='revert'; break;
 	case 'nullEdit':
@@ -6094,7 +5898,7 @@ function loadDiff(article, oldid, diff, navpop) {
 		if(article.title){
 			params.fromtitle = article.title;
 		}
-
+		
 		switch (diff) {
 			case 'cur':
 				switch ( oldid ) {
@@ -6127,20 +5931,20 @@ function loadDiff(article, oldid, diff, navpop) {
 				params.fromrev = oldid || 0;
 				params.torev = diff || 0;
 				break;
-		}
-
+			}
+		
 		api.get( params ).then( function( data ) {
 			navpop.diffData.oldRev.revid = data.compare.fromrevid;
 			navpop.diffData.newRev.revid = data.compare.torevid;
 			var go = function() {
 				pendingNavpopTask(navpop);
 				var url=pg.wiki.apiwikibase + '?format=json&action=query&';
-
+	
 				url += 'revids=' + navpop.diffData.oldRev.revid + '|' + navpop.diffData.newRev.revid;
 				url += '&prop=revisions&rvprop=ids|timestamp|content&formatversion=2';
-
+			
 				getPageWithCaching(url, doneDiff, navpop);
-
+		
 				return true; // remove hook once run
 			};
 			if (navpop.visible || !getValueOf('popupLazyDownloads')) { go(); }
@@ -6153,7 +5957,7 @@ function doneDiff(download) {
 	if (!download.owner || !download.owner.diffData) { return; }
 	var navpop=download.owner;
 	completedNavpopTask(navpop);
-
+	
 	var pages, revisions=[];
 	try{
 		// Process the downloads
@@ -6171,7 +5975,7 @@ function doneDiff(download) {
 	} catch(someError) {
 		errlog( 'Could not get diff' );
 	}
-
+	
 	insertDiff(navpop);
 }
 
@@ -6202,7 +6006,7 @@ function rmBoringLines(a,b,context) {
 	// we have to add in partners of these nodes, but we don't want to add context for *those* nodes in the next pass
 	for (i=0; i<b.length; ++i) {
 		if ( bb[i] == 1 ) {
-			for (j=max(0,i-context); j < min(b.length, i+context); ++j) {
+			for (j=Math.max(0,i-context); j < Math.min(b.length, i+context); ++j) {
 				if ( !bb[j] ) { bb[j] = 1; aa[ b[j].row ] = 0.5; }
 			}
 		}
@@ -6210,7 +6014,7 @@ function rmBoringLines(a,b,context) {
 
 	for (i=0; i<a.length; ++i) {
 		if ( aa[i] == 1 ) {
-			for (j=max(0,i-context); j < min(a.length, i+context); ++j) {
+			for (j=Math.max(0,i-context); j < Math.min(a.length, i+context); ++j) {
 				if ( !aa[j] ) { aa[j] = 1; bb[ a[j].row ] = 0.5; }
 			}
 		}
@@ -6242,8 +6046,8 @@ function stripOuterCommonLines(a,b,context) {
 	var j=a.length-1; var k=b.length-1;
 	while ( j>=0 && k>=0 && a[j]==b[k] ) { --j; --k; }
 
-	return { a: a.slice(max(0,i - 1 - context), min(a.length+1, j + context+1)),
-				b: b.slice(max(0,i - 1 - context), min(b.length+1, k + context+1)) };
+	return { a: a.slice(Math.max(0,i - 1 - context), Math.min(a.length+1, j + context+1)),
+				b: b.slice(Math.max(0,i - 1 - context), Math.min(b.length+1, k + context+1)) };
 }
 
 function insertDiff(navpop) {
@@ -6530,7 +6334,7 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 			.then( function () {
 				return new mw.Api().loadMessagesIfMissing( [ messageName ] )
 			} )
-			.done( function ( messages ) {
+			.done( function () {
 				mw.notify( mw.message( messageName, title ).parseDom() );
 			} );	
 	} );
@@ -6875,12 +6679,14 @@ function getValueOf(varName) {
 	return pg.option[varName];
 }
 
+/*eslint-disable */
 function useDefaultOptions() { // for testing
 	for (var p in pg.optionDefault) {
 		pg.option[p]=pg.optionDefault[p];
 		if (typeof window[p]!='undefined') { delete window[p]; }
 	}
 }
+/*eslint-enable */
 
 function setOptions() {
 	// user-settable parameters and defaults
