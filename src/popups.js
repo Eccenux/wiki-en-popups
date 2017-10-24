@@ -3909,7 +3909,7 @@ function APIrevisionPreviewHTML(article, download) {
 			return;
 		}
 		var content=(page && page.revisions ) ? page.revisions[0]['content'] : null;
-		if( content ) 
+		if( typeof content === 'string' ) 
 		{
 			download.data = content;
 			download.lastModified = new Date(page.revisions[0].timestamp);
