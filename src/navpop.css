@@ -53,9 +53,8 @@ del.popupDiff {
   position: absolute;
   left: 0;
   margin: 0;
-  margin-top: 1.5em;
+  margin-top: 1.4em;
   line-height: 1.25em;
-  list-style-type: none;
   top: 0;
   z-index: 2;
   width: 10em;
@@ -67,8 +66,9 @@ del.popupDiff {
 }
 
 .popup_menu li { /* both: popup_menu_row and popup_menu_item */
-	margin:0;
-	padding:0;
+  list-style: none;
+  margin:0;
+  padding:0;
 }
 
 .popup_menu a {
