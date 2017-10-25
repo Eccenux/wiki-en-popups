@@ -1,4 +1,4 @@
-a.popupMoreLink {
+.popupMoreLink {
   display: block;
   text-align: right;
   cursor: pointer;
@@ -13,10 +13,6 @@ del.popupDiff {
 }
 
 #selectionPreview {
-  /*
-  overflow: auto;
-  max-height: 16ex;
-  */
   border: 2px solid #ddd;
   background-color: #eef;
   padding: 6px;
@@ -29,7 +25,6 @@ del.popupDiff {
   padding-bottom: 5px;
   font-size: 11px;
   box-shadow: 0 3px 8px rgba( 50, 50, 50, 0.35 );
-  /* opacity: 0.9; */
 }
 
 .navpopup hr {
@@ -53,27 +48,27 @@ del.popupDiff {
 /* menu magic - many thanks to [[User:Zocky]]! */
 
 /* popups */
-.popup_menu li {
-  margin: 0px;
-}
-
 .popup_menu {
   display: none;
   position: absolute;
   left: 0;
   margin: 0;
-  margin-top: 1em;
+  margin-top: 1.5em;
   line-height: 1.25em;
   list-style-type: none;
-  top: 0.1em;
+  top: 0;
   z-index: 2;
   width: 10em;
   background: white;
   border: 1px solid grey;
   padding: 0 !important;
   margin-left: -6px;
-  margin-top: 1em;
   border-width: 1px 1px 1px 6px;
+}
+
+.popup_menu li { /* both: popup_menu_row and popup_menu_item */
+	margin:0;
+	padding:0;
 }
 
 .popup_menu a {
@@ -87,11 +82,7 @@ del.popupDiff {
 }
 
 .popup_menu_row {
-  list-style: none;
-  padding: 0;
-  margin: 0;
   color: #aaa;
-  /* border: 1px solid red; */
 }
 
 .popup_drop {
@@ -145,13 +136,6 @@ a.popup_change_title_link {
   background: none;
 }
 
-.popup_menu_item {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  /* border: 1px solid green; */
-}
-
 .popup_menu_item a {
   display: block;
 }
@@ -173,7 +157,7 @@ a.popup_change_title_link {
   padding: 0;
 }
 
-.popupPreview a.external {
+.popupPreview .external {
   color: #36b;
 }
 
