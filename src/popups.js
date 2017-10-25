@@ -13,7 +13,7 @@
 // **                      test: مدیا מיוחד Мэдыя                      **
 // **                                                                  **
 // **********************************************************************
-/* eslint-env browser */
+/* eslint-env browser  */
 /* global $, jQuery, mw, window */
 
 // Fix later
