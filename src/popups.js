@@ -1193,7 +1193,7 @@ Downloader.prototype.getData = function () {if (!this.http) { return null; } ret
 Downloader.prototype.setTarget = function () {
 	if (!this.http) { return null; }
 	this.http.open(this.method, this.url, this.async);
-	this.http.setRequestHeader( 'Api-User-Agent', 'Navigation popups/1.0 (' + mw.config.get( 'wgServerName' ) +')' );
+	this.http.setRequestHeader( 'Api-User-Agent', pg.misc.userAgent );
 };
 /** Gets the state of the download. */
 Downloader.prototype.getReadyState=function () {if (!this.http) { return null; } return this.http.readyState;};
@@ -5362,6 +5362,7 @@ function setMisc() {
 		{from: '%26',   to: '&' } // no ,
 		];
 
+	pg.misc.userAgent = 'Navigation popups/1.0 (' + mw.config.get( 'wgServerName' ) +')';
 }
 
 // We need a callback since this might end up asynchronous because of
@@ -5889,7 +5890,7 @@ function loadDiff(article, oldid, diff, navpop) {
 	mw.loader.using( 'mediawiki.api' ).then( function() {
 		var api = new mw.Api( {
 		    ajax: {
-		        headers: { 'Api-User-Agent': 'Example/1.0' }
+		        headers: { 'Api-User-Agent': pg.misc.userAgent }
 		    }
 		} );
 		var params = {
@@ -6308,36 +6309,34 @@ function magicWatchLink(l) {
 }
 
 pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
-	var reqData = {
+		var reqData = {
 		'action': 'watch',
-		'format': 'json',
-		'title': title,
-		'token': mw.user.tokens.get('watchToken'),
+		'formatversion': 2,
+		'titles': title,
 		'uselang': mw.config.get('wgUserLanguage')
 	};
-	if ( action === 'unwatch' ) reqData.unwatch = '';
+	if ( action === 'unwatch' ) reqData.unwatch = true;
 
-	jQuery.ajax( {
-		url: mw.util.wikiScript( 'api' ),
-		dataType: 'json',
-		type: 'POST',
-		data: reqData
-	} ).done( function () {
-		// Load the Addedwatchtext or Removedwatchtext message and show it
-		var mwTitle = mw.Title.newFromText( title );
-		var messageName;
-		if ( mwTitle && mwTitle.getNamespaceId() > 0 && mwTitle.getNamespaceId() % 2 === 1 ) {
-			messageName = action === 'watch' ? 'addedwatchtext-talk' : 'removedwatchtext-talk';
-		} else {
-			messageName = action === 'watch' ? 'addedwatchtext' : 'removedwatchtext';
-		}
-		mw.loader.using( [ 'mediawiki.api.messages', 'mediawiki.jqueryMsg' ] )
-			.then( function () {
-				return new mw.Api().loadMessagesIfMissing( [ messageName ] )
-			} )
-			.done( function () {
-				mw.notify( mw.message( messageName, title ).parseDom() );
-			} );	
+	var api = new mw.Api( {
+	    ajax: {
+	        headers: { 'Api-User-Agent': pg.misc.userAgent }
+	    }
+	} );
+	// Load the Addedwatchtext or Removedwatchtext message and show it
+	var mwTitle = mw.Title.newFromText( title );
+	var messageName;
+	if ( mwTitle && mwTitle.getNamespaceId() > 0 && mwTitle.getNamespaceId() % 2 === 1 ) {
+		messageName = action === 'watch' ? 'addedwatchtext-talk' : 'removedwatchtext-talk';
+	} else {
+		messageName = action === 'watch' ? 'addedwatchtext' : 'removedwatchtext';
+	}
+	$.when(
+		api.postWithToken( 'watch', reqData ),
+		mw.loader.using( [ 'mediawiki.api.messages', 'mediawiki.jqueryMsg' ] ).then( function () {
+			return api.loadMessagesIfMissing( [ messageName ] );
+		} )
+	).done( function () {
+		mw.notify( mw.message( messageName, title ).parseDom() );
 	} );
 };
 
