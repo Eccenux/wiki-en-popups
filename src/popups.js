@@ -1039,7 +1039,7 @@ function autoEdit() {
 	
 		var rvid = mw.util.getParamValue('autorv');
 		if (rvid) {
-			var url=pg.wiki.apiwikibase + '?action=query&format=json&prop=revisions&revids='+rvid;
+			var url=pg.wiki.apiwikibase + '?action=query&format=json&formatversion=2&prop=revisions&revids='+rvid;
 			startDownload(url, null, autoEdit2);
 		} else { autoEdit2(); }
 	} );
@@ -3662,7 +3662,7 @@ Previewmaker.prototype.killMultilineTemplates = function() {
 // STARTFILE: querypreview.js
 function loadAPIPreview(queryType, article, navpop) {
 	var art=new Title(article).urlString();
-	var url=pg.wiki.apiwikibase + '?format=json&action=query&';
+	var url=pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
 	var htmlGenerator=function(/*a, d*/){alert('invalid html generator');};
 	var usernameart = '';
 	switch (queryType) {
@@ -3672,7 +3672,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		htmlGenerator=APIhistoryPreviewHTML;
 		break;
 	case 'category':
-		url += 'list=categorymembers&rawcontinue=&cmtitle=' + art;
+		url += 'list=categorymembers&cmtitle=' + art;
 		htmlGenerator=APIcategoryPreviewHTML;
 		break;
 	case 'userinfo':
@@ -3698,7 +3698,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		htmlGenerator=APIimagepagePreviewHTML;
 		break;
 	case 'backlinks':
-		url += 'list=backlinks&rawcontinue=&bltitle=' + art;
+		url += 'list=backlinks&bltitle=' + art;
 		htmlGenerator=APIbacklinksPreviewHTML;
 		break;
 	case 'revision':
@@ -3707,7 +3707,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		} else {
 			url += 'titles=' + article.removeAnchor().urlString();
 		}
-		url += '&prop=revisions|pageprops|info|images|categories&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max&formatversion=2';
+		url += '&prop=revisions|pageprops|info|images|categories&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max';
 		htmlGenerator=APIrevisionPreviewHTML;
 		break;
 	}
@@ -3838,7 +3838,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		html.push('<td>' + (reallyContribs ? minor : '') +
 			'<a href="' + col3url + '">' + col3txt + '</a></td>');
 		var comment='';
-		var c=h[i].comment || h[i]['*'];
+		var c=h[i].comment || h[i].content;
 		if (c) {
 			comment=new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
 		} else if (typeof h[i].commenthidden != "undefined" ) {
@@ -3908,7 +3908,7 @@ function APIrevisionPreviewHTML(article, download) {
 			download.owner = null;
 			return;
 		}
-		var content=(page && page.revisions ) ? page.revisions[0]['content'] : null;
+		var content=(page && page.revisions ) ? page.revisions[0].content : null;
 		if( typeof content === 'string' ) 
 		{
 			download.data = content;
@@ -3931,7 +3931,7 @@ function APIbacklinksPreviewHTML(article, download/*, navpop*/ ) {
 			html.push('<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t + '</a>');
 		}
 		html=html.join(', ');
-		if (jsObj['query-continue'] && jsObj['query-continue'].backlinks && jsObj['query-continue'].backlinks.blcontinue) {
+		if (jsObj['continue'] && jsObj['continue'].blcontinue) {
 			html += popupString(' and more');
 		}
 		return html;
@@ -3946,8 +3946,8 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 	if( obj.query && obj.query.pages )
 	{
 		var page=anyChild(obj.query.pages );
-		var content=(page && page.revisions ) ? page.revisions[0]['*'] : null;
-		if( content ) 
+		var content=(page && page.revisions ) ? page.revisions[0].content : null;
+		if( typeof content === 'string' ) 
 		{
 			/* Not entirely safe, but the best we can do */
 			var p=new Previewmaker(content, pg.current.link.navpopup.article, pg.current.link.navpopup);
@@ -3961,14 +3961,14 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	try {
 		var jsObj=getJsObj(download.data);
 		var page=anyChild(jsObj.query.pages);
-		var content=(page && page.revisions ) ? page.revisions[0]['*'] : null;
+		var content=(page && page.revisions ) ? page.revisions[0].content : null;
 		var ret='';
 		var alt='';
 		try{alt=navpop.parentAnchor.childNodes[0].alt;} catch(e){}
 		if (alt) {
 			ret = ret + '<hr /><b>' + popupString('Alt text:') + '</b> ' + pg.escapeQuotesHTML(alt);
 		}
-		if (content) {
+		if (typeof content === 'string') {
 			var p=prepPreviewmaker(content, article, navpop);
 			p.makePreview();
 			if (p.html) { ret += '<hr />' + p.html; }
@@ -3981,7 +3981,8 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 		if (page && page.imagerepository == "shared" ) {
 			var art=new Title(article);
 			var encart = encodeURIComponent( "File:" + art.stripNamespace() );
-			var shared_url =  pg.wiki.apicommonsbase + '?format=json&callback=pg.fn.APIsharedImagePagePreviewHTML' +
+			var shared_url =  pg.wiki.apicommonsbase + '?format=json&formatversion=2' +
+								'&callback=pg.fn.APIsharedImagePagePreviewHTML' +
 								'&requestid=' + navpop.idNumber +
 								'&action=query&prop=revisions&rvprop=content&titles=' + encart;
 
@@ -4026,7 +4027,7 @@ function APIcategoryPreviewHTML(article, download) {
 		}
 		if (ret.length === 0) { return popupString('Empty category'); }
 		ret = '<h2>' + tprintf('Category members (%s shown)', [ret.length]) + '</h2>' +linkList(ret);
-		if (jsobj['query-continue'] && jsobj['query-continue'].categorymembers && jsobj['query-continue'].categorymembers.cmcontinue) {
+		if (jsobj['continue'] && jsobj['continue'].cmcontinue) {
 			ret += popupString(' and more');
 		}
 		return ret;
@@ -4163,7 +4164,7 @@ function loadImage(image, navpop) {
 	
 	var art=image.urlString();
 
-	var url=pg.wiki.apiwikibase + '?format=json&action=query';
+	var url=pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query';
 	url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + getValueOf('popupImageSizeLarge');
 	url += '&titles=' + art;
 
@@ -5940,10 +5941,10 @@ function loadDiff(article, oldid, diff, navpop) {
 			navpop.diffData.newRev.revid = data.compare.torevid;
 			var go = function() {
 				pendingNavpopTask(navpop);
-				var url=pg.wiki.apiwikibase + '?format=json&action=query&';
+				var url=pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
 	
 				url += 'revids=' + navpop.diffData.oldRev.revid + '|' + navpop.diffData.newRev.revid;
-				url += '&prop=revisions&rvprop=ids|timestamp|content&formatversion=2';
+				url += '&prop=revisions&rvprop=ids|timestamp|content';
 			
 				getPageWithCaching(url, doneDiff, navpop);
 		
@@ -6309,7 +6310,7 @@ function magicWatchLink(l) {
 }
 
 pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
-		var reqData = {
+	var reqData = {
 		'action': 'watch',
 		'formatversion': 2,
 		'titles': title,
@@ -6611,7 +6612,7 @@ function getHistoryInfo(wikipage, whatNext) {
 
 function getHistory(wikipage, onComplete) {
 	log('getHistory');
-	var url = pg.wiki.apiwikibase + '?format=json&action=query&prop=revisions&titles=' +
+	var url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&prop=revisions&titles=' +
 			new Title(wikipage).urlString() + '&rvlimit=' + getValueOf('popupHistoryLimit');
 	log('getHistory: url='+url);
 	return startDownload(url, pg.idNumber+'history', onComplete);
@@ -6620,7 +6621,6 @@ function getHistory(wikipage, onComplete) {
 function processHistory(download) {
 	var jsobj = getJsObj(download.data);
 	try {
-		window.x=jsobj;
 		var revisions = anyChild(jsobj.query.pages).revisions;
 		var edits=[];
 		for (var i=0; i<revisions.length; ++i) {
