@@ -1107,7 +1107,7 @@ function getRvSummary(template, json) {
 		var o=getJsObj(json);
 		var edit = anyChild(o.query.pages).revisions[0];
 		var timestamp = edit.timestamp.split(/[A-Z]/g).join(' ').replace(/^ *| *$/g, '');
-		return simplePrintf(template, [edit.revid, timestamp, edit.userhidden === undefined ? edit.user : '(hidden)']);
+		return simplePrintf(template, [edit.revid, timestamp, edit.userhidden ? '(hidden)' : edit.user ]);
 	} catch (badness) {
 		return false;
 	}
@@ -3799,7 +3799,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			page = h[i].title;
 			curart = new Title(page);
 		}
-		var minor = (typeof h[i].minor == 'undefined') ? '' : '<b>m </b>';
+		var minor = h[i].minor ? '<b>m </b>' : '';
 		var editDate = adjustDate(getDateFromTimestamp(h[i].timestamp), timeOffset);
 		var thisDay = dayFormat(editDate);
 		var thisTime = timeFormat(editDate);
@@ -3820,7 +3820,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		var col3url='', col3txt='';
 		if (!reallyContribs) {
 			var user=h[i].user;
-			if( typeof h[i].userhidden == "undefined" ) {
+			if( !h[i].userhidden ) {
 				if( pg.re.ipUser.test(user) ) {
 					col3url=pg.wiki.titlebase + mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] + ':Contributions&target=' + new Title(user).urlString();
 				} else {
@@ -3841,7 +3841,7 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 		var c=h[i].comment || h[i].content;
 		if (c) {
 			comment=new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
-		} else if (typeof h[i].commenthidden != "undefined" ) {
+		} else if ( h[i].commenthidden ) {
 			comment=popupString('revdel');
 		}
 		html.push('<td>' + (!reallyContribs ? minor : '') + comment + '</td>');
