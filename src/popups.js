@@ -3908,7 +3908,11 @@ function APIrevisionPreviewHTML(article, download) {
 			download.owner = null;
 			return;
 		}
-		var content=(page && page.revisions ) ? page.revisions[0].content : null;
+		var content = (
+			page &&
+			page.revisions &&
+			page.revisions[0].contentmodel === 'wikitext'
+		) ? page.revisions[0].content : null;
 		if( typeof content === 'string' ) 
 		{
 			download.data = content;
@@ -3946,7 +3950,11 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 	if( obj.query && obj.query.pages )
 	{
 		var page=anyChild(obj.query.pages );
-		var content=(page && page.revisions ) ? page.revisions[0].content : null;
+		var content = (
+			page &&
+			page.revisions &&
+			page.revisions[0].contentmodel === 'wikitext'
+		) ? page.revisions[0].content : null;
 		if( typeof content === 'string' ) 
 		{
 			/* Not entirely safe, but the best we can do */
@@ -3961,7 +3969,11 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 	try {
 		var jsObj=getJsObj(download.data);
 		var page=anyChild(jsObj.query.pages);
-		var content=(page && page.revisions ) ? page.revisions[0].content : null;
+		var content= (
+			page &&
+			page.revisions &&
+			page.revisions[0].contentmodel === 'wikitext'
+		) ? page.revisions[0].content : null;
 		var ret='';
 		var alt='';
 		try{alt=navpop.parentAnchor.childNodes[0].alt;} catch(e){}
