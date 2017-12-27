@@ -6710,9 +6710,9 @@ function setOptions() {
 
 	// redirs, dabs, reversion
 	newOption('popupFixRedirs',             false);
-	newOption('popupRedirAutoClick',        'wpPreview');
+	newOption('popupRedirAutoClick',        'wpDiff');
 	newOption('popupFixDabs',               false);
-	newOption('popupDabsAutoClick',         'wpPreview');
+	newOption('popupDabsAutoClick',         'wpDiff');
 	newOption('popupRevertSummaryPrompt',   false);
 	newOption('popupMinorReverts',          false);
 	newOption('popupRedlinkRemoval',        false);
