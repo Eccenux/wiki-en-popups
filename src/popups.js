@@ -2507,46 +2507,6 @@ function fixVectorMenuPopups() {
 	$('div.vectorMenu h3:first a:first').prop('inNopopupSpan', true);
 }
 // ENDFILE: titles.js
-// STARTFILE: cookies.js
-//<NOLITE>
-//////////////////////////////////////////////////
-// Cookie handling
-// from http://www.quirksmode.org/js/cookies.html
-
-var Cookie= {
-	create: function(name,value,days)
-	{
-		var expires;
-		if (days)
-		{
-			var date = new Date();
-			date.setTime(date.getTime()+(days*24*60*60*1000));
-			expires = "; expires="+date.toGMTString();
-		}
-		else { expires = ""; }
-		document.cookie = name+"="+value+expires+"; path=/";
-	},
-
-	read: function(name)
-	{
-		var nameEQ = name + "=";
-		var ca = document.cookie.split(';');
-		for(var i=0;i < ca.length;i++)
-		{
-			var c = ca[i];
-			while (c.charAt(0)==' ') { c = c.substring(1,c.length); }
-			if (c.indexOf(nameEQ) === 0) { return c.substring(nameEQ.length,c.length); }
-		}
-		return null;
-	},
-
-	erase: function(name)
-	{
-		Cookie.create(name,"",-1);
-	}
-};
-//</NOLITE>
-// ENDFILE: cookies.js
 // STARTFILE: getpage.js
 //////////////////////////////////////////////////
 // Wiki-specific downloading
@@ -6670,7 +6630,7 @@ function finishProcessHistory(edits, userName) {
 //////////////////////////////////////////////////
 // options
 
-// check for cookies and existing value, else use default
+// check for existing value, else use default
 function defaultize(x) {
 	if (pg.option[x]===null || typeof pg.option[x]=='undefined') {
 		if (typeof window[x] != 'undefined' ) pg.option[x]=window[x];
@@ -7138,10 +7098,6 @@ else
 		}
 
 		setupPopups( doIt );
-	}
-	// We no longer use cookies for this, so let's clear them
-	if( Cookie.read('popTz') ) {
-		Cookie.erase('popTz');
 	}
 
 	// This hook is also fired after page load.
