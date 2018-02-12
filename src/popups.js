@@ -290,8 +290,6 @@ function mouseOverWikiLink2(a, evt) {
 	}
 	a.navpopup.showSoonIfStable(a.navpopup.delay);
 
-	getValueOf('popupInitialWidth');
-
 	clearInterval(pg.timer.checkPopupPosition);
 	pg.timer.checkPopupPosition=setInterval(checkPopupPosition, 600);
 
@@ -4884,6 +4882,7 @@ Navpopup.prototype.createMainDiv = function () {
 	mainDiv.id=mainDiv.className + this.uid;
 
 	mainDiv.style.position='absolute';
+	mainDiv.style.width = '350px';
 	mainDiv.style.display='none';
 	mainDiv.className='navpopup';
 
@@ -6659,7 +6658,6 @@ function setOptions() {
 	newOption('popupOnlyArticleLinks',    true);
 	newOption('removeTitles',             true);
 	newOption('popupMaxWidth',            350);
-	newOption('popupInitialWidth',        false); // integer or false
 	newOption('popupSimplifyMainLink',    true);
 	newOption('popupAppendRedirNavLinks', true);
 	newOption('popupTocLinks',            false);
