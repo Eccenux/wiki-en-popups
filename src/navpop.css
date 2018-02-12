@@ -25,6 +25,7 @@ del.popupDiff {
   padding-bottom: 5px;
   font-size: 11px;
   box-shadow: 0 3px 8px rgba( 50, 50, 50, 0.35 );
+  word-wrap: break-word;
 }
 
 .navpopup hr {
