@@ -4883,7 +4883,7 @@ Navpopup.prototype.createMainDiv = function () {
 	mainDiv.id=mainDiv.className + this.uid;
 
 	mainDiv.style.position='absolute';
-	mainDiv.style.width = '350px';
+	mainDiv.style.minWidth = '350px';
 	mainDiv.style.display='none';
 	mainDiv.className='navpopup';
 
