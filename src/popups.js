@@ -4797,6 +4797,7 @@ Navpopup.prototype.showSoonIfStable = function (time) {
 			clearInterval(savedThis.showSoonStableTimer);
 			savedThis.reposition.apply(savedThis, [new_x + 2, new_y + 2]);
 			savedThis.show.apply(savedThis, []);
+			savedThis.limitHorizontalPosition.apply(savedThis, []);
 			return;
 		}
 		savedThis.stable_x = new_x; savedThis.stable_y = new_y;
