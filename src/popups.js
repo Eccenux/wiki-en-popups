@@ -4773,34 +4773,10 @@ Navpopup.prototype.show = function () {
 	this.unhide();
 };
 
-
-/**
-   Runs the {@link #show} method in a little while, unless we're
-   already visible.
-   @param {integer} time Delay in milliseconds
-   @see #showSoonIfStable
-*/
-Navpopup.prototype.showSoon = function (time) {
-	if (this.visible) { return; }
-	this.noshow=false;
-	//~ We have to save the value of @tt{this} so that the closure below
-	//~ works.
-	var savedThis=this;
-	//this.start_x = Navpopup.tracker.x;
-	//this.start_y = Navpopup.tracker.y;
-	setTimeout(function () {
-		if (Navpopup.tracker.active) {
-			savedThis.reposition.apply(savedThis, [Navpopup.tracker.x + 2, Navpopup.tracker.y + 2]);
-		}
-		//~ Have to use apply to invoke his member function here
-		savedThis.show.apply(savedThis, []);
-	}, time);
-};
-
 /**
    Checks to see if the mouse pointer has
    stabilised (checking every <code>time</code>/2 milliseconds) and runs the
-   {@link #show} method if it has. This method makes {@link #showSoon} redundant.
+   {@link #show} method if it has.
    @param {integer} time The minimum time (ms) before the popup may be shown.
 */
 Navpopup.prototype.showSoonIfStable = function (time) {
