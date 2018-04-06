@@ -2820,7 +2820,7 @@ function listLinks(wikitext, oldTarget, titleToEdit) {
 	{ newTarget: null,
 			text: popupString('remove this link').split(' ').join('&nbsp;'),
 			hint: popupString("remove all links to this disambig page from this article"),
-			clickButton: "wpDiff", oldTarget: oldTarget,
+			clickButton: getValueOf('popupDabsAutoClick'), oldTarget: oldTarget,
 			summary: simplePrintf(getValueOf('popupRmDabLinkSummary'), [friendlyCurrentArticleName]),
 			watch: getValueOf('popupWatchDisambiggedPages'),
 			title: titleToEdit
@@ -2859,7 +2859,7 @@ function popupRedlinkHTML(article) {
 	return changeLinkTargetLink(
 		{ newTarget: null, text: popupString('remove this link').split(' ').join('&nbsp;'),
 			hint: popupString("remove all links to this page from this article"),
-			clickButton: "wpDiff",
+			clickButton: getValueOf('popupRedlinkAutoClick'),
 			oldTarget: article.toString(),
 			summary: simplePrintf(getValueOf('popupRedlinkSummary'), [article.toString()])});
 }
@@ -6691,6 +6691,7 @@ function setOptions() {
 	newOption('popupRevertSummaryPrompt',   false);
 	newOption('popupMinorReverts',          false);
 	newOption('popupRedlinkRemoval',        false);
+	newOption('popupRedlinkAutoClick',      'wpDiff');
 	newOption('popupWatchDisambiggedPages', null);
 	newOption('popupWatchRedirredPages',    null);
 	newOption('popupDabWiktionary',         'last');
