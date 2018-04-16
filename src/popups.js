@@ -253,7 +253,7 @@ function mouseOverWikiLink2(a, evt) {
 	if ( a==pg.current.link && a.navpopup && a.navpopup.isVisible() ) { return; }
 	pg.current.link=a;
 
-	if (getValueOf('simplePopups') && pg.option.popupStructure == null) {
+	if (getValueOf('simplePopups') && !pg.option.popupStructure) {
 		// reset *default value* of popupStructure
 		setDefault('popupStructure', 'original');
 	}
