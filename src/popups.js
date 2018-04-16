@@ -172,9 +172,29 @@ function registerHooks(np) {
 //</NOLITE>
 }
 
+function removeModifierKeyHandler(a) {
+	//remove listeners for modifier key if any that were added in mouseOverWikiLink
+	document.removeEventListener('keydown', a.modifierKeyHandler, false);
+	document.removeEventListener('keyup', a.modifierKeyHandler, false);
+}
 
 function mouseOverWikiLink(evt) {
 	if (!evt && window.event) {evt=window.event;}
+	
+	// if the modifier is needed, listen for it, 
+	// we will remove the listener when we mouseout of this link or kill popup.
+	if (getValueOf('popupModifier')) {
+		// if popupModifierAction = enable, we should popup when the modifier is pressed
+		// if popupModifierAction = disable, we should popup unless the modifier is pressed 
+    	var action = getValueOf('popupModifierAction');
+    	var key = action=='disable' ? 'keyup' : 'keydown';
+    	var a = this;
+    	a.modifierKeyHandler = function(evt) {
+			mouseOverWikiLink2(a, evt);
+		};
+    	document.addEventListener(key, a.modifierKeyHandler, false);
+	}
+
 	return mouseOverWikiLink2(this, evt);
 }
 
@@ -208,25 +228,6 @@ function footnotePreview(x, navpop) {
 	setPopupHTML('<hr />' + x.innerHTML, 'popupPreview', navpop.idNumber);
 }
 
-function modifierKeyHandler(a) {
-	return function(evt) {
-		var mod=getValueOf('popupModifier');
-		if (!mod) { return true; }
-
-		if (!evt && window.event) {evt=window.event;}
-
-		// FIXME
-//		var modPressed = modifierPressed(evt);
-		var action = getValueOf('popupModifierAction');
-
-		// FIXME: probable bug - modifierPressed should be modPressed below?
-		if ( action === 'disable' && modifierPressed ) { return true; }
-		if ( action === 'enable' && !modifierPressed ) { return true; }
-
-		mouseOverWikiLink2(a, evt);
-	};
-}
-
 function modifierPressed(evt) {
 		var mod=getValueOf('popupModifier');
 		if (!mod) { return false; }
@@ -234,43 +235,25 @@ function modifierPressed(evt) {
 		if (!evt && window.event) {evt=window.event;}
 
 		return ( evt && mod && evt[mod.toLowerCase() + 'Key'] );
-
 }
 
-function dealWithModifier(a,evt) {
-	if (!getValueOf('popupModifier')) { return false; }
+// Checks if the correct modifier pressed/unpressed if needed
+function isCorrectModifier(a,evt) {
+	if (!getValueOf('popupModifier')) { return true; }
+	// if popupModifierAction = enable, we should popup when the modifier is pressed
+	// if popupModifierAction = disable, we should popup unless the modifier is pressed 
 	var action = getValueOf('popupModifierAction');
-	if ( action ==  'enable' && !modifierPressed(evt) ||
-	     action == 'disable' &&  modifierPressed(evt) ) {
-		// if the modifier is needed and not pressed, listen for it until
-		// we mouseout of this link.
-		restoreTitle(a);
-		a.modifierKeyHandler=modifierKeyHandler(a);
-
-		switch (action) {
-		case 'enable':
-			document.addEventListener('keydown', a.modifierKeyHandler, false);
-			a.addEventListener('mouseout', function() {
-					document.removeEventListener('keydown',
-								a.modifierKeyHandler, false);
-				}, true);
-			break;
-		case 'disable':
-			document.addEventListener('keyup', a.modifierKeyHandler, false);
-		}
-
-		return true;
-	}
-	return false;
+	return ( action ==  'enable' &&  modifierPressed(evt) ||
+	         action == 'disable' && !modifierPressed(evt) );
 }
 
 function mouseOverWikiLink2(a, evt) {
-	if (dealWithModifier(a,evt)) { return; }
+	if (!isCorrectModifier(a,evt)) { return; }
 	if ( getValueOf('removeTitles') ) { removeTitle(a); }
 	if ( a==pg.current.link && a.navpopup && a.navpopup.isVisible() ) { return; }
 	pg.current.link=a;
 
-	if (getValueOf('simplePopups') && pg.option.popupStructure === null) {
+	if (getValueOf('simplePopups') && pg.option.popupStructure == null) {
 		// reset *default value* of popupStructure
 		setDefault('popupStructure', 'original');
 	}
@@ -524,6 +507,7 @@ function anchorize(d, anch) {
 }
 
 function killPopup() {
+	removeModifierKeyHandler(this);
 	if (getValueOf('popupShortcutKeys')) { rmPopupShortcuts(); }
 	if (!pg) { return; }
 	if (pg.current.link && pg.current.link.navpopup) { pg.current.link.navpopup.banish(); }
@@ -680,7 +664,7 @@ Drag.prototype.end = function()  {
 pg.structures.original={};
 pg.structures.original.popupLayout=function () {
 	return ['popupError', 'popupImage', 'popupTopLinks', 'popupTitle',
-		'popupData', 'popupOtherLinks',
+		'popupUserData', 'popupData', 'popupOtherLinks',
 		'popupRedir', ['popupWarnRedir', 'popupRedirTopLinks',
 				   'popupRedirTitle', 'popupRedirData', 'popupRedirOtherLinks'],
 		'popupMiscTools', ['popupRedlink'],
@@ -794,7 +778,7 @@ pg.structures.fancy2.popupTopLinks=function(x) { // hack out the <br> at the end
 	return '<br>'+pg.structures.fancy.popupTopLinks(x).replace(RegExp('<br>$','i'),'');
 };
 pg.structures.fancy2.popupLayout=function () { // move toplinks to after the title
-	return ['popupError', 'popupImage', 'popupTitle', 'popupData', 'popupTopLinks', 'popupOtherLinks',
+	return ['popupError', 'popupImage', 'popupTitle', 'popupUserData', 'popupData', 'popupTopLinks', 'popupOtherLinks',
 		'popupRedir', ['popupWarnRedir', 'popupRedirTopLinks', 'popupRedirTitle', 'popupRedirData', 'popupRedirOtherLinks'],
 		'popupMiscTools', ['popupRedlink'],
 		'popupPrePreviewSep', 'popupPreview', 'popupSecondPreview', 'popupPreviewMore', 'popupPostPreview', 'popupFixDab'];
@@ -805,7 +789,7 @@ copyStructure('original', 'menus');
 pg.structures.menus.popupLayout=function () {
 	return ['popupError', 'popupImage', 'popupTopLinks', 'popupTitle', 'popupOtherLinks',
 		'popupRedir', ['popupWarnRedir', 'popupRedirTopLinks', 'popupRedirTitle', 'popupRedirData', 'popupRedirOtherLinks'],
-		'popupData', 'popupMiscTools', ['popupRedlink'],
+		'popupUserData', 'popupData', 'popupMiscTools', ['popupRedlink'],
 		'popupPrePreviewSep', 'popupPreview', 'popupSecondPreview', 'popupPreviewMore', 'popupPostPreview', 'popupFixDab'];
 };
 
@@ -3060,12 +3044,15 @@ function checkPopupPosition () { // stop the popup running off the right of the 
 function mouseOutWikiLink () {
 	//console ('mouseOutWikiLink');
 	var a=this;
+	
+	removeModifierKeyHandler(a);
+	
 	if (a.navpopup === null || typeof a.navpopup === 'undefined') return;
 	if ( ! a.navpopup.isVisible() ) {
 		a.navpopup.banish();
 		return;
 	}
-		restoreTitle(a);
+	restoreTitle(a);
 	Navpopup.tracker.addHook(posCheckerHook(a.navpopup));
 }
 
@@ -3848,8 +3835,9 @@ function showAPIPreview(queryType, html, id, navpop, download) {
 	switch (queryType) {
 		case 'imagelinks':
 		case 'category':
-		case 'userinfo':
 			target='popupPostPreview'; break;
+		case 'userinfo':
+			target='popupUserData'; break;
 		case 'revision':
 			insertPreview(download);
 			return;
