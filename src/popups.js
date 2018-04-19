@@ -285,12 +285,12 @@ function mouseOverWikiLink2(a, evt) {
 			s.className='popupPreviewButton';
 			s['on' + getValueOf('popupPreviewButtonEvent')] = function() {
 				a.simpleNoMore=true;
+				d.style.display = "none";
 				nonsimplePopupContent(a,article);
 			};
 			s.innerHTML=popupString('show preview');
 			setPopupHTML(d, 'popupPreview', a.navpopup.idNumber);
 		}
-		return;
 	}
 
 	if (a.navpopup.pending !== 0 ) {
@@ -298,7 +298,8 @@ function mouseOverWikiLink2(a, evt) {
 	}
 }
 
-// simplePopupContent: the content that is shown even when simplePopups is true
+// simplePopupContent: the content that do not require additional download
+// (it is shown even when simplePopups is true)
 function simplePopupContent(a, article) {
 	/* FIXME hack */ a.navpopup.hasPopupMenu=false;
 	a.navpopup.setInnerHTML(popupHTML(a));
@@ -340,15 +341,33 @@ function newNavpopup(a, article) {
 	return navpopup;
 }
 
+// Should we show nonsimple context?
+// If simplePopups is set to true, then we do not show nonsimple context,
+// but if a bottom "show preview" was clicked we do show nonsimple context
+function shouldShowNonSimple(a) {
+   return !getValueOf('simplePopups') || a.simpleNoMore; 
+}
+
+// Should we show nonsimple context govern by the option (e.g. popupUserInfo)?
+// If the user explicitly asked for nonsimple context by setting the option to true,
+// then we show it even in nonsimple mode.
+function shouldShow(a,option) {
+	if (shouldShowNonSimple(a)) {
+		return getValueOf(option);
+	} else {
+		return (typeof window[option] != 'undefined' )  && window[option];
+	}
+}
+
 function nonsimplePopupContent(a, article) {
 	var diff=null, history=null;
 	var params=parseParams(a.href);
 	var oldid=(typeof params.oldid=='undefined' ? null : params.oldid);
 //<NOLITE>
-	if(getValueOf('popupPreviewDiffs')) {
+	if(shouldShow(a,'popupPreviewDiffs')) {
 		diff=params.diff;
 	}
-	if(getValueOf('popupPreviewHistory')) {
+	if(shouldShow(a,'popupPreviewHistory')) {
 		history=(params.action=='history');
 	}
 //</NOLITE>
@@ -361,26 +380,26 @@ function nonsimplePopupContent(a, article) {
 		loadDiff(article, oldid, diff, a.navpopup);
 	} else if ( history ) {
 		loadAPIPreview('history', article, a.navpopup);
-	} else if ( pg.re.contribs.test(a.href) ) {
+	} else if ( shouldShowNonSimple(a) && pg.re.contribs.test(a.href) ) {
 		loadAPIPreview('contribs', article, a.navpopup);
-	} else if ( pg.re.backlinks.test(a.href) ) {
+	} else if ( shouldShowNonSimple(a) && pg.re.backlinks.test(a.href) ) {
 		loadAPIPreview('backlinks', article, a.navpopup);
 	} else if ( // FIXME should be able to get all preview combinations with options
 		article.namespaceId()==pg.nsImageId &&
-		( getValueOf('imagePopupsForImages') || ! anchorContainsImage(a) )
+		( shouldShow(a,'imagePopupsForImages') || ! anchorContainsImage(a) )
 		) {
 		loadAPIPreview('imagepagepreview', article, a.navpopup);
 		loadImage(article, a.navpopup);
 //</NOLITE>
 	} else {
 		if (article.namespaceId() == pg.nsCategoryId &&
-				getValueOf('popupCategoryMembers')) {
+				shouldShow(a,'popupCategoryMembers')) {
 			loadAPIPreview('category', article, a.navpopup);
 		} else if ((article.namespaceId() == pg.nsUserId || article.namespaceId() == pg.nsUsertalkId) &&
-				getValueOf('popupUserInfo')) {
+				shouldShow(a,'popupUserInfo')) {
 			loadAPIPreview('userinfo', article, a.navpopup);
 		}
-		startArticlePreview(article, oldid, a.navpopup);
+		if (shouldShowNonSimple(a)) startArticlePreview(article, oldid, a.navpopup);
 	}
 }
 
