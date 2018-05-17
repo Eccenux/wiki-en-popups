@@ -4113,7 +4113,7 @@ function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
 
 function setupDebugging() {
 //<NOLITE>
-//	if (window.popupDebug) { // popupDebug is set from .version
+	if (window.popupDebug) { // popupDebug is set from .version
 		window.log=function(x) { //if(gMsg!='')gMsg += '\n'; gMsg+=time() + ' ' + x; };
 			window.console.log(x);
 		};
@@ -4121,12 +4121,12 @@ function setupDebugging() {
 			window.console.error(x);
 		};
 		log('Initializing logger');
-//	} else {
+	} else {
 //</NOLITE>
-//		window.log = function() {};
-//		window.errlog = function() {};
+		window.log = function() {};
+		window.errlog = function() {};
 //<NOLITE>
-//	}
+	}
 //</NOLITE>
 }
 // ENDFILE: debug.js
