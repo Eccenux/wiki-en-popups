@@ -31,6 +31,7 @@ var pg = {
 	ns: {},               // namespaces
 	string: {},           // translatable strings
 	wiki: {},             // local site info
+	user: {},             // current user info
 	misc: {},             // YUCK PHOOEY
 	option: {},           // options, see newOption etc
 	optionDefault: {},    // default option values
@@ -4112,7 +4113,7 @@ function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
 
 function setupDebugging() {
 //<NOLITE>
-	if (window.popupDebug) { // popupDebug is set from .version
+//	if (window.popupDebug) { // popupDebug is set from .version
 		window.log=function(x) { //if(gMsg!='')gMsg += '\n'; gMsg+=time() + ' ' + x; };
 			window.console.log(x);
 		};
@@ -4120,12 +4121,12 @@ function setupDebugging() {
 			window.console.error(x);
 		};
 		log('Initializing logger');
-	} else {
+//	} else {
 //</NOLITE>
-		window.log = function() {};
-		window.errlog = function() {};
+//		window.log = function() {};
+//		window.errlog = function() {};
 //<NOLITE>
-	}
+//	}
 //</NOLITE>
 }
 // ENDFILE: debug.js
@@ -5209,6 +5210,28 @@ function setSiteInfo() {
 	pg.wiki.sitebase = pg.wiki.hostname + port;
 }
 
+function setUserInfo() {
+	var api = new mw.Api( {
+		    ajax: {
+		        headers: { 'Api-User-Agent': pg.misc.userAgent }
+		    }
+		} );
+	var params = {
+			action: 'query',
+			list: 'users',
+			ususers: mw.config.get('wgUserName'),
+			usprop: 'rights'
+		};
+    
+ 	pg.user.canReview = false;
+    if (getValueOf('popupReview')) {
+		api.get(params).done(function(data){
+			var rights = data.query.users[0].rights;
+			pg.user.canReview = rights.indexOf('review') !== -1; // TODO: Should it be a getValueOf('ReviewRight') ?
+		});
+    }
+}
+
 function setTitleBase() {
 	var protocol = ( window.popupLocalDebug ? 'http:' : location.protocol );
 	pg.wiki.articlePath = mw.config.get('wgArticlePath').replace(/\/\$1/, "");   // as in http://some.thing.com/wiki/Article
@@ -5247,6 +5270,8 @@ function setMainRegex() {
 }
 
 function setRegexps() {
+	// TODO: We shoud use an api call to get the aliases for special pages, now it does not work for non-English wikipedias: 
+	// E.g., https://ru.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=specialpagealiases&formatversion=2
 	setMainRegex();
 	var sp=nsRe(pg.nsSpecialId);
 	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9]|^#$)') ;
@@ -5339,6 +5364,7 @@ function setupPopups( callback ) {
 		setSiteInfo();
 		setTitleBase();
 		setOptions(); // see options.js
+		setUserInfo();
 
 		// namespaces etc
 		setNamespaces();
@@ -5894,6 +5920,9 @@ function loadDiff(article, oldid, diff, navpop) {
 		api.get( params ).then( function( data ) {
 			navpop.diffData.oldRev.revid = data.compare.fromrevid;
 			navpop.diffData.newRev.revid = data.compare.torevid;
+			
+			addReviewLink(navpop, 'popupMiscTools');
+
 			var go = function() {
 				pendingNavpopTask(navpop);
 				var url=pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
@@ -5909,6 +5938,51 @@ function loadDiff(article, oldid, diff, navpop) {
 			else { navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS'); }
 		} );
 	} );
+}
+
+// Put a "mark patrolled" link to an element target 
+// TODO: Allow patrol a revision, as well as a diff
+function addReviewLink (navpop, target) {
+	if (! pg.user.canReview) return;
+	// If 'newRev' is older than 'oldRev' than it could be confusing, so we do not show the review link.
+	if (navpop.diffData.newRev.revid <= navpop.diffData.oldRev.revid) return;
+	var api = new mw.Api( {
+		    ajax: {
+		        headers: { 'Api-User-Agent': pg.misc.userAgent }
+		    }
+		} );
+	var params = {
+		action: 'query',
+		prop: 'info|flagged',
+		revids: navpop.diffData.oldRev.revid,
+		formatversion : 2
+	};
+	api.get (params).then(function(data){
+		var stable_revid = data.query.pages[0].flagged && data.query.pages[0].flagged.stable_revid || 0;
+		// The diff can be reviewed if the old version is the last reviewed version
+		// TODO: Other possible conditions that we may want to implement instead of this one:
+		//  * old version is patrolled and the new version is not patrolled
+		//  * old version is patrolled and the new version is more recent than the last reviewed version
+		if (stable_revid == navpop.diffData.oldRev.revid) {
+			var a = document.createElement('a');
+			a.innerHTML = popupString('mark patrolled');
+			a.title=popupString('markpatrolledHint');
+			a.onclick = function() {
+				var params = {
+					action: 'review',
+					revid: navpop.diffData.newRev.revid,
+					comment: tprintf('defaultpopupReviewedSummary', [navpop.diffData.oldRev.revid, navpop.diffData.newRev.revid])
+				};
+				api.postWithToken('csrf',params).done(function(){
+					a.style.display = "none";
+					// TODO: Update current page and other already constructed popups 
+				} ).fail(function(){
+					alert(popupString('Could not marked this edit as patrolled'));
+				});
+			};
+			setPopupHTML(a, target, navpop.idNumber,null,true);
+		}
+	});
 }
 
 function doneDiff(download) {
@@ -6679,6 +6753,7 @@ function setOptions() {
 	newOption('popupModifier',            false); // ctrl, shift, alt or meta
 	newOption('popupModifierAction',      'enable'); // or 'disable'
 	newOption('popupDraggable',           true);
+	newOption('popupReview',              false);
 
 //<NOLITE>
 	// images
@@ -6734,6 +6809,7 @@ function setOptions() {
 	newOption('popupDiffDatePrinter',       'toLocaleString');
 
 	// edit summaries. God, these are ugly.
+	newOption('popupReviewedSummary',          popupString('defaultpopupReviewedSummary') );
 	newOption('popupFixDabsSummary',           popupString('defaultpopupFixDabsSummary') );
 	newOption('popupExtendedRevertSummary',    popupString('defaultpopupExtendedRevertSummary') );
 	newOption('popupRevertSummary',            popupString('defaultpopupRevertSummary') );
@@ -6872,6 +6948,7 @@ pg.string = {
 	'lastEdit': 'lastEdit',
 	'mark patrolled': 'mark patrolled',
 	'markpatrolledHint': 'Mark this edit as patrolled',
+	'Could not marked this edit as patrolled': 'Could not marked this edit as patrolled',
 	'show last edit': 'most recent edit',
 	'Show the last edit': 'Show the effects of the most recent change',
 	'lastContrib': 'lastContrib',
@@ -6904,6 +6981,7 @@ pg.string = {
 	'rv': 'rv',
 	'revert': 'revert',
 	'revertHint': 'Revert to %s',
+	'defaultpopupReviewedSummary': 'Accepted by reviewing the [[Special:diff/%s/%s|difference]] between this version and previously accepted version using [[:en:Wikipedia:Tools/Navigation_popups|popups]]',
 	'defaultpopupRedlinkSummary': 'Removing link to empty page [[%s]] using [[:en:Wikipedia:Tools/Navigation_popups|popups]]',
 	'defaultpopupFixDabsSummary': 'Disambiguate [[%s]] to [[%s]] using [[:en:Wikipedia:Tools/Navigation_popups|popups]]',
 	'defaultpopupFixRedirsSummary': 'Redirect bypass from [[%s]] to [[%s]] using [[:en:Wikipedia:Tools/Navigation_popups|popups]]',
