@@ -6894,7 +6894,7 @@ pg.string = {
 	// (some actions also apply to user pages)
 	/////////////////////////////////////
 	'actions': 'actions',		 ///// view articles and view talk
-	'popupsMenu': '*',
+	'popupsMenu': 'popups',
 	'togglePreviewsHint': 'Toggle preview generation in popups on this page',
 	'enable previews': 'enable previews',
 	'disable previews': 'disable previews',
