@@ -6362,7 +6362,7 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 	}
 	$.when(
 		api.postWithToken( 'watch', reqData ),
-		mw.loader.using( [ 'mediawiki.api.messages', 'mediawiki.jqueryMsg' ] ).then( function () {
+		mw.loader.using( [ 'mediawiki.api', 'mediawiki.jqueryMsg' ] ).then( function () {
 			return api.loadMessagesIfMissing( [ messageName ] );
 		} )
 	).done( function () {
