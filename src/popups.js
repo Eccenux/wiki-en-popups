@@ -5357,7 +5357,7 @@ function setupPopups( callback ) {
 	}
 	// These dependencies are also enforced from the gadget,
 	// but not everyone loads this as a gadget, so double check
-	mw.loader.using( ['mediawiki.util', 'mediawiki.user', 'user.options', 'mediawiki.RegExp'] ).then( function() {
+	mw.loader.using( ['mediawiki.util', 'mediawiki.user', 'user.options'] ).then( function() {
 		// NB translatable strings should be set up first (strings.js)
 		// basics
 		setupDebugging();
