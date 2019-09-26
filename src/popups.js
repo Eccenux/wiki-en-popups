@@ -2685,7 +2685,7 @@ function nextOne (array, value) {
 /* eslint-enable no-unused-vars */
 
 function literalizeRegex(str){
-	return mw.RegExp.escape(str);
+	return mw.util.escapeRegExp(str);
 }
 
 String.prototype.entify=function() {
@@ -4347,8 +4347,8 @@ function nsRe(namespaceId) {
 	jQuery.each(mw.config.get('wgNamespaceIds'), function(_localizedNamespaceLc, _namespaceId) {
 		if (_namespaceId!=namespaceId) return;
 		_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);
-		imageNamespaceVariants.push(mw.RegExp.escape(_localizedNamespaceLc).split(' ').join('[ _]'));
-		imageNamespaceVariants.push(mw.RegExp.escape(encodeURI(_localizedNamespaceLc)));
+		imageNamespaceVariants.push(mw.util.escapeRegExp(_localizedNamespaceLc).split(' ').join('[ _]'));
+		imageNamespaceVariants.push(mw.util.escapeRegExp(encodeURI(_localizedNamespaceLc)));
 	});
 
 	return '(?:' + imageNamespaceVariants.join('|') + ')';
