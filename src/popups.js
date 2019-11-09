@@ -6458,7 +6458,7 @@ function appendParamsToLink(linkstr, params) {
 	return ret;
 }
 
-function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButton, minor, title (optional) {
+function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButton, minor, title (optional), alsoChangeLabel {
 	if (x.newTarget) {
 		log ('changeLinkTargetLink: newTarget=' + x.newTarget);
 	}
@@ -6469,8 +6469,8 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	// FIXME: first character of page title as well as namespace should be case insensitive
 	// eg [[category:X1]] and [[Category:X1]] are equivalent
 	// this'll break if charAt(0) is nasty
-	var cA=literalizeRegex(x.oldTarget);
-	var chs=cA.charAt(0).toUpperCase();
+	var cA = mw.util.escapeRegExp(x.oldTarget);
+	var chs = cA.charAt(0).toUpperCase();
 	chs='['+chs + chs.toLowerCase()+']';
 	var currentArticleRegexBit=chs+cA.substring(1);
 	currentArticleRegexBit=currentArticleRegexBit
@@ -6493,11 +6493,17 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	var cmd='';
 	if (x.newTarget) {
 		// escape '&' and other nasties
-		var t=x.newTarget;
-		var s=literalizeRegex(x.newTarget);
-		cmd += 's~\\[\\['+currentArticleRegexBit+'\\]\\]~[['+t+'|$1]]~g;';
-		cmd += 's~\\[\\['+currentArticleRegexBit+'[|]~[['+t+'|~g;';
-		cmd += 's~\\[\\['+s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
+		var t = x.newTarget;
+		var s = mw.util.escapeRegExp(x.newTarget);
+		if (x.alsoChangeLabel) {
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + ']]~g;';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
+			cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
+		} else {
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + '|$1]]~g;';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
+			cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
+		}
 	} else {
 		cmd += 's~\\[\\['+currentArticleRegexBit+'\\]\\]~$1~g;';
 		cmd += 's~\\[\\['+currentArticleRegexBit+'[|](.*?)\\]\\]~$2~g';
@@ -6519,21 +6525,36 @@ function redirLink(redirMatch, article) {
 
 	if (getValueOf('popupAppendRedirNavLinks') && getValueOf('popupNavLinks')) {
 		ret += '<hr />';
+
 		if (getValueOf('popupFixRedirs') && typeof autoEdit != 'undefined' && autoEdit) {
+			ret += popupString('Redirects to: (Fix ');
 			log('redirLink: newTarget=' + redirMatch);
 			ret += addPopupShortcut(changeLinkTargetLink({
 				newTarget: redirMatch,
-				text: popupString('Redirects'),
-				hint: popupString('Fix this redirect'),
+				text: popupString('target'),
+				hint: popupString('Fix this redirect, changing just the link target'),
 				summary: simplePrintf(getValueOf('popupFixRedirsSummary'),[article.toString(), redirMatch]),
 				oldTarget: article.toString(),
 				clickButton: getValueOf('popupRedirAutoClick'),
 				minor: true,
 				watch: getValueOf('popupWatchRedirredPages')
 			}), 'R');
-			ret += popupString(' to ');
+			ret += popupString(' or ');
+			ret += addPopupShortcut(changeLinkTargetLink({
+				newTarget: redirMatch,
+				text: popupString('target & label'),
+				hint: popupString('Fix this redirect, changing the link target and label'),
+				summary: simplePrintf(getValueOf('popupFixRedirsSummary'),[article.toString(), redirMatch]),
+				oldTarget: article.toString(),
+				clickButton: getValueOf('popupRedirAutoClick'),
+				minor: true,
+				watch: getValueOf('popupWatchRedirredPages'),
+				alsoChangeLabel: true
+			}), 'R');
+			ret += popupString(')');
 		}
 		else ret += popupString('Redirects') + popupString(' to ');
+
 		return ret;
 	}
 
