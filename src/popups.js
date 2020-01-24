@@ -3644,7 +3644,7 @@ function loadAPIPreview(queryType, article, navpop) {
 		var username = new Title( article ).userName();
 		usernameart = encodeURIComponent( username );
 		if (pg.re.ipUser.test(username)) {
-			url += 'list=blocks&bkprop=range&bkip=' + usernameart;
+			url += 'list=blocks&bkprop=range|restrictions&bkip=' + usernameart;
 		} else {
 			url += 'list=users|usercontribs&usprop=blockinfo|groups|editcount|registration|gender&ususers=' + usernameart + "&meta=globaluserinfo&guiprop=groups|unattached&guiuser="+ usernameart + "&uclimit=1&ucprop=timestamp&ucuser=" + usernameart;
 		}
@@ -4029,8 +4029,13 @@ function APIuserInfoPreviewHTML(article, download) {
 		} else if (user.missing === '') {
 			ret.push( popupString( 'Not a registered username') );
 		}
-		if( user.blockedby )
-			ret.push('<b>' + popupString('BLOCKED') + '</b>');
+		if( user.blockedby ) {
+			if( user.blockpartial ) {
+				ret.push('<b>' + popupString('Has blocks') + '</b>');
+			} else {
+				ret.push('<b>' + popupString('BLOCKED') + '</b>');
+			}
+		}
 		if( globaluserinfo && ( 'locked' in globaluserinfo || 'hidden' in globaluserinfo ) ) {
 			var lockedSulAccountIsAttachedToThis = true;
 			for( var i=0; globaluserinfo.unattached && i < globaluserinfo.unattached.length; i++) {
@@ -4074,7 +4079,10 @@ function APIuserInfoPreviewHTML(article, download) {
 	if (queryobj.blocks) {
 		ret.push( popupString( 'IP user') ); //we only request list=blocks for IPs
 		for (var l=0; l<queryobj.blocks.length; l++) {
-			ret.push('<b>' + popupString(queryobj.blocks[l].rangestart === queryobj.blocks[l].rangeend ? 'BLOCKED' : 'RANGEBLOCKED') + '</b>' );
+			console.log(queryobj);
+			var rbstr = queryobj.blocks[l].rangestart === queryobj.blocks[l].rangeend ? 'BLOCK' : 'RANGEBLOCK';
+			rbstr = (!Array.isArray(queryobj.blocks[l].restrictions) ? 'Has ' + rbstr.toLowerCase() + 's' : rbstr + 'ED')
+			ret.push('<b>' + popupString(rbstr) + '</b>' );
 		}
 	}
 	
@@ -7102,6 +7110,7 @@ pg.string = {
 	'Invalid or IP user': 'Invalid or IP user',
 	'Not a registered username': 'Not a registered username',
 	'BLOCKED': 'BLOCKED',
+	'Has blocks': 'Has blocks',
 	' edits since: ': ' edits since: ',
 	'last edit on ': 'last edit on ',
 	/////////////////////////////////////
