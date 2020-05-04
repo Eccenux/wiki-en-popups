@@ -6475,7 +6475,7 @@ function changeLinkTargetLink(x) { // newTarget, text, hint, summary, clickButto
 	}
 
 	// FIXME: first character of page title as well as namespace should be case insensitive
-	// eg [[category:X1]] and [[Category:X1]] are equivalent
+	// eg [[:category:X1]] and [[:Category:X1]] are equivalent
 	// this'll break if charAt(0) is nasty
 	var cA = mw.util.escapeRegExp(x.oldTarget);
 	var chs = cA.charAt(0).toUpperCase();
