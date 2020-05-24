@@ -4304,6 +4304,7 @@ function setRedirs() {
 		'be':  [ r, 'перанакіраваньне' ],
 		'bg':  [ r, 'пренасочване', 'виж' ],
 		'bs':  [ r, 'Preusmjeri', 'preusmjeri', 'PREUSMJERI' ],
+		'bn':  [ R, 'পুনর্নির্দেশ'],
 		'cs':  [ R, 'PŘESMĚRUJ' ],
 		'cy':  [ r, 'ail-cyfeirio' ],
 		'de':  [ R, 'WEITERLEITUNG' ],
