@@ -2506,7 +2506,7 @@ function markNopopupSpanLinks() {
 }
 
 function fixVectorMenuPopups() {
-	$('div.vectorMenu h3:first a:first').prop('inNopopupSpan', true);
+	$('div.vector-menu h3:first a:first').prop('inNopopupSpan', true);
 }
 // ENDFILE: titles.js
 // STARTFILE: getpage.js
