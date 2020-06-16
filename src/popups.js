@@ -4321,6 +4321,7 @@ function setRedirs() {
 		'ja':  [ R, '転送' ],
 		'mk':  [ r, 'пренасочување', 'види' ],
 		'nds': [ r, 'wiederleiden' ],
+		'nds-nl': [ R, 'DEURVERWIEZING', 'DUURVERWIEZING' ],
 		'nl':  [ R, 'DOORVERWIJZING' ],
 		'nn':  [ r, 'omdiriger' ],
 		'pl':  [ R, 'PATRZ', 'PRZEKIERUJ', 'TAM' ],
