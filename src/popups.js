@@ -5684,7 +5684,7 @@ navlinkTag.prototype.getPrintFunction=function() { //think about this some more
 	case 'deletelog':      this.print=specialLink; this.specialpage='Log'; this.sep='&type=delete&page='; break;
 	case 'userSpace':      this.print=specialLink; this.specialpage='PrefixIndex'; this.sep='&namespace=2&prefix='; break;
 	case 'search':         this.print=specialLink; this.specialpage='Search'; this.sep='&fulltext=Search&search='; break;
-	case 'thank':          this.print=specialLink; this.specialpage='Thanks'; this.sep='/'; this.article.value = this.diff; break;
+	case 'thank':          this.print=specialLink; this.specialpage='Thanks'; this.sep='/'; this.article.value = (this.diff !== 'prev' ? this.diff : this.oldid); break;
 	case 'unwatch': case 'watch':
 		this.print=magicWatchLink; this.action=this.id+'&autowatchlist=1&autoimpl=' + popupString('autoedit_version') + '&actoken='+autoClickToken(); break;
 	case 'history': case 'historyfeed': 
