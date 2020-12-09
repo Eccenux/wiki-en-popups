@@ -1413,7 +1413,7 @@ Insta.convert = function(wiki)
 	var ll = (typeof wiki == 'string')? wiki.replace(/\r/g,'').split(/\n/): wiki, // lines of wikicode
 		o  = '', // output
 		p  = 0,	 // para flag
-		r;	 // result of passing a regexp to compareLineStringOrReg()
+		$r;	 // result of passing a regexp to $()
 
 	// some shorthands
 	function remain() { return ll.length; }
@@ -1463,11 +1463,11 @@ Insta.convert = function(wiki)
 
 	// compare current line against a string or regexp
 	// if passed a string it will compare only the first string.length characters
-	// if passed a regexp the result is stored in r
-	function compareLineStringOrReg(c) { return (typeof c == 'string') ? (ll[0].substr(0,c.length)==c) : (r = ll[0].match(c)); }
+	// if passed a regexp the result is stored in $r
+	function $(c) { return (typeof c == 'string') ? (ll[0].substr(0,c.length)==c) : ($r = ll[0].match(c)); }
 
-	function compareLineString(c) { return ll[0]==c; } // compare current line against a string
-	function charAtPoint(p) { return ll[0].charAt(p); } // return char at pos p
+	function $$(c) { return ll[0]==c; } // compare current line against a string
+	function _(p) { return ll[0].charAt(p); } // return char at pos p
 
 	function endl(s) { ps(s); sh(); }
 
@@ -1475,9 +1475,9 @@ Insta.convert = function(wiki)
 	{
 		var prev='';
 
-		while (remain() && compareLineStringOrReg(/^([*#:;]+)(.*)$/)) {
+		while (remain() && $(/^([*#:;]+)(.*)$/)) {
 
-			var l_match = r;
+			var l_match = $r;
 
 			sh();
 
@@ -1539,19 +1539,19 @@ Insta.convert = function(wiki)
 
 	function parse_table()
 	{
-		endl(f('<table>', compareLineStringOrReg(/^\{\|( .*)$/)? r[1]: ''));
+		endl(f('<table>', $(/^\{\|( .*)$/)? $r[1]: ''));
 
-		for (;remain();) if (compareLineStringOrReg('|')) switch (charAtPoint(1)) {
+		for (;remain();) if ($('|')) switch (_(1)) {
 			case '}':
 				endl('</table>');
 				return;
 			case '-':
-				endl(f('<tr>', compareLineStringOrReg(/\|-*(.*)/)[1]));
+				endl(f('<tr>', $(/\|-*(.*)/)[1]));
 				break;
 			default:
 				parse_table_data();
 		}
-		else if (compareLineStringOrReg('!')) { parse_table_data(); }
+		else if ($('!')) { parse_table_data(); }
 		else { sh(); }
 	}
 
@@ -1593,12 +1593,12 @@ Insta.convert = function(wiki)
 
 		while (remain()) {
 			td.push(sh());
-			if (compareLineStringOrReg('|')) {
+			if ($('|')) {
 				if (!tc) break; // we're at the outer-most level (no nested tables), skip to td parse
-				else if (charAtPoint(1)=='}') tc--;
+				else if (_(1)=='}') tc--;
 			}
-			else if (!tc && compareLineStringOrReg('!')) break;
-			else if (compareLineStringOrReg('{|')) tc++;
+			else if (!tc && $('!')) break;
+			else if ($('{|')) tc++;
 		}
 
 		if (td.length) ps(Insta.convert(td));
@@ -1609,7 +1609,7 @@ Insta.convert = function(wiki)
 		ps('<pre>');
 		do {
 			endl(parse_inline_nowiki(ll[0].substring(1)) + "\n");
-		} while (remain() && compareLineStringOrReg(' '));
+		} while (remain() && $(' '));
 		ps('</pre>');
 	}
 
@@ -1839,34 +1839,34 @@ Insta.convert = function(wiki)
 	}
 
 	// begin parsing
-	for (;remain();) if (compareLineStringOrReg(/^(={1,6})(.*)\1(.*)$/)) {
+	for (;remain();) if ($(/^(={1,6})(.*)\1(.*)$/)) {
 		p=0;
-		endl(f('<h?>?</h?>?', r[1].length, parse_inline_nowiki(r[2]), r[1].length, r[3]));
+		endl(f('<h?>?</h?>?', $r[1].length, parse_inline_nowiki($r[2]), $r[1].length, $r[3]));
 
-	} else if (compareLineStringOrReg(/^[*#:;]/)) {
+	} else if ($(/^[*#:;]/)) {
 		p=0;
 		parse_list();
 
-	} else if (compareLineStringOrReg(' ')) {
+	} else if ($(' ')) {
 		p=0;
 		parse_pre();
 
-	} else if (compareLineStringOrReg('{|')) {
+	} else if ($('{|')) {
 		p=0;
 		parse_table();
 
-	} else if (compareLineStringOrReg(/^----+$/)) {
+	} else if ($(/^----+$/)) {
 		p=0;
 		endl('<hr />');
 
-	} else if (compareLineStringOrReg(Insta.BLOCK_IMAGE)) {
+	} else if ($(Insta.BLOCK_IMAGE)) {
 		p=0;
 		parse_block_image();
 
 	} else {
 
 		// handle paragraphs
-		if (compareLineString('')) {
+		if ($$('')) {
 			p = (remain()>1 && ll[1]===(''));
 			if (p) endl('<p><br>');
 		} else {
@@ -2202,7 +2202,7 @@ Title.prototype.fromURL=function(h) {
 	return this;
 };
 Title.prototype.decodeNasties=function(txt) {
-	var ret= this.decodeEscapes(safeDecodeURI(txt));
+	var ret= this.decodeEscapes(decodeURI(txt));
 	ret = ret.replace(/[_ ]*$/, '');
 	return ret;
 };
@@ -2639,7 +2639,7 @@ function getJsObj(json) {
 				if( json_ret.warnings[w]['*'] ) {
 					log( json_ret.warnings[w]['*'] );
 				} else {
-					log( json_ret.warnings[w].warnings );
+					log( json_ret.warnings[w]['warnings'] );
 				}
 			}
 		} else if ( json_ret.error ) {
@@ -4081,7 +4081,7 @@ function APIuserInfoPreviewHTML(article, download) {
 		for (var l=0; l<queryobj.blocks.length; l++) {
 			console.log(queryobj);
 			var rbstr = queryobj.blocks[l].rangestart === queryobj.blocks[l].rangeend ? 'BLOCK' : 'RANGEBLOCK';
-			rbstr = (!Array.isArray(queryobj.blocks[l].restrictions) ? 'Has ' + rbstr.toLowerCase() + 's' : rbstr + 'ED');
+			rbstr = (!Array.isArray(queryobj.blocks[l].restrictions) ? 'Has ' + rbstr.toLowerCase() + 's' : rbstr + 'ED')
 			ret.push('<b>' + popupString(rbstr) + '</b>' );
 		}
 	}
