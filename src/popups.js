@@ -2113,9 +2113,16 @@ Title.prototype.anchorString=function() {
 	if (!this.anchor) { return ''; }
 	var split=this.anchor.parenSplit(/((?:[.][0-9A-F]{2})+)/);
 	var len=split.length;
+	var uri;
 	for (var j=1; j<len; j+=2) {
+		uri = split[j].split('.').join('%');
 		// FIXME s/decodeURI/decodeURIComponent/g ?
-		split[j]=decodeURIComponent(split[j].split('.').join('%')).split('_').join(' ');
+		try {
+			split[j] = decodeURIComponent(uri).split('_').join(' ');
+		} catch (e) {
+			// catch  URIError: malformed URI sequence
+			split[j]= uri.split('_').join(' ');;
+		}
 	}
 	return split.join('');
 };
