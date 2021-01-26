@@ -945,6 +945,8 @@ function parseCmd(str) {
 	return false;
 }
 
+// FIXME: Only used once here, confusing with native (and more widely-used) unescape, should probably be replaced
+// Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
 function unEscape(str, sep) {
 	return str.split('\\\\').join('\\').split('\\'+sep).join(sep).split('\\n').join('\n');
 }
@@ -2113,16 +2115,9 @@ Title.prototype.anchorString=function() {
 	if (!this.anchor) { return ''; }
 	var split=this.anchor.parenSplit(/((?:[.][0-9A-F]{2})+)/);
 	var len=split.length;
-	var uri;
 	for (var j=1; j<len; j+=2) {
-		uri = split[j].split('.').join('%');
 		// FIXME s/decodeURI/decodeURIComponent/g ?
-		try {
-			split[j] = decodeURIComponent(uri).split('_').join(' ');
-		} catch (e) {
-			// catch  URIError: malformed URI sequence
-			split[j]= uri.split('_').join(' ');;
-		}
+		split[j]=decodeURIComponent(split[j].split('.').join('%')).split('_').join(' ');
 	}
 	return split.join('');
 };
@@ -2190,6 +2185,7 @@ Title.prototype.fromURL=function(h) {
 
 	// no more special cases to check --
 	// hopefully it's not a disguised user-related or specially treated special page
+	// Includes references
 	var m=pg.re.main.exec(h);
 	if(m === null) { this.value=null; }
 	else {
@@ -2209,16 +2205,22 @@ Title.prototype.fromURL=function(h) {
 	return this;
 };
 Title.prototype.decodeNasties=function(txt) {
-	var ret= this.decodeEscapes(decodeURI(txt));
+	// myDecodeURI uses decodeExtras, which removes _,
+	// thus ruining citations previews, which are formated as "cite_note-1"
+	var ret= decodeURI(this.decodeEscapes(txt));
 	ret = ret.replace(/[_ ]*$/, '');
 	return ret;
 };
+// Decode valid %-encodings, otherwise escape them
 Title.prototype.decodeEscapes=function(txt) {
 	var split=txt.parenSplit(/((?:[%][0-9A-Fa-f]{2})+)/);
 	var len=split.length;
+	// No %-encoded items found, so replace the literal %
+	if (len===1) {
+		return split[0].replace(/%(?![0-9a-fA-F][0-9a-fA-F])/g, "%25");
+	}
 	for (var i=1; i<len; i=i+2) {
-		// FIXME is decodeURIComponent better?
-		split[i]=unescape(split[i]);
+		split[i]=decodeURIComponent(split[i]);
 	}
 	return split.join('');
 };
