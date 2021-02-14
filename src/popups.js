@@ -4088,7 +4088,6 @@ function APIuserInfoPreviewHTML(article, download) {
 	if (queryobj.blocks) {
 		ret.push( popupString( 'IP user') ); //we only request list=blocks for IPs
 		for (var l=0; l<queryobj.blocks.length; l++) {
-			console.log(queryobj);
 			var rbstr = queryobj.blocks[l].rangestart === queryobj.blocks[l].rangeend ? 'BLOCK' : 'RANGEBLOCK';
 			rbstr = (!Array.isArray(queryobj.blocks[l].restrictions) ? 'Has ' + rbstr.toLowerCase() + 's' : rbstr + 'ED');
 			ret.push('<b>' + popupString(rbstr) + '</b>' );
