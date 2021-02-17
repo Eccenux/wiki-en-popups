@@ -2120,7 +2120,7 @@ Title.prototype.anchorString=function() {
 		// FIXME s/decodeURI/decodeURIComponent/g ?
 		value = split[j].split('.').join('%')
 		try {
-				value=decodeURIComponent(value);
+				value = decodeURIComponent(value);
 		} catch (e) {
 				// cannot decode
 		}
