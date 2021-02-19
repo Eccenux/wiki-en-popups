@@ -2214,9 +2214,13 @@ Title.prototype.fromURL=function(h) {
 Title.prototype.decodeNasties=function(txt) {
 	// myDecodeURI uses decodeExtras, which removes _,
 	// thus ruining citations previews, which are formated as "cite_note-1"
-	var ret= decodeURI(this.decodeEscapes(txt));
-	ret = ret.replace(/[_ ]*$/, '');
-	return ret;
+	try {
+		var ret= decodeURI(this.decodeEscapes(txt));
+		ret = ret.replace(/[_ ]*$/, '');
+		return ret;
+	} catch ( e ) {
+		return txt; // cannot decode
+	}
 };
 // Decode valid %-encodings, otherwise escape them
 Title.prototype.decodeEscapes=function(txt) {
