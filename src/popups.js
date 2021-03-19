@@ -3941,7 +3941,7 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 			page.revisions &&
 			page.revisions[0].contentmodel === 'wikitext'
 		) ? page.revisions[0].content : null;
-		if( typeof content === 'string' ) 
+		if( typeof content === 'string' && pg && pg.current && pg.current.link && pg.current.link.navpopup ) 
 		{
 			/* Not entirely safe, but the best we can do */
 			var p=new Previewmaker(content, pg.current.link.navpopup.article, pg.current.link.navpopup);
