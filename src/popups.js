@@ -3728,12 +3728,84 @@ function getTimeOffset() {
 		if( tz.indexOf('|') > -1 ) {
 			// New format
 			return parseInt(tz.split('|')[1],10);
-		} else if ( tz.indexOf(':') > -1 ) {
-			// Old format
-			return( parseInt(tz,10)*60 + parseInt(tz.split(':')[1],10) );
 		}
 	}
 	return 0;
+}
+
+function getTimeZone() {
+	if ( !pg.user.timeZone ) {
+		var tz = mw.user.options.get('timecorrection');
+		pg.user.timeZone = 'UTC';
+	
+		if(tz) {
+			var tzComponents = tz.split('|');
+			if( tzComponents.length === 3 && tzComponents[0] === 'ZoneInfo') {
+				pg.user.timeZone = tzComponents[2];
+			} else {
+				errlog( 'Unexpected timezone information: ' + tz );
+			}
+		}
+	}
+	return pg.user.timeZone
+}
+
+/*
+ * Should we use an offset or can we use proper timezones
+ */
+function useTimeOffset() {
+	if ( typeof Intl.DateTimeFormat.prototype.formatToParts === 'undefined' ) {
+		// IE 11
+		return true;
+	}
+	var tz = mw.user.options.get('timecorrection');
+	if(tz && tz.indexOf('ZoneInfo|') === -1 ) {
+		// System| Default system time, default for users who didn't configure timezone
+		// Offset| Manual defined offset by user
+		return true;
+	}
+	return false;
+}
+
+/*
+ * Array of locales for the purpose of javascript locale based formatting
+ * Filters down to those supported by the browser. Empty [] === System's default locale
+ */
+function getLocales() {
+	if ( !pg.user.locales ) {
+		var userLanguage = document.querySelector('html').getAttribute('lang'); // make sure we have HTML locale
+		if ( getValueOf( 'popupLocale' ) ) {
+			userLanguage = getValueOf( 'popupLocale' );
+		}
+		else if ( userLanguage === 'en' ) {
+			// en.wp tends to treat this as international english / unspecified
+			// but we have more specific settings in user options
+			if ( getMWDateFormat() === 'mdy' ) {
+				userLanguage = 'en-US';
+			} else {
+				userLanguage = 'en-GB';
+			}
+		}
+		pg.user.locales = Intl.DateTimeFormat.supportedLocalesOf( [userLanguage, navigator.language] );
+	}
+	return pg.user.locales;
+}
+
+/*
+ * Retrieve configured MW date format for this user
+ * These can be
+ * default
+ * dmy: time, dmy
+ * mdy: time, mdy
+ * ymd: time, ymd
+ * dmyt: dmy, time
+ * dmyts: dmy, time + seconds
+ * ISO 8601: YYYY-MM-DDThh:mm:ss (local time)
+ *
+ * This isn't too useful for us, as JS doesn't have formatters to match these private specifiers
+ */
+function getMWDateFormat() {
+	return mw.user.options.get( 'date' );
 }
 
 /*
@@ -3741,7 +3813,7 @@ function getTimeOffset() {
  * @param {Object[]} h - a list of revisions, returned from the API
  * @param {boolean} reallyContribs - true only if we're displaying user contributions
  */
-function editPreviewTable(article, h, reallyContribs, timeOffset) {
+function editPreviewTable(article, h, reallyContribs) {
 	var html=['<table>'];
 	var day=null;
 	var curart=article;
@@ -3785,9 +3857,9 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 			curart = new Title(page);
 		}
 		var minor = h[i].minor ? '<b>m </b>' : '';
-		var editDate = adjustDate(getDateFromTimestamp(h[i].timestamp), timeOffset);
-		var thisDay = dayFormat(editDate);
-		var thisTime = timeFormat(editDate);
+		var editDate = new Date(h[i].timestamp);
+		var thisDay = formattedDate(editDate);
+		var thisTime = formattedTime(editDate);
 		if (thisDay == day) {
 			thisDay = '';
 		} else {
@@ -3837,34 +3909,70 @@ function editPreviewTable(article, h, reallyContribs, timeOffset) {
 	return html.join('');
 }
 
-function getDateFromTimestamp(t) {
-	var s=t.split(/[^0-9]/);
-	switch(s.length) {
-	case 0: return null;
-	case 1: return new Date(s[0]);
-	case 2: return new Date(s[0], s[1]-1);
-	case 3: return new Date(s[0], s[1]-1, s[2]);
-	case 4: return new Date(s[0], s[1]-1, s[2], s[3]);
-	case 5: return new Date(s[0], s[1]-1, s[2], s[3], s[4]);
-	case 6: return new Date(s[0], s[1]-1, s[2], s[3], s[4], s[5]);
-	default: return new Date(s[0], s[1]-1, s[2], s[3], s[4], s[5], s[6]);
-	}
-}
-
 function adjustDate(d, offset) {
 	// offset is in minutes
 	var o=offset * 60 * 1000;
 	return new Date( +d + o);
 }
 
-function dayFormat(editDate, utc) {
-	if (utc) { return map(zeroFill, [editDate.getUTCFullYear(), editDate.getUTCMonth()+1, editDate.getUTCDate()]).join('-'); }
-	return map(zeroFill, [editDate.getFullYear(), editDate.getMonth()+1, editDate.getDate()]).join('-');
+/*
+ * This relies on the Date parser understanding en-US dates,
+ * which is pretty safe assumption, but not perfect.
+ */
+function convertTimeZone(date, timeZone) {
+    return new Date(date.toLocaleString("en-US", {timeZone: timeZone})); 
 }
 
-function timeFormat(editDate, utc) {
-	if (utc) { return map(zeroFill, [editDate.getUTCHours(), editDate.getUTCMinutes(), editDate.getUTCSeconds()]).join(':'); }
-	return map(zeroFill, [editDate.getHours(), editDate.getMinutes(), editDate.getSeconds()]).join(':');
+function formattedDateTime(date) {
+	// fallback for IE11 and unknown timezones
+	if ( useTimeOffset() ) {
+		return formattedDate( date ) + ' ' + formattedTime( date )
+	}
+
+	if ( getMWDateFormat() === 'ISO 8601' ) {
+		var d2 = convertTimeZone(date, getTimeZone());
+		return map(zeroFill, [d2.getFullYear(), d2.getMonth()+1, d2.getDate()]).join('-') + 'T' + map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':');
+	}
+
+	var options = getValueOf('popupDateTimeFormatterOptions');
+	options['timeZone'] = getTimeZone();
+	return date.toLocaleString( getLocales(), options );
+}
+
+function formattedDate(date) {
+	// fallback for IE11 and unknown timezones
+	if ( useTimeOffset() ) {
+		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
+		var d2 = adjustDate(date, getTimeOffset());
+		return map(zeroFill, [d2.getUTCFullYear(), d2.getUTCMonth()+1, d2.getUTCDate()]).join('-');
+	}
+
+	if ( getMWDateFormat() === 'ISO 8601' ) {
+		var d2 = convertTimeZone(date, getTimeZone());
+		return map(zeroFill, [d2.getFullYear(), d2.getMonth()+1, d2.getDate()]).join('-');
+	}
+
+	var options = getValueOf('popupDateFormatterOptions');
+	options['timeZone'] = getTimeZone();
+	return date.toLocaleDateString( getLocales(), options );
+}
+
+function formattedTime(date) {
+    // fallback for IE11 and unknown timezones
+    if ( useTimeOffset() ) {
+	    // we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
+		var d2 = adjustDate(date, getTimeOffset());
+		return map(zeroFill, [d2.getUTCHours(), d2.getUTCMinutes(), d2.getUTCSeconds()]).join(':');
+    }
+
+	if ( getMWDateFormat() === 'ISO 8601' ) {
+		var d2 = convertTimeZone(date, getTimeZone());
+		return map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':');
+	}
+
+	var options = getValueOf('popupTimeFormatterOptions');
+	options['timeZone'] = getTimeZone();
+	return date.toLocaleTimeString( getLocales(), options );
 }
 
 function showAPIPreview(queryType, html, id, navpop, download) {
@@ -4089,11 +4197,11 @@ function APIuserInfoPreviewHTML(article, download) {
 			}
 		}
 		if( user.registration )
-			ret.push( pg.escapeQuotesHTML((user.editcount?user.editcount:'0') + popupString(' edits since: ') + (user.registration?dayFormat(getDateFromTimestamp(user.registration)):'')) );
+			ret.push( pg.escapeQuotesHTML((user.editcount?user.editcount:'0') + popupString(' edits since: ') + (user.registration?formattedDate(new Date(user.registration)):'')) );
 	}
 
 	if (queryobj.usercontribs && queryobj.usercontribs.length) {
-		ret.push( popupString('last edit on ') + dayFormat(getDateFromTimestamp(queryobj.usercontribs[0].timestamp)) );
+		ret.push( popupString('last edit on ') + formattedDate(new Date(queryobj.usercontribs[0].timestamp)) );
 	}
 	
 	if (queryobj.blocks) {
@@ -4123,7 +4231,7 @@ function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
 			edits=anyChild(jsobj.query.pages).revisions;
 		}
 
-		var ret=editPreviewTable(article, edits, reallyContribs, getTimeOffset());
+		var ret=editPreviewTable(article, edits, reallyContribs);
 		return ret;
 	} catch (someError) {
 		return 'History preview failed :-(';
@@ -6157,13 +6265,9 @@ function diffDatesTable( navpop ) {
 function diffDatesTableRow( revision, label ) {
 	var txt='';
 	var lastModifiedDate = new Date(revision.timestamp);
-	var datePrint=getValueOf('popupDiffDatePrinter');
-	if (typeof lastModifiedDate[datePrint] == 'function') {
-		var d2 = adjustDate(lastModifiedDate, getTimeOffset());
-		txt = dayFormat(d2, true) + ' ' + timeFormat(d2, true);
-	} else {
-		txt = tprintf('Invalid %s %s', ['popupDiffDatePrinter', datePrint]);
-	}
+
+	txt = formattedDateTime(lastModifiedDate);
+	
 	var revlink = generalLink({url: mw.config.get('wgScript') + '?oldid='+revision.revid,
 				   text: label, title: label});
 	return simplePrintf('<tr><td>%s</td><td>%s</td></tr>', [ revlink, txt ]);
@@ -6804,6 +6908,27 @@ function setOptions() {
 	newOption('popupModifierAction',      'enable'); // or 'disable'
 	newOption('popupDraggable',           true);
 	newOption('popupReview',              false);
+	newOption('popupLocale',              false);
+	newOption('popupDateTimeFormatterOptions', {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric',
+		hour12: false,
+		hour: '2-digit',
+		minute: '2-digit',
+		second: '2-digit'
+	} );
+	newOption('popupDateFormatterOptions', {
+		year: 'numeric',
+		month: 'long',
+		day: 'numeric'
+	} );
+	newOption('popupTimeFormatterOptions', {
+		hour12: false,
+		hour: '2-digit',
+		minute: '2-digit',
+		second: '2-digit'
+	} );
 
 //<NOLITE>
 	// images
@@ -6856,7 +6981,7 @@ function setOptions() {
 	newOption('popupDiffContextLines',      2);
 	newOption('popupDiffContextCharacters', 40);
 	newOption('popupDiffDates',             true);
-	newOption('popupDiffDatePrinter',       'toLocaleString');
+	newOption('popupDiffDatePrinter',       'toLocaleString'); // no longer in use
 
 	// edit summaries. God, these are ugly.
 	newOption('popupReviewedSummary',          popupString('defaultpopupReviewedSummary') );
