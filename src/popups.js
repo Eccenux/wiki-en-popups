@@ -1466,7 +1466,9 @@ Insta.convert = function(wiki)
 	// compare current line against a string or regexp
 	// if passed a string it will compare only the first string.length characters
 	// if passed a regexp the result is stored in r
-	function compareLineStringOrReg(c) { return (typeof c == 'string') ? (ll[0].substr(0,c.length)==c) : (r = ll[0].match(c)); }
+	function compareLineStringOrReg(c) {
+		return (typeof c == 'string') ? (ll[0] && ll[0].substr(0,c.length)==c) : (r = ll[0] && ll[0].match(c));
+	}
 
 	function compareLineString(c) { return ll[0]==c; } // compare current line against a string
 	function charAtPoint(p) { return ll[0].charAt(p); } // return char at pos p
