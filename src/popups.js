@@ -4181,8 +4181,8 @@ function APIuserInfoPreviewHTML(article, download) {
 		}
 		if( getValueOf('popupShowGender') && user.gender ) {
 			switch( user.gender ) {
-				case "male": ret.push( popupString( "\u2642" ) ); break;
-				case "female": ret.push( popupString( "\u2640" ) ); break;
+				case "male": ret.push( popupString( "he/him" ) ); break;
+				case "female": ret.push( popupString( "she/her" ) ); break;
 			}
 		}
 		if( user.groups ) {
