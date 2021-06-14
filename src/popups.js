@@ -4181,8 +4181,8 @@ function APIuserInfoPreviewHTML(article, download) {
 		}
 		if( getValueOf('popupShowGender') && user.gender ) {
 			switch( user.gender ) {
-				case "male": ret.push( popupString( "he/him" ) ); break;
-				case "female": ret.push( popupString( "she/her" ) ); break;
+				case "male": ret.push( popupString( "he/him" ) + ' · ' ); break;
+				case "female": ret.push( popupString( "she/her" ) + ' · ' ); break;
 			}
 		}
 		if( user.groups ) {
@@ -4214,6 +4214,16 @@ function APIuserInfoPreviewHTML(article, download) {
 			ret.push('<b>' + popupString(rbstr) + '</b>' );
 		}
 	}
+
+    // if any element of ret ends with ' · ', merge it with the next element to avoid
+    // the .join(', ') call inserting a comma after it
+    for (var m=0; m<ret.length - 1; m++) {
+        if ((ret[m].length > 3) && (ret[m].substring(ret[m].length - 3) === ' · ')) {
+            ret[m] = ret[m] + ret[m+1];
+            ret.splice(m+1, 1); // delete element at index m+1
+            m--;
+        }
+    }
 	
 	ret = '<hr />' + ret.join( ', ' );
 	return ret;
