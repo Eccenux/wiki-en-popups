@@ -7271,6 +7271,8 @@ pg.string = {
 	'Has blocks': 'Has blocks',
 	' edits since: ': ' edits since: ',
 	'last edit on ': 'last edit on ',
+    'he/him': 'he/him',
+    'she/her': 'she/her',
 	/////////////////////////////////////
 	// Autoediting
 	/////////////////////////////////////
