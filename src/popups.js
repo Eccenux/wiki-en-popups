@@ -1839,6 +1839,8 @@ Insta.convert = function(wiki)
 			replace(/(^| )(https?|news|ftp|mailto|gopher|irc):(\/*)([^ $]*[^.,!?;: $])/g, function($0,$1,$2,$3,$4){return f("?<a class='external' href='?:?'>?:?</a>", htmlescape_text($1), htmlescape_attr($2), htmlescape_attr($3) + htmlescape_attr($4), htmlescape_text($2), htmlescape_text($3) + htmlescape_text($4)); }).
 
 			replace('__NOTOC__','').
+			replace('__NOINDEX__','').
+			replace('__INDEX__','').
 			replace('__NOEDITSECTION__','');
 	}
 
