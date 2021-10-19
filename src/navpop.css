@@ -150,6 +150,26 @@ a.popup_change_title_link {
   font-size: 120%;
 }
 
+.popup_history_row_odd,
+.popup_history_row_even {
+	display: flex;
+}
+
+.popup_history_row_even td:nth-child(3),
+.popup_history_row_odd td:nth-child(3) {
+	flex: 3;
+	word-break: break-word;
+}
+.popup_history_row_even td:nth-child(4),
+.popup_history_row_odd td:nth-child(4) {
+	flex: 7;
+	word-break: break-word;
+}
+.popup_history_row_even > td:not(:last-child),
+.popup_history_row_odd > td:not(:last-child) {
+	margin-right: 2px;
+}
+
 /* disable interwiki styling */
 .popupPreview a.extiw,
 .popupPreview a.extiw:active {
