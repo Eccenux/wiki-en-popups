@@ -27,6 +27,7 @@ $(function () {
 
 // Trying to shove as many of these as possible into the pg (popup globals) object
 var pg = {
+	api: {},              // MediaWiki API requests
 	re: {},               // regexps
 	ns: {},               // namespaces
 	string: {},           // translatable strings
@@ -1197,7 +1198,7 @@ Downloader.prototype.getData = function () {if (!this.http) { return null; } ret
 Downloader.prototype.setTarget = function () {
 	if (!this.http) { return null; }
 	this.http.open(this.method, this.url, this.async);
-	this.http.setRequestHeader( 'Api-User-Agent', pg.misc.userAgent );
+	this.http.setRequestHeader( 'Api-User-Agent', pg.api.userAgent );
 };
 /** Gets the state of the download. */
 Downloader.prototype.getReadyState=function () {if (!this.http) { return null; } return this.http.readyState;};
@@ -2967,6 +2968,10 @@ function fillEmptySpans(args) {
 			continue;
 		}
 		var structurefn=structure[spans[i]];
+		if ( structurefn === undefined ) {
+			// nothing to do for this structure part
+			continue;
+		}
 		var setfn = setPopupHTML;
 		if (getValueOf('popupActiveNavlinks') && 
 			(spans[i].indexOf('popupTopLinks')===0 || spans[i].indexOf('popupRedirTopLinks')===0)
@@ -3031,7 +3036,6 @@ function makeEmptySpans (list, navpop) {
 	}
 	return ret;
 }
-
 
 function emptySpanHTML(name, id, tag, classname) {
 	tag = tag || 'span';
@@ -3703,6 +3707,13 @@ function loadAPIPreview(queryType, article, navpop) {
 	pendingNavpopTask(navpop);
 	var callback=function(d){
 		log( "callback of API functions was hit" );
+		if ( queryType === 'userinfo' ) {
+			// We need to do another API request
+			fetchUserGroupNames( d.data ).then( function() {
+				showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
+				return;
+			} );
+		}
 		showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
 	};
 	var go = function(){
@@ -3979,6 +3990,26 @@ function formattedTime(date) {
 	return date.toLocaleTimeString( getLocales(), options );
 }
 
+// Get the proper groupnames for the technicalgroups
+function fetchUserGroupNames( userinfoResponse ) {
+	var	queryObj=getJsObj(userinfoResponse).query;
+	var user = anyChild( queryObj.users );
+	var messages = [];
+	if( user.groups ) {
+		user.groups.forEach( function ( groupName ) {
+			if( ["*", "user", "autoconfirmed", "extendedconfirmed"].indexOf( groupName ) === -1 ) {
+				messages.push( 'group-' + groupName + '-member' );
+			}
+		} );
+	}
+	if( queryObj.globaluserinfo && queryObj.globaluserinfo.groups ) {
+		queryObj.globaluserinfo.groups.forEach( function ( groupName ) {
+			messages.push( 'group-' + groupName + '-member'  );
+		} );
+	}
+	return getMwApi().loadMessagesIfMissing( messages );
+}
+
 function showAPIPreview(queryType, html, id, navpop, download) {
 	// DJ: done
 	var target='popupPreview';
@@ -4152,7 +4183,7 @@ function APIuserInfoPreviewHTML(article, download) {
 	try{
 		queryobj=getJsObj(download.data).query;
 	} catch(someError) { return 'Userinfo preview failed :('; }
-
+	
 	var user=anyChild(queryobj.users);
 	if (user) {
 		var globaluserinfo=queryobj.globaluserinfo;
@@ -4188,17 +4219,20 @@ function APIuserInfoPreviewHTML(article, download) {
 			}
 		}
 		if( user.groups ) {
-			for( var j=0; j < user.groups.length; j++) {
-				var currentGroup = user.groups[j];
-				if( ["*", "user", "autoconfirmed", "extendedconfirmed"].indexOf( currentGroup ) === -1 ) {
-					ret.push( pg.escapeQuotesHTML(user.groups[j]) );
+			user.groups.forEach( function ( groupName ) {
+				if( ["*", "user", "autoconfirmed", "extendedconfirmed"].indexOf( groupName ) === -1 ) {
+					ret.push( pg.escapeQuotesHTML(
+						mw.message( 'group-' + groupName + '-member', user.gender ).text()
+					) );
 				}
-			}
+			} );
 		}
 		if( globaluserinfo && globaluserinfo.groups ) {
-			for( var k=0; k < globaluserinfo.groups.length; k++) {
-				ret.push( '<i>'+pg.escapeQuotesHTML(globaluserinfo.groups[k])+'</i>' );
-			}
+			globaluserinfo.groups.forEach( function ( groupName ) {
+				ret.push( '<i>'+pg.escapeQuotesHTML(
+					mw.message( 'group-' + groupName + '-member', user.gender ).text()
+				)+'</i>' );
+			} );
 		}
 		if( user.registration )
 			ret.push( pg.escapeQuotesHTML((user.editcount?user.editcount:'0') + popupString(' edits since: ') + (user.registration?formattedDate(new Date(user.registration)):'')) );
@@ -4484,6 +4518,7 @@ function setRedirs() {
 function setInterwiki() {
 	if (pg.wiki.wikimedia) {
 		// From https://meta.wikimedia.org/wiki/List_of_Wikipedias
+		https://en.wikipedia.org/w/api.php?action=sitematrix&format=json&smtype=language&smlangprop=code&formatversion=2
 		pg.wiki.interwiki='aa|ab|ace|af|ak|als|am|an|ang|ar|arc|arz|as|ast|av|ay|az|ba|bar|bat-smg|bcl|be|be-x-old|bg|bh|bi|bjn|bm|bn|bo|bpy|br|bs|bug|bxr|ca|cbk-zam|cdo|ce|ceb|ch|cho|chr|chy|ckb|co|cr|crh|cs|csb|cu|cv|cy|da|de|diq|dsb|dv|dz|ee|el|eml|en|eo|es|et|eu|ext|fa|ff|fi|fiu-vro|fj|fo|fr|frp|frr|fur|fy|ga|gag|gan|gd|gl|glk|gn|got|gu|gv|ha|hak|haw|he|hi|hif|ho|hr|hsb|ht|hu|hy|hz|ia|id|ie|ig|ii|ik|ilo|io|is|it|iu|ja|jbo|jv|ka|kaa|kab|kbd|kg|ki|kj|kk|kl|km|kn|ko|koi|kr|krc|ks|ksh|ku|kv|kw|ky|la|lad|lb|lbe|lg|li|lij|lmo|ln|lo|lt|ltg|lv|map-bms|mdf|mg|mh|mhr|mi|mk|ml|mn|mo|mr|mrj|ms|mt|mus|mwl|my|myv|mzn|na|nah|nap|nds|nds-nl|ne|new|ng|nl|nn|no|nov|nrm|nv|ny|oc|om|or|os|pa|pag|pam|pap|pcd|pdc|pfl|pi|pih|pl|pms|pnb|pnt|ps|pt|qu|rm|rmy|rn|ro|roa-rup|roa-tara|ru|rue|rw|sa|sah|sc|scn|sco|sd|se|sg|sh|si|simple|sk|sl|sm|sn|so|sq|sr|srn|ss|st|stq|su|sv|sw|szl|ta|te|tet|tg|th|ti|tk|tl|tn|to|tpi|tr|ts|tt|tum|tw|ty|udm|ug|uk|ur|uz|ve|vec|vi|vls|vo|wa|war|wo|wuu|xal|xh|yi|yo|za|zea|zh|zh-classical|zh-min-nan|zh-yue|zu';
 		pg.re.interwiki=RegExp('^'+pg.wiki.interwiki+':');
 	} else {
@@ -5352,7 +5387,7 @@ function setSiteInfo() {
 	} else {
 		pg.wiki.hostname = location.hostname; // use in preference to location.hostname for flexibility (?)
 	}
-	pg.wiki.wikimedia=RegExp('(wiki([pm]edia|source|books|news|quote|versity)|wiktionary|mediawiki)[.]org').test(pg.wiki.hostname);
+	pg.wiki.wikimedia=RegExp('(wiki([pm]edia|source|books|news|quote|versity|species|voyage|data)|metawiki|wiktionary|mediawiki)[.]org').test(pg.wiki.hostname);
 	pg.wiki.wikia=RegExp('[.]wikia[.]com$', 'i').test(pg.wiki.hostname);
 	pg.wiki.isLocal=RegExp('^localhost').test(pg.wiki.hostname);
 	pg.wiki.commons=( pg.wiki.wikimedia && pg.wiki.hostname != 'commons.wikimedia.org') ? 'commons.wikimedia.org' : null;
@@ -5362,11 +5397,6 @@ function setSiteInfo() {
 }
 
 function setUserInfo() {
-	var api = new mw.Api( {
-		    ajax: {
-		        headers: { 'Api-User-Agent': pg.misc.userAgent }
-		    }
-		} );
 	var params = {
 			action: 'query',
 			list: 'users',
@@ -5376,11 +5406,26 @@ function setUserInfo() {
     
  	pg.user.canReview = false;
     if (getValueOf('popupReview')) {
-		api.get(params).done(function(data){
+		getMwApi().get(params).done(function(data){
 			var rights = data.query.users[0].rights;
 			pg.user.canReview = rights.indexOf('review') !== -1; // TODO: Should it be a getValueOf('ReviewRight') ?
 		});
     }
+}
+
+function fetchSpecialPageNames() {
+	var params = {
+		action: 'query',
+		meta: 'siteinfo',
+		siprop: 'specialpagealiases',
+		formatversion: 2,
+		// cache for an hour
+		uselang: 'content',
+		maxage: 3600
+	};
+	return getMwApi().get( params ).then( function ( data ) {
+		pg.wiki.specialpagealiases = data.query.specialpagealiases;
+	} );
 }
 
 function setTitleBase() {
@@ -5420,16 +5465,41 @@ function setMainRegex() {
 	pg.re.main = RegExp(reStart + literalizeRegex(pg.wiki.sitebase) + reEnd);
 }
 
+function buildSpecialPageGroup( specialPageObj ) {
+	var variants = [];
+	variants.push( mw.util.escapeRegExp(specialPageObj['realname']));
+	variants.push( mw.util.escapeRegExp(encodeURI(specialPageObj['realname'])));
+	specialPageObj.aliases.forEach( function( alias ) {
+		variants.push( mw.util.escapeRegExp(alias) );
+		variants.push( mw.util.escapeRegExp(encodeURI(alias)) );
+	} );
+	return variants.join('|');
+}
+
 function setRegexps() {
-	// TODO: We shoud use an api call to get the aliases for special pages, now it does not work for non-English wikipedias: 
-	// E.g., https://ru.wikipedia.org/w/api.php?action=query&meta=siteinfo&siprop=specialpagealiases&formatversion=2
 	setMainRegex();
 	var sp=nsRe(pg.nsSpecialId);
 	pg.re.urlNoPopup=RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9]|^#$)') ;
-	pg.re.contribs  =RegExp('(title=|/)'  + sp + '(?:%3A|:)Contributions' + '(&target=|/|/' + nsRe(pg.nsUserId)+':)(.*)') ;
-	pg.re.email	    =RegExp('(title=|/)'  + sp + '(?:%3A|:)EmailUser'	 + '(&target=|/|/(?:' + nsRe(pg.nsUserId)+':)?)(.*)') ;
-	pg.re.backlinks =RegExp('(title=|/)'  + sp + '(?:%3A|:)WhatLinksHere' + '(&target=|/)([^&]*)');
-	pg.re.specialdiff=RegExp('/'          + sp + '(?:%3A|:)Diff/([^?#]*)');
+
+	pg.wiki.specialpagealiases.forEach( function( specialpage ) {
+		if( specialpage.realname === 'Contributions' ) {
+			pg.re.contribs = RegExp('(title=|/)' + sp + 
+				'(?:%3A|:)(?:' + buildSpecialPageGroup(specialpage) + ')' +
+				'(&target=|/|/' + nsRe(pg.nsUserId)+':)(.*)', 'i') ;
+		} else if ( specialpage.realname === 'Diff' ) {
+			pg.re.specialdiff = RegExp('/' + sp +
+				'(?:%3A|:)(?:' + buildSpecialPageGroup(specialpage) + ')' +
+				'/([^?#]*)', 'i' );
+		} else if ( specialpage.realname === 'Emailuser' ) {
+			pg.re.email = RegExp( '(title=|/)' + sp +
+				'(?:%3A|:)(?:' + buildSpecialPageGroup(specialpage) +
+				')'	+ '(&target=|/|/(?:' + nsRe(pg.nsUserId)+':)?)(.*)', 'i') ;
+		} else if ( specialpage.realname === 'Whatlinkshere' ) {
+			pg.re.backlinks = RegExp( '(title=|/)' + sp +
+				'(?:%3A|:)(?:' + buildSpecialPageGroup(specialpage) +
+				')' + '(&target=|/)([^&]*)', 'i');
+		}
+	} );
 
 //<NOLITE>
 	var im=nsReImage();
@@ -5493,8 +5563,20 @@ function setMisc() {
 		{from: '%24', to: '$'},
 		{from: '%26',   to: '&' } // no ,
 		];
+}
 
-	pg.misc.userAgent = 'Navigation popups/1.0 (' + mw.config.get( 'wgServerName' ) +')';
+function getMwApi() {
+	if ( !pg.api.client ) {
+		pg.api.userAgent = 'Navigation popups/1.0 (' + mw.config.get( 'wgServerName' ) +')';
+		pg.api.client = new mw.Api( {
+		    ajax: {
+		        headers: {
+		        	'Api-User-Agent': pg.api.userAgent
+		        }
+		    }
+		} );
+	}
+	return pg.api.client;
 }
 
 // We need a callback since this might end up asynchronous because of
@@ -5506,9 +5588,17 @@ function setupPopups( callback ) {
 		}
 		return;
 	}
-	// These dependencies are also enforced from the gadget,
+	// These dependencies should alse be enforced from the gadget,
 	// but not everyone loads this as a gadget, so double check
-	mw.loader.using( ['mediawiki.util', 'mediawiki.user', 'user.options'] ).then( function() {
+	mw.loader.using( [
+		'mediawiki.util',
+		'mediawiki.api',
+		'mediawiki.user',
+		'user.options',
+		'mediawiki.jqueryMsg'
+	] )
+	.then( fetchSpecialPageNames )
+	.then( function() {
 		// NB translatable strings should be set up first (strings.js)
 		// basics
 		setupDebugging();
@@ -6021,11 +6111,7 @@ function addPopupShortcut(html, key) {
 function loadDiff(article, oldid, diff, navpop) {
 	navpop.diffData={ oldRev: {}, newRev: {} };
 	mw.loader.using( 'mediawiki.api' ).then( function() {
-		var api = new mw.Api( {
-		    ajax: {
-		        headers: { 'Api-User-Agent': pg.misc.userAgent }
-		    }
-		} );
+		var api = getMwApi();
 		var params = {
 			action: 'compare',
 			prop: 'ids|title'
@@ -6097,18 +6183,13 @@ function addReviewLink (navpop, target) {
 	if (! pg.user.canReview) return;
 	// If 'newRev' is older than 'oldRev' than it could be confusing, so we do not show the review link.
 	if (navpop.diffData.newRev.revid <= navpop.diffData.oldRev.revid) return;
-	var api = new mw.Api( {
-		    ajax: {
-		        headers: { 'Api-User-Agent': pg.misc.userAgent }
-		    }
-		} );
 	var params = {
 		action: 'query',
 		prop: 'info|flagged',
 		revids: navpop.diffData.oldRev.revid,
 		formatversion : 2
 	};
-	api.get (params).then(function(data){
+	getMwApi().get(params).then(function(data){
 		var stable_revid = data.query.pages[0].flagged && data.query.pages[0].flagged.stable_revid || 0;
 		// The diff can be reviewed if the old version is the last reviewed version
 		// TODO: Other possible conditions that we may want to implement instead of this one:
@@ -6494,11 +6575,6 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 	};
 	if ( action === 'unwatch' ) reqData.unwatch = true;
 
-	var api = new mw.Api( {
-	    ajax: {
-	        headers: { 'Api-User-Agent': pg.misc.userAgent }
-	    }
-	} );
 	// Load the Addedwatchtext or Removedwatchtext message and show it
 	var mwTitle = mw.Title.newFromText( title );
 	var messageName;
@@ -6508,7 +6584,7 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 		messageName = action === 'watch' ? 'addedwatchtext' : 'removedwatchtext';
 	}
 	$.when(
-		api.postWithToken( 'watch', reqData ),
+		getMwApi().postWithToken( 'watch', reqData ),
 		mw.loader.using( [ 'mediawiki.api', 'mediawiki.jqueryMsg' ] ).then( function () {
 			return api.loadMessagesIfMissing( [ messageName ] );
 		} )
