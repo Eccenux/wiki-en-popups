@@ -3711,8 +3711,8 @@ function loadAPIPreview(queryType, article, navpop) {
 			// We need to do another API request
 			fetchUserGroupNames( d.data ).then( function() {
 				showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
-				return;
 			} );
+			return;
 		}
 		showAPIPreview(queryType, htmlGenerator(article,d,navpop), navpop.idNumber, navpop, d);
 	};
