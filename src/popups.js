@@ -46,9 +46,12 @@ var pg = {
 	endoflist: null
 };
 /* Bail if the gadget/script is being loaded twice */
-if( window.pg ) {
+/* An element with id "pg" would add a window.pg property, ignore such property */
+if (window.pg && !(window.pg instanceof HTMLElement)) {
 	return;
 }
+/* Export to global context */
+window.pg = pg;
 /* Export to global context */
 window.pg = pg;
 
