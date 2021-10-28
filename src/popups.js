@@ -52,9 +52,6 @@ if (window.pg && !(window.pg instanceof HTMLElement)) {
 }
 /* Export to global context */
 window.pg = pg;
-/* Export to global context */
-window.pg = pg;
-
 /// Local Variables: ///
 /// mode:c ///
 /// End: ///
