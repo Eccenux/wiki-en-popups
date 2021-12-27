@@ -4070,7 +4070,7 @@ function APIbacklinksPreviewHTML(article, download/*, navpop*/ ) {
 		if (!list) { return popupString('No backlinks found'); }
 		for ( var i=0; i < list.length; i++ ) {
 			var t=new Title(list[i].title);
-			html.push('<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t + '</a>');
+			html.push('<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t.toString().entify() + '</a>');
 		}
 		html=html.join(', ');
 		if (jsObj['continue'] && jsObj['continue'].blcontinue) {
