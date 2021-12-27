@@ -1102,7 +1102,7 @@ function bannerMessage(s) {
 	var headings=document.getElementsByTagName('h1');
 	if (headings) {
 		var div=document.createElement('div');
-		div.innerHTML='<font size=+1><b>' + s + '</b></font>';
+		div.innerHTML='<font size=+1><b>' + pg.escapeQuotesHTML(s) + '</b></font>';
 		headings[0].parentNode.insertBefore(div, headings[0]);
 	}
 }
