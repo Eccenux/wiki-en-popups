@@ -1592,7 +1592,9 @@ Insta.convert = function(wiki)
 
 			while (td_line.length) ll.unshift(td_match[1] + td_line.pop());
 
-		} else ps(td_match[match_i]);
+		} else {
+			ps(parse_inline_nowiki(td_match[match_i]));
+		}
 
 		var tc = 0, td = [];
 
