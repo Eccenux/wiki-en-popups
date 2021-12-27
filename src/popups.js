@@ -4579,22 +4579,22 @@ function doSelectionPopup() {
 	var close=sel.indexOf(']]');
 	if (open == -1 || ( pipe == -1 && close == -1) ) { return; }
 	if (pipe != -1 && open > pipe || close != -1 && open > close) { return; }
+	var article=new Title(sel.substring(open+2, (pipe < 0) ? close : pipe))
 	if (getValueOf('popupOnEditSelection')=='boxpreview') {
-		return doSeparateSelectionPopup(sel);
+		return doSeparateSelectionPopup(sel, article);
 	}
-	var article=new Title(sel.substring(open+2, (pipe < 0) ? close : pipe)).urlString();
 	if (close > 0 && sel.substring(close+2).indexOf('[[') >= 0) { 
 		return; 
 	}
 	var a=document.createElement('a');
-	a.href=pg.wiki.titlebase + article;
+	a.href=pg.wiki.titlebase + article.urlString();
 	mouseOverWikiLink2(a);
 	if (a.navpopup) {
 		a.navpopup.addHook(function(){runStopPopupTimer(a.navpopup);}, 'unhide', 'after');
 	}
 }
 
-function doSeparateSelectionPopup(str) {
+function doSeparateSelectionPopup(str, article) {
 	var div=document.getElementById('selectionPreview');
 	if (!div) {
 		div = document.createElement('div');
@@ -4606,7 +4606,15 @@ function doSeparateSelectionPopup(str) {
 			return;
 		}
 	}
-	div.innerHTML=wiki2html(str);
+	var p = prepPreviewmaker(
+		str,
+		article,
+		newNavpopup(document.createElement('a'), article)
+	);
+	p.makePreview();
+	if (p.html) {
+		div.innerHTML = p.html;
+	}
 	div.ranSetupTooltipsAlready = false;
 	popTipsSoonFn('selectionPreview')();
 }
