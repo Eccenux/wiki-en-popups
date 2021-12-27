@@ -2793,6 +2793,15 @@ pg.escapeQuotesHTML = function ( text ) {
 		.replace(/>/g, "&gt;");
 };
 
+pg.unescapeQuotesHTML = function ( html ) {
+	// From https://stackoverflow.com/a/7394787
+	// This seems to be implemented correctly on all major browsers now, so we
+	// don't have to make our own function.
+	var txt = document.createElement("textarea");
+	txt.innerHTML = html;
+	return txt.value;
+};
+
 // ENDFILE: tools.js
 // STARTFILE: dab.js
 //<NOLITE>
@@ -6667,7 +6676,14 @@ function generalLink(l) {
 	if (newWin) { ret += ' target="_blank"'; }
 	if (typeof l.className!='undefined'&&l.className) { ret+=' class="'+l.className+'"'; }
 	ret += '>';
-	if (typeof l.text==typeof '') { ret+= l.text; }
+	if (typeof l.text==typeof '') {
+		// We need to HTML-escape this to avoid XSS, but we also want to
+		// display any existing HTML entities correctly, so unescape it first.
+		// For example, the display text of the user page menu item is defined
+		// as "user&nbsp;page", so we need to unescape first to avoid it being
+		// escaped to "user&amp;nbsp;page".
+		ret+= pg.escapeQuotesHTML(pg.unescapeQuotesHTML(l.text));
+	}
 	ret +='</a>';
 	return ret;
 }
