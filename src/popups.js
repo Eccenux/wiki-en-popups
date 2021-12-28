@@ -7135,7 +7135,7 @@ function setOptions() {
 	newOption('popupLinksNewWindow', {'lastContrib': true, 'sinceMe': true});
 
 	// regexps
-	newOption('popupDabRegexp', '(\\{\\{\\s*disambig(?!uation needed)|disambig(uation|)\\s*\\}\\}|disamb\\s*\\}\\}|dab\\s*\\}\\})|\\{\\{\\s*(((geo|hn|road?|school|number)dis)|[234][lc][acw]|(road|ship)index)(\\s*[|][^}]*)?\\s*[}][}]|is a .*disambiguation.*page');
+	newOption('popupDabRegexp', '\\{\\{\\s*(d(ab|isamb(ig(uation)?)?)|(((geo|hn|road?|school|number)dis)|[234][lc][acw]|(road|ship)index))\\s*(\\|[^}]*)?\\}\\}|is a .*disambiguation.*page');
 	newOption('popupAnchorRegexp', 'anchors?'); //how to identify an anchors template
 	newOption('popupStubRegexp', '(sect)?stub[}][}]|This .*-related article is a .*stub');
 	newOption('popupImageVarsRegexp', 'image|image_(?:file|skyline|name|flag|seal)|cover|badge|logo');
