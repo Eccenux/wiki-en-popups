@@ -7845,7 +7845,7 @@ $(function () {
 								navpop.diffData.newRev.revid,
 							]),
 						};
-						api
+						getMwApi()
 							.postWithToken('csrf', params)
 							.done(function () {
 								a.style.display = 'none';
