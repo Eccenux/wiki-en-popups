@@ -5096,7 +5096,7 @@ $(function () {
 		var messages = [];
 		if (user.groups) {
 			user.groups.forEach(function (groupName) {
-				if (['*', 'user', 'autoconfirmed', 'extendedconfirmed'].indexOf(groupName) === -1) {
+				if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'named'].indexOf(groupName) === -1) {
 					messages.push('group-' + groupName + '-member');
 				}
 			});
@@ -5360,7 +5360,7 @@ $(function () {
 			}
 			if (user.groups) {
 				user.groups.forEach(function (groupName) {
-					if (['*', 'user', 'autoconfirmed', 'extendedconfirmed'].indexOf(groupName) === -1) {
+					if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'named'].indexOf(groupName) === -1) {
 						ret.push(
 							pg.escapeQuotesHTML(mw.message('group-' + groupName + '-member', user.gender).text())
 						);
