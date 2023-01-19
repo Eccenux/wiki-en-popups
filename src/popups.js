@@ -92,6 +92,7 @@ $(function () {
 	function defaultPopupsContainer() {
 		if (getValueOf('popupOnlyArticleLinks')) {
 			return (
+                document.querySelector('.skin-vector-2022 .vector-body') ||
 				document.getElementById('mw_content') ||
 				document.getElementById('content') ||
 				document.getElementById('article') ||
