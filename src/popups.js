@@ -8363,7 +8363,9 @@ $(function () {
 		}
 		$.when(
 			getMwApi().postWithToken('watch', reqData),
-			getMwApi().loadMessagesIfMissing([messageName])
+			mw.loader.using(['mediawiki.api', 'mediawiki.jqueryMsg']).then(function () {
+				return api.loadMessagesIfMissing([messageName]);
+			})
 		).done(function () {
 			mw.notify(mw.message(messageName, title).parseDom());
 		});
