@@ -8363,7 +8363,7 @@ $(function () {
 		}
 		$.when(
 			getMwApi().postWithToken('watch', reqData),
-			return getMwApi().loadMessagesIfMissing([messageName])
+			getMwApi().loadMessagesIfMissing([messageName])
 		).done(function () {
 			mw.notify(mw.message(messageName, title).parseDom());
 		});
