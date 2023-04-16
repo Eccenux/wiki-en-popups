@@ -4724,7 +4724,7 @@ $(function () {
 				if (getValueOf('popupImageLinks')) {
 					trail = '&list=imageusage&iutitle=' + art;
 				}
-				url += 'titles=' + art + '&prop=revisions|imageinfo&rvprop=content' + trail;
+				url += 'titles=' + art + '&prop=revisions|imageinfo&rvslots=main&rvprop=content' + trail;
 				htmlGenerator = APIimagepagePreviewHTML;
 				break;
 			case 'backlinks':
@@ -4738,7 +4738,7 @@ $(function () {
 					url += 'titles=' + article.removeAnchor().urlString();
 				}
 				url +=
-					'&prop=revisions|pageprops|info|images|categories&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max';
+					'&prop=revisions|pageprops|info|images|categories&rvslots=main&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max';
 				htmlGenerator = APIrevisionPreviewHTML;
 				break;
 		}
@@ -5006,7 +5006,7 @@ $(function () {
 					'</a></td>'
 			);
 			var comment = '';
-			var c = h[i].comment || h[i].content;
+			var c = h[i].comment || ( typeof h[i].slots !== 'undefined' ? h[i].slots.main.content : null );
 			if (c) {
 				comment = new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
 			} else if (h[i].commenthidden) {
@@ -5140,8 +5140,10 @@ $(function () {
 				return;
 			}
 			var content =
-				page && page.revisions && page.revisions[0].contentmodel === 'wikitext'
-					? page.revisions[0].content
+				page && page.revisions && page.revisions[0] &&
+				page.revisions[0].slots && page.revisions[0].slots.main &&
+				page.revisions[0].slots.main.contentmodel === 'wikitext'
+					? page.revisions[0].slots.main.content
 					: null;
 			if (typeof content === 'string') {
 				download.data = content;
@@ -5183,8 +5185,10 @@ $(function () {
 		if (obj.query && obj.query.pages) {
 			var page = anyChild(obj.query.pages);
 			var content =
-				page && page.revisions && page.revisions[0].contentmodel === 'wikitext'
-					? page.revisions[0].content
+				page && page.revisions && page.revisions[0] &&
+				page.revisions[0].slots && page.revisions[0].slots.main &&
+				page.revisions[0].slots.main.contentmodel === 'wikitext'
+					? page.revisions[0].slots.main.content
 					: null;
 			if (
 				typeof content === 'string' &&
@@ -5210,8 +5214,10 @@ $(function () {
 			var jsObj = getJsObj(download.data);
 			var page = anyChild(jsObj.query.pages);
 			var content =
-				page && page.revisions && page.revisions[0].contentmodel === 'wikitext'
-					? page.revisions[0].content
+				page && page.revisions && page.revisions[0] &&
+				page.revisions[0].slots && page.revisions[0].slots.main &&
+				page.revisions[0].slots.main.contentmodel === 'wikitext'
+					? page.revisions[0].slots.main.content
 					: null;
 			var ret = '';
 			var alt = '';
@@ -5242,7 +5248,7 @@ $(function () {
 					'&callback=pg.fn.APIsharedImagePagePreviewHTML' +
 					'&requestid=' +
 					navpop.idNumber +
-					'&action=query&prop=revisions&rvprop=content&titles=' +
+					'&action=query&prop=revisions&rvslots=main&rvprop=content&titles=' +
 					encart;
 
 				ret =
@@ -7798,7 +7804,7 @@ $(function () {
 					var url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
 
 					url += 'revids=' + navpop.diffData.oldRev.revid + '|' + navpop.diffData.newRev.revid;
-					url += '&prop=revisions&rvprop=ids|timestamp|content';
+					url += '&prop=revisions&rvslots=main&rvprop=ids|timestamp|content';
 
 					getPageWithCaching(url, doneDiff, navpop);
 
@@ -7995,8 +8001,8 @@ $(function () {
 		// for speed reasons, we first do a line-based diff, discard stuff that seems boring, then
 		// do a word-based diff
 		// FIXME: sometimes this gives misleading diffs as distant chunks are squashed together
-		var oldlines = navpop.diffData.oldRev.revision.content.split('\n');
-		var newlines = navpop.diffData.newRev.revision.content.split('\n');
+		var oldlines = navpop.diffData.oldRev.revision.slots.main.content.split('\n');
+		var newlines = navpop.diffData.newRev.revision.slots.main.content.split('\n');
 		var inner = stripOuterCommonLines(oldlines, newlines, getValueOf('popupDiffContextLines'));
 		oldlines = inner.a;
 		newlines = inner.b;
@@ -8693,7 +8699,7 @@ $(function () {
 		var uN = l.article.userName();
 		var tool = getValueOf('popupEditCounterTool');
 		var url;
-		var defaultToolUrl = '//tools.wmflabs.org/supercount/index.php?user=$1&project=$2.$3';
+		var defaultToolUrl = 'https://xtools.wmflabs.org/ec?user=$1&project=$2.$3&uselang=' + mw.config.get('wgUserLanguage');
 
 		switch (tool) {
 			case 'custom':
@@ -8723,7 +8729,7 @@ $(function () {
 	function globalSearchLink(l) {
 		if (!saneLinkCheck(l)) return null;
 
-		var base = 'http://vs.aka-online.de/cgi-bin/globalwpsearch.pl?timeout=120&search=';
+		var base = 'https://global-search.toolforge.org/?uselang=' + mw.config.get('wgUserLanguage') + '&q=';
 		var article = l.article.urlString({ keepSpaces: true });
 
 		return generalNavLink({
