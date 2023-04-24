@@ -2261,7 +2261,6 @@ $(function () {
 
 		function parse_inline_wiki(str) {
 			str = parse_inline_images(str);
-			str = parse_inline_formatting(str);
 
 			// math
 			str = str.replace(/<(?:)math>(.*?)<\/math>/gi, '');
@@ -2280,7 +2279,7 @@ $(function () {
 			);
 
 			// text formatting
-			return (
+			str = 
 				str
 					// signatures
 					.replace(/~{5}(?!~)/g, date)
@@ -2422,7 +2421,8 @@ $(function () {
 					.replace('__NOINDEX__', '')
 					.replace('__INDEX__', '')
 					.replace('__NOEDITSECTION__', '')
-			);
+			;
+			return parse_inline_formatting(str);
 		}
 
 		// begin parsing
