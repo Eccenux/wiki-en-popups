@@ -188,3 +188,56 @@ special external link styling */
   background: none !important;
   padding: 0 !important;
 }
+
+/*
+	Mouse safe zones for popup menu.
+*/
+
+/* eye guide suggestion */	
+.popup_menu:hover
+{
+	box-shadow: 0 0 5px 5px rgba(179, 179, 255, 0.3)
+}
+
+/* trapezoid guide for the cursor */	
+.popup_menu::before {
+	content: '';
+	display: block;
+	position: absolute;
+	height: 1.5em;
+	top: -1.4em;
+	left: -1.2em;
+	width: calc(2 * var(--navpop-m-len, 6ch));
+	transform: perspective(1px) rotateX(1deg);
+}
+
+/* make the trapezoid go behing menu items */
+.popup_menu::before {
+	z-index: 1;
+}
+
+.popup_menu li {
+	position: relative;
+	z-index: 2;
+}
+
+/* additional hover margin on the sides */
+.popup_menu li::before {
+	content: '';
+	display: block;
+	position: absolute;
+	top: 0;
+	height: calc(100% + .5em);
+	left: -1.7em;
+	width: 1.7em;
+}
+
+.popup_menu li::after {
+	content: '';
+	display: block;
+	position: absolute;
+	top: 0;
+	height: calc(100% + .5em);
+	left: calc(10em - 1px);	/* depends on the width of the menu */
+	width: 1em;
+}
