@@ -1061,7 +1061,7 @@ $(function () {
 	pg.structures.menus.popupTopLinks = function (x, shorter) {
 		// FIXME maybe this stuff should be cached
 		var s = [];
-		var dropdiv = '<div class="popup_drop">';
+		var dropclass = 'popup_drop';
 		var enddiv = '</div>';
 		var hist = '<<history|shortcut=h>>';
 		if (!shorter) {
@@ -1094,9 +1094,9 @@ $(function () {
 		var protectDelete = 'if(admin){' + protect + del + '}';
 
 		if (getValueOf('popupActionsMenu')) {
-			s.push('<<mainlink>>*' + dropdiv + menuTitle('actions'));
+			s.push('<<mainlink>>*' + menuTitle(dropclass, 'actions'));
 		} else {
-			s.push(dropdiv + '<<mainlink>>');
+			s.push('<div class="'+dropclass+'">' + '<<mainlink>>');
 		}
 		s.push('<menu>');
 		s.push(editRow + markPatrolled + newTopic + hist + lastedit + thank);
@@ -1125,7 +1125,7 @@ $(function () {
 			'if(wikimedia){<menurow>}<<contribs|shortcut=c|contributions>>if(wikimedia){</menurow>}' +
 			'if(admin){<menurow><<deletedContribs>></menurow>}';
 
-		s.push('if(user){*' + dropdiv + menuTitle('user'));
+		s.push('if(user){*' + menuTitle(dropclass, 'user'));
 		s.push('<menu>');
 		s.push('<menurow><<userPage|shortcut=u|user&nbsp;page>>|<<userSpace|space>></menurow>');
 		s.push(
@@ -1148,7 +1148,7 @@ $(function () {
 		// popups menu starts here
 		if (getValueOf('popupSetupMenu') && !x.navpop.hasPopupMenu /* FIXME: hack */) {
 			x.navpop.hasPopupMenu = true;
-			s.push('*' + dropdiv + menuTitle('popupsMenu') + '<menu>');
+			s.push('*' + menuTitle(dropclass, 'popupsMenu') + '<menu>');
 			s.push('<<togglePreviews|toggle previews>>');
 			s.push('<<purgePopups|reset>>');
 			s.push('<<disablePopups|disable>>');
@@ -1157,8 +1157,10 @@ $(function () {
 		return navlinkStringToHTML(s.join(''), x.article, x.params);
 	};
 
-	function menuTitle(s) {
-		return '<a href="#" noPopup=1>' + popupString(s) + '</a>';
+	function menuTitle(dropclass, s) {
+		var text = popupString(s); // i18n
+		var len = text.length;
+		return '<div class="'+dropclass+'" style="--navpop-m-len:'+len+'ch">' + '<a href="#" noPopup=1>' + text + '</a>';
 	}
 
 	pg.structures.menus.popupRedirTitle = pg.structures.menus.popupTitle;
