@@ -683,14 +683,14 @@ $(function () {
 		/**
 		 * Condition to determine whether or not to drag. This function should take one parameter,
 		 * an Event.  To disable this, set it to <code>null</code>.
-		 * @type Function
+		 * @type {function}
 		 */
 		this.startCondition = null;
 
 		/**
 		 * Hook to be run when the drag finishes. This is passed the final coordinates of the
 		 * dragged object (two integers, x and y). To disables this, set it to <code>null</code>.
-		 * @type Function
+		 * @type {function}
 		 */
 		this.endHook = null;
 	}
@@ -1488,13 +1488,13 @@ $(function () {
 
 		/**
 		 * The url to download
-		 * @type String
+		 * @type {string}
 		 */
 		this.url = url;
 
 		/**
 		 * A universally unique ID number
-		 * @type integer
+		 * @type {number}
 		 */
 		this.id = null;
 
@@ -1507,33 +1507,33 @@ $(function () {
 
 		/**
 		 * What to do when the download completes successfully
-		 * @type Function
+		 * @type {function}
 		 * @private
 		 */
 		this.callbackFunction = null;
 
 		/**
 		 * What to do on failure
-		 * @type Function
+		 * @type {function}
 		 * @private
 		 */
 		this.onFailure = null;
 
 		/**
 		 * Flag set on <code>abort</code>
-		 * @type boolean
+		 * @type {boolean}
 		 */
 		this.aborted = false;
 
 		/**
 		 * HTTP method. See https://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html for
 		 * possibilities.
-		 * @type String
+		 * @type {string}
 		 */
 		this.method = 'GET';
 		/**
 		Async flag.
-		@type boolean
+		@type {boolean}
 	*/
 		this.async = true;
 	}
@@ -1640,7 +1640,7 @@ $(function () {
 	/**
 	 * Creates a new {@link Downloader} and prepares it for action.
 	 * @param {String} url The url to download
-	 * @param {integer} id The ID of the {@link Downloader} object
+	 * @param {number} id The ID of the {@link Downloader} object
 	 * @param {Function} callback The callback function invoked on success
 	 * @return {String/Downloader} the {@link Downloader} object created, or 'ohdear' if an unsupported browser
 	 */
@@ -1682,7 +1682,7 @@ $(function () {
 	 * Simulates a download from cached data.
 	 * The supplied data is put into a {@link Downloader} as if it had downloaded it.
 	 * @param {String} url The url.
-	 * @param {integer} id The ID.
+	 * @param {number} id The ID.
 	 * @param {Function} callback The callback, which is invoked immediately as <code>callback(d)</code>,
 	 * where <code>d</code> is the new {@link Downloader}.
 	 * @param {String} data The (cached) data.
@@ -1700,7 +1700,7 @@ $(function () {
 	/**
 	 * Starts a download.
 	 * @param {String} url The url to download
-	 * @param {integer} id The ID of the {@link Downloader} object
+	 * @param {number} id The ID of the {@link Downloader} object
 	 * @param {Function} callback The callback function invoked on success
 	 * @return {String/Downloader} the {@link Downloader} object created, or 'ohdear' if an unsupported browser
 	 */
@@ -2663,14 +2663,14 @@ $(function () {
 		/**
 		 * Wrapper for this.toString().indexOf()
 		 * @param {String} x
-		 * @type integer
+		 * @type {number}
 		 */
 		this.indexOf = function (x) {
 			return this.toString().indexOf(x);
 		};
 		/**
 		 * Returns this.value.
-		 * @type String
+		 * @type {string}
 		 */
 		this.toString = function () {
 			return this.value;
@@ -2678,7 +2678,7 @@ $(function () {
 		/**
 		 * Wrapper for {@link String#parenSplit} applied to this.toString()
 		 * @param {RegExp} x
-		 * @type Array
+		 * @type {array}
 		 */
 		this.parenSplit = function (x) {
 			return this.toString().parenSplit(x);
@@ -2687,7 +2687,7 @@ $(function () {
 		 * Wrapper for this.toString().substring()
 		 * @param {String} x
 		 * @param {String} y (optional)
-		 * @type String
+		 * @type {string}
 		 */
 		this.substring = function (x, y) {
 			if (typeof y == 'undefined') {
@@ -2698,7 +2698,7 @@ $(function () {
 		/**
 		 * Wrapper for this.toString().split()
 		 * @param {String} x
-		 * @type Array
+		 * @type {array}
 		 */
 		this.split = function (x) {
 			return this.toString().split(x);
@@ -2707,7 +2707,7 @@ $(function () {
 		 * Wrapper for this.toString().replace()
 		 * @param {String} x
 		 * @param {String} y
-		 * @type String
+		 * @type {string}
 		 */
 		this.replace = function (x, y) {
 			return this.toString().replace(x, y);
@@ -2733,7 +2733,7 @@ $(function () {
 		 * The canonical article title. This must be in UTF-8 with no
 		 * entities, escaping or nasties. Also, underscores should be
 		 * replaced with spaces.
-		 * @type String
+		 * @type {string}
 		 * @private
 		 */
 		this.value = null;
@@ -2741,7 +2741,7 @@ $(function () {
 		/**
 		 * The canonical form of the anchor. This should be exactly as
 		 * it appears in the URL, i.e. with the .C3.0A bits in.
-		 * @type String
+		 * @type {string}
 		 */
 		this.anchor = '';
 
@@ -5842,7 +5842,7 @@ $(function () {
 	function Mousetracker() {
 		/**
 		 * Interval to regularly run the hooks anyway, in milliseconds.
-		 * @type Integer
+		 * @type {number}
 		 */
 		this.loopDelay = 400;
 
@@ -5854,7 +5854,7 @@ $(function () {
 
 		/**
 		 * Flag - are we switched on?
-		 * @type Boolean
+		 * @type {boolean}
 		 */
 		this.active = false;
 
@@ -5866,7 +5866,7 @@ $(function () {
 		/**
 		 * Array of hook functions.
 		 * @private
-		 * @type Array
+		 * @type {array}
 		 */
 		this.hooks = [];
 	}
@@ -5971,7 +5971,7 @@ $(function () {
 	/**
 	 * Sets the x and y coordinates stored and takes appropriate action,
 	 * running hooks as appropriate.
-	 * @param {Integer} x, y Screen coordinates to set
+	 * @param {number} x, y Screen coordinates to set
 	 */
 	Mousetracker.prototype.setPosition = function (x, y) {
 		this.x = x;
@@ -6055,13 +6055,13 @@ $(function () {
 		/**
 		 * UID for each Navpopup instance.
 		 * Read-only.
-		 * @type integer
+		 * @type {number}
 		 */
 		this.uid = Navpopup.uid++;
 
 		/**
 		 * Read-only flag for current visibility of the popup.
-		 * @type boolean
+		 * @type {boolean}
 		 * @private
 		 */
 		this.visible = false;
@@ -6069,7 +6069,7 @@ $(function () {
 		/** Flag to be set when we want to cancel a previous request to
 		 * show the popup in a little while.
 		 * @private
-		 * @type boolean
+		 * @type {boolean}
 		 */
 		this.noshow = false;
 
@@ -6077,7 +6077,7 @@ $(function () {
 		 * @see #runHooks
 		 * @see #addHook
 		 * @private
-		 * @type Object
+		 * @type {Object}
 		 */
 		this.hooks = {
 			create: [],
@@ -6093,39 +6093,39 @@ $(function () {
 
 		/** List of downloads associated with the popup.
 		 * @private
-		 * @type Array
+		 * @type {array}
 		 */
 		this.downloads = [];
 
 		/**
 		 * Number of uncompleted downloads.
-		 * @type integer
+		 * @type {number}
 		 */
 		this.pending = null;
 
 		/**
 		 * Tolerance in pixels when detecting whether the mouse has left the popup.
-		 * @type integer
+		 * @type {number}
 		 */
 		this.fuzz = 5;
 
 		/**
 		 * Flag to toggle running {@link #limitHorizontalPosition} to regulate the popup's position.
-		 * @type boolean
+		 * @type {boolean}
 		 */
 		this.constrained = true;
 
 		/**
 		 * The popup width in pixels.
 		 * @private
-		 * @type integer
+		 * @type {number}
 		 */
 		this.width = 0;
 
 		/**
 		 * The popup width in pixels.
 		 * @private
-		 * @type integer
+		 * @type {number}
 		 */
 		this.height = 0;
 
@@ -6143,14 +6143,14 @@ $(function () {
 
 	/**
 	 * A UID for each Navpopup. This constructor property is just a counter.
-	 * @type integer
+	 * @type {number}
 	 * @private
 	 */
 	Navpopup.uid = 0;
 
 	/**
 	 * Retrieves the {@link #visible} attribute, indicating whether the popup is currently visible.
-	 * @type boolean
+	 * @type {boolean}
 	 */
 	Navpopup.prototype.isVisible = function () {
 		return this.visible;
@@ -6159,8 +6159,8 @@ $(function () {
 	/**
 	 * Repositions popup using CSS style.
 	 * @private
-	 * @param {integer} x x-coordinate (px)
-	 * @param {integer} y y-coordinate (px)
+	 * @param {number} x x-coordinate (px)
+	 * @param {number} y y-coordinate (px)
 	 * @param {boolean} noLimitHor Don't call {@link #limitHorizontalPosition}
 	 */
 	Navpopup.prototype.reposition = function (x, y, noLimitHor) {
@@ -6240,7 +6240,7 @@ $(function () {
 	 * We start the z-index at 1000 so that popups are above everything
 	 * else on the screen.
 	 * @private
-	 * @type integer
+	 * @type {number}
 	 */
 	Navpopup.highest = 1000;
 
@@ -6273,7 +6273,7 @@ $(function () {
 	 * Checks to see if the mouse pointer has
 	 * stabilised (checking every <code>time</code>/2 milliseconds) and runs the
 	 * {@link #show} method if it has.
-	 * @param {integer} time The minimum time (ms) before the popup may be shown.
+	 * @param {number} time The minimum time (ms) before the popup may be shown.
 	 */
 	Navpopup.prototype.showSoonIfStable = function (time) {
 		log('showSoonIfStable, time=' + time);
@@ -6499,9 +6499,9 @@ $(function () {
 	/**
 	 * Checks if the point (x,y) is within {@link #fuzz} of the
 	 * {@link #mainDiv}.
-	 * @param {integer} x x-coordinate (px)
-	 * @param {integer} y y-coordinate (px)
-	 * @type boolean
+	 * @param {number} x x-coordinate (px)
+	 * @param {number} y y-coordinate (px)
+	 * @type {boolean}
 	 */
 	Navpopup.prototype.isWithin = function (x, y) {
 		//~ If we're not even visible, no point should be considered as
