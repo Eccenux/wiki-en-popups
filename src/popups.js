@@ -2505,6 +2505,15 @@ $(function () {
 		return '';
 	}
 
+	function popupFilterWikibaseItem(data, download) {
+		return download.wikibaseItem
+			? tprintf('<a href="%s">%s</a>', [
+				download.wikibaseRepo.replace(/\$1/g, download.wikibaseItem),
+				download.wikibaseItem,
+			])
+			: '';
+	}
+
 	function formatAge(age) {
 		// coerce into a number
 		var a = 0 + age,
@@ -4740,7 +4749,7 @@ $(function () {
 					url += 'titles=' + article.removeAnchor().urlString();
 				}
 				url +=
-					'&prop=revisions|pageprops|info|images|categories&rvslots=main&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max';
+					'&prop=revisions|pageprops|info|images|categories&meta=wikibase&rvslots=main&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max';
 				htmlGenerator = APIrevisionPreviewHTML;
 				break;
 		}
@@ -5150,6 +5159,11 @@ $(function () {
 			if (typeof content === 'string') {
 				download.data = content;
 				download.lastModified = new Date(page.revisions[0].timestamp);
+			}
+			if (page.pageprops.wikibase_item) {
+				download.wikibaseItem = page.pageprops.wikibase_item;
+				download.wikibaseRepo = jsObj.query.wikibase.repo.url.base
+										+ jsObj.query.wikibase.repo.url.articlepath;
 			}
 		} catch (someError) {
 			return 'Revision preview failed :(';
@@ -9031,6 +9045,7 @@ $(function () {
 			popupFilterCountImages,
 			popupFilterCountCategories,
 			popupFilterLastModified,
+			popupFilterWikibaseItem,
 		]);
 		newOption('extraPopupFilters', []);
 		newOption('popupOnEditSelection', 'cursor');
