@@ -5682,6 +5682,7 @@ $(function () {
 			ru: [R, 'ПЕРЕНАПРАВЛЕНИЕ', 'ПЕРЕНАПР'],
 			sk: [r, 'presmeruj'],
 			sr: [r, 'Преусмери', 'преусмери', 'ПРЕУСМЕРИ', 'Preusmeri', 'preusmeri', 'PREUSMERI'],
+			tr: [R, 'YÖNLENDİRME', 'yönlendirme', 'YÖNLENDİR', 'yönlendir'],
 			tt: [R, 'yünältü', 'перенаправление', 'перенапр'],
 			uk: [R, 'ПЕРЕНАПРАВЛЕННЯ', 'ПЕРЕНАПР'],
 			vi: [r, 'đổi'],
