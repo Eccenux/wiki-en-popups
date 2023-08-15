@@ -683,14 +683,14 @@ $(function () {
 		/**
 		 * Condition to determine whether or not to drag. This function should take one parameter,
 		 * an Event.  To disable this, set it to <code>null</code>.
-		 * @type {function}
+		 * @type {Function}
 		 */
 		this.startCondition = null;
 
 		/**
 		 * Hook to be run when the drag finishes. This is passed the final coordinates of the
 		 * dragged object (two integers, x and y). To disables this, set it to <code>null</code>.
-		 * @type {function}
+		 * @type {Function}
 		 */
 		this.endHook = null;
 	}
@@ -1507,14 +1507,14 @@ $(function () {
 
 		/**
 		 * What to do when the download completes successfully
-		 * @type {function}
+		 * @type {Function}
 		 * @private
 		 */
 		this.callbackFunction = null;
 
 		/**
 		 * What to do on failure
-		 * @type {function}
+		 * @type {Function}
 		 * @private
 		 */
 		this.onFailure = null;
@@ -2678,7 +2678,7 @@ $(function () {
 		/**
 		 * Wrapper for {@link String#parenSplit} applied to this.toString()
 		 * @param {RegExp} x
-		 * @type {array}
+		 * @type {Array}
 		 */
 		this.parenSplit = function (x) {
 			return this.toString().parenSplit(x);
@@ -2698,7 +2698,7 @@ $(function () {
 		/**
 		 * Wrapper for this.toString().split()
 		 * @param {String} x
-		 * @type {array}
+		 * @type {Array}
 		 */
 		this.split = function (x) {
 			return this.toString().split(x);
@@ -5866,7 +5866,7 @@ $(function () {
 		/**
 		 * Array of hook functions.
 		 * @private
-		 * @type {array}
+		 * @type {Array}
 		 */
 		this.hooks = [];
 	}
@@ -6093,7 +6093,7 @@ $(function () {
 
 		/** List of downloads associated with the popup.
 		 * @private
-		 * @type {array}
+		 * @type {Array}
 		 */
 		this.downloads = [];
 
