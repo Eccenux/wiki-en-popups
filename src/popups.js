@@ -9066,7 +9066,7 @@ $(function () {
 		// regexps
 		newOption(
 			'popupDabRegexp',
-			'disambiguation\\}\\}|\\{\\{\\s*(d(ab|isamb(ig(uation)?)?)|disambiguation\\}\\}|(((geo|hn|road?|school|number)dis)|[234][lc][acw]|(road|ship)index))\\s*(\\|[^}]*)?\\}\\}|is a .*disambiguation.*page'
+			'disambiguation\\}\\}|\\{\\{\\s*(d(ab|isamb(ig(uation)?)?)|(((geo|hn|road?|school|number)dis)|[234][lc][acw]|(road|ship)index))\\s*(\\|[^}]*)?\\}\\}|is a .*disambiguation.*page'
 		);
 		newOption('popupAnchorRegexp', 'anchors?'); //how to identify an anchors template
 		newOption('popupStubRegexp', '(sect)?stub[}][}]|This .*-related article is a .*stub');
