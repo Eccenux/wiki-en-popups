@@ -8573,9 +8573,8 @@ $(function () {
 
 		elem.href = link.url;
 		elem.title = link.title;
-		// The onclick event adds raw JS in textual form to the
-		// HTML, we should look into removing this, and/or
-		// auditing what gets sent.
+		// The onclick event adds raw JS in textual form to the HTML.
+		// TODO: We should look into removing this, and/or auditing what gets sent.
 		elem.setAttribute( 'onclick', link.onclick );
 
 		if ( link.noPopup ) {
