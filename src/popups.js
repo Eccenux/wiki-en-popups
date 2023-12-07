@@ -8554,13 +8554,13 @@ $(function () {
 
 	/**
 	 * Builds a link from a object representing a link
-	 * @param {Object} link 
+	 * @param {object} link
 	 * @param {string} link.url URL
 	 * @param {string} link.text The text to show for a link
 	 * @param {string} link.title Title of the link, this shows up 
 	 * when you hover over the link
 	 * @param {boolean} link.newWin Should open in a new Window
-	 * @param {Number} link.noPopup Should nest new popups from link (0 or 1)
+	 * @param {number} link.noPopup Should nest new popups from link (0 or 1)
 	 * @param {string} link.onclick
 	 * @returns {string|null} null if no url is given
 	 */
@@ -8577,7 +8577,7 @@ $(function () {
 		// HTML, we should look into removing this, and/or
 		// auditing what gets sent.
 		elem.setAttribute( 'onclick', link.onclick );
-		
+
 		if ( link.noPopup ) {
 			elem.setAttribute('noPopup', '1' );
 		}
