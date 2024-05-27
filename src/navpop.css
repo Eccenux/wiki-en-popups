@@ -6,21 +6,24 @@
 
 ins.popupDiff {
   background: #afe;
+  color: #202122;
 }
 
 del.popupDiff {
   background: #ffe6e6;
+  color: #202122;
 }
 
 #selectionPreview {
-  border: 2px solid #ddd;
-  background-color: #eef;
+  border: 2px solid var(--border-color-subtle, #c8ccd1);
+  background-color: var(--background-color-progressive-subtle, #eaf3ff);
   padding: 6px;
 }
 
 .navpopup {
-  border: 1px solid #bbb;
-  background-color: #fff;
+  border: 1px solid var(--border-color-base, #a2a9b1);
+  background-color: var(--background-color-base, #fff);
+  color: var(--color-base, #202122);
   padding: 10px;
   padding-bottom: 5px;
   font-size: 11px;
@@ -59,7 +62,7 @@ del.popupDiff {
   top: 0;
   z-index: 2;
   width: 10em;
-  background: white;
+  background: var(--background-color-base, #fff);
   border: 1px solid grey;
   padding: 0 !important;
   margin-left: -6px;
@@ -75,7 +78,6 @@ del.popupDiff {
 .popup_menu a {
   display: block;
   padding: 3px;
-  color: #555;
 }
 
 .popup_menu_row a {
@@ -96,15 +98,12 @@ del.popupDiff {
   padding: 3px;
   margin: 0;
   font-weight: bold;
-  color: #0645ad;
 }
 
 .popup_drop:hover .popup_menu,
 .popup_drop .popup_menu:hover {
   display: inline;
-  background: white;
   padding: 2px;
-  color: #555;
 }
 
 .popup_drop:hover {
@@ -125,11 +124,21 @@ del.popupDiff {
 }
 
 .popup_mainlink a {
-  color: #000;
+  color: var(--color-emphasized, #000);
 }
 
 a.popup_change_title_link {
   color: #152;
+}
+
+/* Dark mode fixes */
+html.skin-theme-clientpref-night a.popup_change_title_link {
+  color: #25b84a;
+}
+@media (prefers-color-scheme: dark) {
+  html.skin-theme-clientpref-os a.popup_change_title_link {
+    color: #25b84a;
+  }
 }
 
 .popup_diff_dates {
@@ -142,7 +151,7 @@ a.popup_change_title_link {
 }
 
 .popup_history_row_even {
-  background: #eee;
+  background: var(--background-color-neutral, #eaecf0);
 }
 
 .popup_history_date {
@@ -194,9 +203,17 @@ special external link styling */
 */
 
 /* eye guide suggestion */	
-.popup_menu:hover
-{
-	box-shadow: 0 0 5px 5px rgba(179, 179, 255, 0.3)
+.popup_menu:hover {
+	box-shadow: 0 0 5px 5px rgba(179, 179, 255, 0.3);
+}
+/* Dark mode fixes */
+html.skin-theme-clientpref-night .popup_menu:hover {
+	box-shadow: 0 0 5px 5px rgba(0, 0, 90, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+	html.skin-theme-clientpref-os .popup_menu:hover {
+		box-shadow: 0 0 5px 5px rgba(0, 0, 90, 0.3);
+	}
 }
 
 /* trapezoid guide for the cursor */	
