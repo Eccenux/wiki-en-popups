@@ -6,12 +6,26 @@
 
 ins.popupDiff {
   background: #afe;
-  color: #202122;
 }
 
 del.popupDiff {
   background: #ffe6e6;
-  color: #202122;
+}
+
+/* Dark mode fixes */
+html.skin-theme-clientpref-night ins.popupDiff {
+  background: #026c5f;
+}
+html.skin-theme-clientpref-night del.popupDiff {
+  background: #89474b;
+}
+@media (prefers-color-scheme: dark) {
+  html.skin-theme-clientpref-os ins.popupDiff {
+    background: #026c5f;
+  }
+  html.skin-theme-clientpref-os del.popupDiff {
+    background: #89474b;
+  }
 }
 
 #selectionPreview {
