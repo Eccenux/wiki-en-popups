@@ -2271,8 +2271,8 @@ $(() => {
 		// the output of this function doesn't respect the FILO structure of HTML
 		// but since most browsers can handle it I'll save myself the hassle
 		function parse_inline_formatting(str) {
-			let em,
-				st,
+			let italic,
+				bold,
 				i,
 				li,
 				o = '';
@@ -2281,11 +2281,11 @@ $(() => {
 				li = i + 2;
 				if (str.charAt(i + 2) == "'") {
 					li++;
-					st = !st;
-					o += st ? '<b>' : '</b>';
+					bold = !bold;
+					o += bold ? '<b>' : '</b>';
 				} else {
-					em = !em;
-					o += em ? '<i>' : '</i>';
+					italic = !italic;
+					o += italic ? '<i>' : '</i>';
 				}
 			}
 			return o + str.substr(li);
