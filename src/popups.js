@@ -2282,10 +2282,10 @@ $(() => {
 				if (str.charAt(i + 2) == "'") {
 					li++;
 					st = !st;
-					o += st ? '<strong>' : '</strong>';
+					o += st ? '<b>' : '</b>';
 				} else {
 					em = !em;
-					o += em ? '<em>' : '</em>';
+					o += em ? '<i>' : '</i>';
 				}
 			}
 			return o + str.substr(li);
