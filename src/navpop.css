@@ -173,6 +173,17 @@ html.skin-theme-clientpref-night a.popup_change_title_link {
   font-size: 120%;
 }
 
+/*
+	Important for history preview when summaries are all empty;
+	e.g. https://en.wikipedia.org/w/index.php?title=User:GWicke/sw.js
+	The path is:
+	.popupPreview > table > tbody > tr:is(.popup_history_row_odd, .popup_history_row_even)
+*/
+.popupPreview > table,
+.popupPreview > table > tbody {
+	display: block;
+}
+
 .popup_history_row_odd,
 .popup_history_row_even {
 	display: flex;
