@@ -7006,7 +7006,7 @@ function footnotePreview(x, navpop) {
 						')' +
 						'(&target=|/|/' +
 						nsRe(pg.nsUserId) +
-						':)(.*)',
+						':)([^?&#]*)',
 					'i'
 				);
 			} else if (specialpage.realname === 'Diff') {
