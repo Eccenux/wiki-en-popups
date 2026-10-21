@@ -268,9 +268,28 @@ $(() => {
 		return false;
 	}
 
-	function footnotePreview(x, navpop) {
-		setPopupHTML('<hr />' + x.innerHTML, 'popupPreview', navpop.idNumber);
-	}
+
+function footnotePreview(x, navpop) {
+    let content = x.innerHTML;
+    const ol = x.closest('ol.mw-subreference-list');
+
+    if (ol) {
+        const referenceText = ol.parentElement.querySelector(
+            ':scope > .reference-text'
+        );
+
+        if (referenceText) {
+            content =
+                '<div>' +
+                referenceText.outerHTML +
+                '<div style="display: block; margin-bottom: 0.7em;">' +
+                content +
+                '</div></div>';
+        }
+    }
+
+    setPopupHTML('<hr />' + content, 'popupPreview', navpop.idNumber);
+}
 
 	function modifierPressed(evt) {
 		const mod = getValueOf('popupModifier');
