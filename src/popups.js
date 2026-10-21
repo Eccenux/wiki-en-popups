@@ -5687,7 +5687,7 @@ function footnotePreview(x, navpop) {
 		while ((match = pg.re.image.exec(t))) {
 			// now find a sane image name - exclude templates by seeking {
 			const m = match[2] || match[6];
-			if (isValidImageName(m)) {
+			if (m && isValidImageName(m)) {
 				matched = m;
 				break;
 			}
