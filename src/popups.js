@@ -45,7 +45,7 @@ $(() => {
 		endoflist: null,
 	};
 
-	/* Bail if the gadget/script is being loaded twice */
+	/* Exit if the gadget/script is being loaded twice */
 	/* An element with id "pg" would add a window.pg property, ignore such property */
 	if (window.pg && !(window.pg instanceof HTMLElement)) {
 		return;
@@ -140,8 +140,7 @@ $(() => {
 		}
 	}
 
-	// eliminate popups from the TOC
-	// This also kills any onclick stuff that used to be going on in the toc
+	// Eliminate popups from the TOC. This also kills any onclick stuff that used to be going on in the TOC.
 	function rmTocTooltips() {
 		const toc = document.getElementById('toc');
 		if (toc) {
@@ -215,8 +214,7 @@ $(() => {
 			evt = window.event;
 		}
 
-		// if the modifier is needed, listen for it,
-		// we will remove the listener when we mouseout of this link or kill popup.
+		// If the modifier is needed, listen for it. We will remove the listener when we mouseout of this link or kill the popup.
 		if (getValueOf('popupModifier')) {
 			// if popupModifierAction = enable, we should popup when the modifier is pressed
 			// if popupModifierAction = disable, we should popup unless the modifier is pressed
@@ -241,7 +239,7 @@ $(() => {
 	 */
 	function footnoteTarget(a) {
 		const aTitle = Title.fromAnchor(a);
-		// We want ".3A" rather than "%3A" or "?" here, so use the anchor property directly
+		// We want ".3A" rather than "%3A" or "?" here, so use the anchor property directly.
 		const anch = aTitle.anchor;
 		if (!/^(cite_note-|_note-|endnote)/.test(anch)) {
 			return false;
