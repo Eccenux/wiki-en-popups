@@ -2600,10 +2600,15 @@ function footnotePreview(x, navpop) {
 	function runPopupFilters(list, data, download) {
 		const ret = [];
 		for (let i = 0; i < list.length; ++i) {
-			if (list[i] && typeof list[i] == 'function') {
-				const s = list[i](data, download, download.owner.article);
-				if (s) {
-					ret.push(s);
+			if (list[i]) {
+				if(typeof list[i] === 'string' ) {
+					list[i] = pg.fn[list[i]];
+				}
+				if (typeof list[i] === 'function') {
+					const s = list[i](data, download, download.owner.article);
+					if (s) {
+						ret.push(s);
+					}
 				}
 			}
 		}
@@ -9179,7 +9184,7 @@ function footnotePreview(x, navpop) {
 		newOption('popupRmDabLinkSummary', popupString('defaultpopupRmDabLinkSummary'));
 		// misc
 		newOption('popupHistoryLimit', 50);
-		newOption('popupFilters', [
+		var funcs = [
 			popupFilterStubDetect,
 			popupFilterDisambigDetect,
 			popupFilterPageSize,
@@ -9188,7 +9193,12 @@ function footnotePreview(x, navpop) {
 			popupFilterCountCategories,
 			popupFilterLastModified,
 			popupFilterWikibaseItem,
-		]);
+		]
+		newOption('popupFilters', funcs);
+		// Make settable
+		for (var x of funcs) {
+			pg.fn[x.name] = x;
+		}
 		newOption('extraPopupFilters', []);
 		newOption('popupOnEditSelection', 'cursor');
 		newOption('popupPreviewHistory', true);
