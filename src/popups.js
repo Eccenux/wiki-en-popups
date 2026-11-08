@@ -4505,6 +4505,18 @@ function footnotePreview(x, navpop) {
 		this.stripLongTemplates();
 	};
 
+	// For edit summaries only. Mirrors Sanitizer::escapeHtmlAllowEntities() in
+	// MediaWiki: decode existing HTML entities before re-escaping, so e.g.
+	// "&nbsp;" does not become "&amp;nbsp;". Decoded markup stays escaped.
+	// Also entity-escape U+0338 (COMBINING LONG SOLIDUS OVERLAY), as in
+	// Sanitizer::escapeCombiningChar() (T387130 / CVE-2025-32699), so NFC
+	// normalization cannot combine it with an adjacent HTML tag's closing '>'.
+	pg.escapeHtmlAllowEntities = function (html) {
+		const decoded = pg.unescapeQuotesHTML(html);
+		const escaped = pg.escapeQuotesHTML(decoded);
+		return escaped.split('\u0338').join('&#x338;');
+	};
+
 	/**
 	 * @private
 	 */
@@ -4519,17 +4531,17 @@ function footnotePreview(x, navpop) {
 			//match all wikilinks
 			//FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
 			result +=
-				pg.escapeQuotesHTML(data.substring(postfixIndex, match.index)) +
+				pg.escapeHtmlAllowEntities(data.substring(postfixIndex, match.index)) +
 				'<a href="' +
 				Insta.conf.paths.articles +
-				pg.escapeQuotesHTML(match[1]) +
+				pg.escapeHtmlAllowEntities(match[1]) +
 				'">' +
-				pg.escapeQuotesHTML((match[2] ? match[2] : match[1]) + match[3]) +
+				pg.escapeHtmlAllowEntities((match[2] ? match[2] : match[1]) + match[3]) +
 				'</a>';
 			postfixIndex = reLinks.lastIndex;
 		}
 		//append the rest
-		result += pg.escapeQuotesHTML(data.substring(postfixIndex));
+		result += pg.escapeHtmlAllowEntities(data.substring(postfixIndex));
 
 		return result;
 	};
