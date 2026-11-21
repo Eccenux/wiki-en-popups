@@ -6924,12 +6924,19 @@ function footnotePreview(x, navpop) {
 		};
 
 		pg.user.canReview = false;
-		if (getValueOf('popupReview')) {
+		pg.user.canPatrol = false;
+		if (getValueOf('popupReview') || getValueOf('popupPatrol')) {
 			getMwApi()
 				.get(params)
 				.done((data) => {
 					const rights = data.query.users[0].rights;
-					pg.user.canReview = rights.indexOf('review') !== -1; // TODO: Should it be a getValueOf('ReviewRight') ?
+					if (getValueOf('popupReview')) {
+						pg.user.canReview = rights.indexOf('review') !== -1; // TODO: Should it be a getValueOf('ReviewRight') ?
+					}
+					if (getValueOf('popupPatrol')) {
+						pg.user.canPatrol = rights.indexOf('patrol') !== -1;
+						log('setUserInfo: canPatrol=' + pg.user.canPatrol);
+					}
 				});
 		}
 	}
@@ -7938,6 +7945,7 @@ function footnotePreview(x, navpop) {
 				navpop.diffData.newRev.revid = data.compare.torevid;
 
 				addReviewLink(navpop, 'popupMiscTools');
+				addPatrolLink(navpop, 'popupMiscTools');
 
 				const go = function () {
 					pendingNavpopTask(navpop);
@@ -8010,6 +8018,55 @@ function footnotePreview(x, navpop) {
 					setPopupHTML(a, target, navpop.idNumber, null, true);
 				}
 			});
+	}
+
+	// Put a "patrol" link to an element target, which marks the newer revision of the diff as patrolled
+	// (action=patrol with the revid of the newer revision; the patrol token is fetched once and cached by mw.Api)
+	function addPatrolLink(navpop, target) {
+		if (!pg.user.canPatrol) {
+			return;
+		}
+		// If 'newRev' is older than 'oldRev' than it could be confusing, so we do not show the patrol link.
+		if (navpop.diffData.newRev.revid <= navpop.diffData.oldRev.revid) {
+			return;
+		}
+		const revid = navpop.diffData.newRev.revid;
+		log('addPatrolLink: adding patrol link for revid=' + revid);
+		const a = document.createElement('a');
+		a.textContent = popupString('patrol');
+		a.title = popupString('patrolHint');
+		a.style.cursor = 'pointer';
+		let busy = false;
+		a.onclick = function () {
+			if (busy) {
+				return;
+			}
+			busy = true;
+			log('addPatrolLink: patrolling revid=' + revid);
+			getMwApi()
+				.postWithToken('patrol', { action: 'patrol', revid: revid })
+				.done(() => {
+					log('addPatrolLink: revid=' + revid + ' patrolled');
+					a.textContent = popupString('patrolled');
+					a.title = '';
+					a.style.cursor = 'default';
+					a.onclick = null;
+				})
+				.fail((code) => {
+					log('addPatrolLink: failed to patrol revid=' + revid + ', code=' + code);
+					busy = false;
+					if (String(code).indexOf('alreadypatrolled') !== -1) {
+						// Nothing was submitted by us here: the edit was already patrolled (or autopatrolled) before
+						a.textContent = popupString('alreadyPatrolled');
+						a.title = '';
+						a.style.cursor = 'default';
+						a.onclick = null;
+						return;
+					}
+					alert(popupString('Could not patrol this edit') + ' (' + code + ')');
+				});
+		};
+		setPopupHTML(a, target, navpop.idNumber, null, true);
 	}
 
 	function doneDiff(download) {
@@ -9108,6 +9165,7 @@ function footnotePreview(x, navpop) {
 		newOption('popupModifierAction', 'enable'); // or 'disable'
 		newOption('popupDraggable', true);
 		newOption('popupReview', false);
+		newOption('popupPatrol', false); // show a "patrol" link on diff popups (needs the 'patrol' right)
 		newOption('popupLocale', false);
 		newOption('popupDateTimeFormatterOptions', {
 			year: 'numeric',
@@ -9339,6 +9397,11 @@ function footnotePreview(x, navpop) {
 		'mark patrolled': 'mark patrolled',
 		markpatrolledHint: 'Mark this edit as patrolled',
 		'Could not marked this edit as patrolled': 'Could not marked this edit as patrolled',
+		patrol: 'patrol',
+		patrolHint: 'Mark the newer revision of this diff as patrolled',
+		patrolled: 'patrolled',
+		alreadyPatrolled: 'already patrolled',
+		'Could not patrol this edit': 'Could not patrol this edit',
 		'show last edit': 'most recent edit',
 		'Show the last edit': 'Show the effects of the most recent change',
 		lastContrib: 'lastContrib',
