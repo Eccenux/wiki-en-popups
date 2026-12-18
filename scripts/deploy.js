@@ -22,7 +22,7 @@ const TARGETS = [
 		read: () => fs.readFileSync(path.join(ROOT, 'src', 'navpop.css'), 'utf8'),
 	},
 	{
-		source: 'src/*.js',
+		source: 'src/**/*.js',
 		title: 'MediaWiki:Gadget-popups.js',
 		read: buildPopups,
 	},
