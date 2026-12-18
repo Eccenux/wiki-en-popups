@@ -143,6 +143,7 @@
 		return split.join('');
 	};
 	Title.prototype.urlAnchor = function () {
+		// TODO: possible bug: This is a string instead of a regular expression, so it never matches and the anchor is never converted.
 		const split = this.anchor.parenSplit('/((?:[%][0-9A-F]{2})+)/');
 		const len = split.length;
 		for (let j = 1; j < len; j += 2) {
@@ -251,6 +252,7 @@
 		// myDecodeURI uses decodeExtras, which removes _,
 		// thus ruining citations previews, which are formated as "cite_note-1"
 		try {
+			// TODO: possible bug: decodeEscapes() has already decoded the text, so this decodes it twice. Titles that contain a percent sign, such as "100% Cotton", throw an error here and stay encoded.
 			let ret = decodeURI(this.decodeEscapes(txt));
 			ret = ret.replace(/[_ ]*$/, '');
 			return ret;
@@ -333,6 +335,7 @@
 				if (localizedNamespace === '') {
 					this.value = this.stripNamespace();
 				} else {
+					// TODO: possible bug: this.value is supposed to have spaces instead of underscores, but this creates titles like "User_talk:Foo". The same goes for toArticleFromTalkPage().
 					this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
 				}
 				return this.value;
@@ -444,6 +447,7 @@
 	};
 	Title.prototype.setUrl = function (urlfrag) {
 		const anch = urlfrag.indexOf('#');
+		// TODO: possible bug: The value is empty if there is no anchor, and the next line always loses the anchor because it has already been cut off from this.value.
 		this.value = safeDecodeURI(urlfrag.substring(0, anch));
 		this.anchor = this.value.substring(anch + 1);
 	};

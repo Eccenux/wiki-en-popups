@@ -1,0 +1,120 @@
+'use strict';
+
+const { buildPopups } = require('../scripts/build.js');
+
+// The last line of code in run.js, which closes the big function that all of the files in src/ share.
+const CLOSING = '});\n// ENDFILE: run.js\n';
+
+const SPECIAL_PAGE_ALIASES = [
+	{ realname: 'Contributions', aliases: ['Contributions', 'Contribs'] },
+	{ realname: 'Diff', aliases: ['Diff'] },
+	{ realname: 'Emailuser', aliases: ['EmailUser', 'Email'] },
+	{ realname: 'Whatlinkshere', aliases: ['WhatLinksHere'] },
+];
+
+// Replaces XMLHttpRequest, so that the tests never use the network. Tests can look at FakeXHR.requests and call respond() on them.
+class FakeXHR {
+	open(method, url) {
+		this.method = method;
+		this.url = url;
+	}
+
+	setRequestHeader() {}
+
+	getResponseHeader() {
+		return null;
+	}
+
+	send() {
+		FakeXHR.requests.push(this);
+	}
+
+	abort() {
+		this.wasAborted = true;
+	}
+
+	respond(data, status = 200) {
+		this.readyState = 4;
+		this.status = status;
+		this.responseText = typeof data === 'string' ? data : JSON.stringify(data);
+		this.onreadystatechange();
+	}
+}
+FakeXHR.requests = [];
+
+// Runs the gadget's code without waiting for it to finish setting up.
+// Everything in src/ is inside of one function, so add a line to the end of that function which lets the tests reach what's inside. This only changes the copy that's in memory.
+function runGadget() {
+	const code = buildPopups();
+	if (!code.endsWith(CLOSING)) {
+		throw new Error('The end of run.js has changed, so tests/helper.js needs to be updated.');
+	}
+	const testableCode = code.slice(0, -CLOSING.length) + 'window.popupsEval = (name) => eval(name);\n' + CLOSING;
+
+	// Make $(function) run the function right away instead of later.
+	const originalReady = $.fn.ready;
+	$.fn.ready = function (callback) {
+		callback($);
+		return this;
+	};
+	try {
+		// Indirect eval runs the code in the global scope and outside of strict mode, like MediaWiki does.
+		(0, eval)(testableCode);
+	} finally {
+		$.fn.ready = originalReady;
+	}
+}
+
+// Loads the gadget and waits for it to finish setting up. Returns an object that gives access to every function and variable in src/, for example `const { formatBytes, pg } = await loadPopups();`.
+async function loadPopups() {
+	delete window.pg;
+	FakeXHR.requests = [];
+	window.XMLHttpRequest = FakeXHR;
+	mw.loader.using = () => Promise.resolve();
+	mw.Api.prototype.get = () => $.Deferred().resolve({ query: { specialpagealiases: SPECIAL_PAGE_ALIASES } }).promise();
+
+	// jsdom doesn't support innerText.
+	Object.defineProperty(HTMLElement.prototype, 'innerText', {
+		configurable: true,
+		get() {
+			return this.textContent;
+		},
+		set(text) {
+			this.textContent = text;
+		},
+	});
+
+	// MediaWiki always sets this, and the date formatting needs it.
+	document.documentElement.lang = 'en';
+
+	runGadget();
+	const popups = new Proxy({}, {
+		// JavaScript checks for a then() method when an async function returns an object, so say that there isn't one.
+		get: (target, name) => name === 'then' ? undefined : window.popupsEval(name),
+	});
+	await new Promise((resolve) => {
+		popups.setupPopups(resolve);
+	});
+	return popups;
+}
+
+// Turns a string of HTML into its first element.
+function parseHTML(html) {
+	const div = document.createElement('div');
+	div.innerHTML = html;
+	return div.firstElementChild;
+}
+
+// Creates an edit form like the one on MediaWiki's edit page.
+function createEditForm(text) {
+	const form = parseHTML('<form><textarea></textarea><input type="text"><input type="checkbox"><input type="checkbox"></form>');
+	document.body.appendChild(form);
+	const [textbox, summary, minor, watch] = form.children;
+	textbox.value = text;
+	// jsdom doesn't support document.formName.
+	document.editform = form;
+	Object.assign(form, { wpTextbox1: textbox, wpSummary: summary, wpMinoredit: minor, wpWatchthis: watch });
+	return form;
+}
+
+module.exports = { FakeXHR, createEditForm, loadPopups, parseHTML, runGadget };

@@ -193,6 +193,7 @@
 	function map_object(f, o) {
 		const ret = {};
 		for (const i in o) {
+			// TODO: possible bug: This should probably be ret[i]. Every result is saved under the same key, "[object Object]".
 			ret[o] = f(o[i]);
 		}
 		return ret;

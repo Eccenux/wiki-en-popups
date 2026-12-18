@@ -1,0 +1,45 @@
+'use strict';
+
+const { loadPopups, parseHTML } = require('../helper.js');
+
+describe('navlinks.js', () => {
+	let popups, Title;
+
+	beforeAll(async () => {
+		popups = await loadPopups();
+		Title = popups.Title;
+	});
+
+	test('expands conditions', () => {
+		const expand = (string, title, params = {}) => popups.expandConditionalNavlinkString(string, new Title(title), params);
+		expect(expand('if(talk){talk}else{article}', 'Talk:Foo')).toBe('talk');
+		expect(expand('if(talk){talk}else{article}', 'Foo')).toBe('article');
+		expect(expand('a|if(oldid){b}', 'Foo', { oldid: '123' })).toBe('a|b');
+		expect(expand('if(user){if(ipuser){IP}else{account}}', 'User:192.0.2.1')).toBe('IP');
+		expect(expand('if(user){if(ipuser){IP}else{account}}', 'User:Example')).toBe('account');
+	});
+
+	test('parses tags and their attributes', () => {
+		const [before, tag, after] = popups.navlinkStringToArray('<b><<history|shortcut=h|hist>></b>', new Title('Foo'), { oldid: '123' });
+		expect(before).toBe('<b>');
+		expect(tag).toMatchObject({ id: 'history', shortcut: 'h', text: 'hist', oldid: '123' });
+		expect(after).toBe('</b>');
+	});
+
+	test('creates the right link for each tag', () => {
+		const getHref = (id, title) => parseHTML(popups.navlinkStringToHTML(`<<${id}>>`, new Title(title), {})).querySelector('a').getAttribute('href');
+		const base = 'https://en.wikipedia.org/w/index.php?title=';
+		expect(getHref('talk', 'Foo')).toBe(base + 'Talk:Foo');
+		expect(getHref('article', 'Talk:Foo')).toBe(base + 'Foo');
+		expect(getHref('history', 'Foo')).toBe(base + 'Foo&action=history');
+		expect(getHref('contribs', 'User talk:Example')).toBe(base + 'Special:Contributions&target=Example');
+		expect(getHref('lastEdit', 'Foo')).toBe(base + 'Foo&diff=cur&oldid=prev');
+	});
+
+	test('turns menu tags into lists', () => {
+		const menu = parseHTML(popups.navlinkStringToHTML('<menu><<edit>><menurow><<history>>|<<talk>></menurow></menu>', new Title('Foo'), {}));
+		expect(menu.className).toBe('popup_menu');
+		expect([...menu.children].map((item) => item.className)).toEqual(['popup_menu_item', 'popup_menu_row']);
+		expect(menu.children[1].querySelectorAll('a')).toHaveLength(2);
+	});
+});

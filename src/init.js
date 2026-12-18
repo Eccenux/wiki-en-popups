@@ -188,6 +188,7 @@
 
 		pg.re.ipUser = RegExp(
 			'^' +
+				// TODO: possible bug: The ^ only applies to IPv6 and the $ only applies to IPv4, so usernames like "Foo1.2.3.4" are treated as IP addresses.
 				// IPv6
 				'(?::(?::|(?::[0-9A-Fa-f]{1,4}){1,7})|[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,6}::|[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){7})' +
 				// IPv4

@@ -60,6 +60,7 @@
 			do {
 				const a = anchors[loopend - j];
 				if (typeof a === 'undefined' || !a || !a.href) {
+					// TODO: possible bug: This subtracts from a string, so it logs NaN. It needs parentheses around loopend - j.
 					log('got null anchor at index ' + loopend - j);
 					continue;
 				}
@@ -525,6 +526,7 @@ function footnotePreview(x, navpop) {
 				// FIXME compare/consolidate with diff escaping code for wikitext
 				const h =
 					'<hr /><span style="font-family: monospace;">' +
+					// TODO: possible bug: '\\n' is a backslash followed by an n, not a line break, so the line breaks in templates aren't shown.
 					download.data.entify().split('\\n').join('<br />\\n') +
 					'</span>';
 				setPopupHTML(h, 'popupPreview', navpop.idNumber);

@@ -220,6 +220,7 @@
 						ps('</ol>');
 					}
 					// close a dl only if the new item is not a dl item (:, ; or empty)
+					// TODO: possible bug: $.inArray() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the $.inArray() below.
 					else if ($.inArray(l_match[1].charAt(prevPos), ['', '*', '#'])) {
 						ps('</dl>');
 					}
@@ -674,6 +675,7 @@
 								htmlescape_text($4)
 							)
 					)
+					// TODO: possible bug: This only handles http, so links without a label like [https://example.org] aren't converted.
 					.replace(/\[http:\/\/(.*?)\]/g, ($0, $1) => f("<a class='external' href='http://?'>[#]</a>", htmlescape_attr($1)))
 					.replace(/\[(news|ftp|mailto|gopher|irc):(\/*)(.*?)\]/g, ($0, $1, $2, $3) => f(
 							"<a class='external' href='?:?'>?:?</a>",

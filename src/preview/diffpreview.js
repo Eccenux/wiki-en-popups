@@ -202,6 +202,7 @@
 				}
 			}
 		} catch (someError) {
+			// TODO: possible bug: insertDiff() still runs after this and throws an error, because the revisions are missing.
 			errlog('Could not get diff');
 		}
 
@@ -246,6 +247,7 @@
 			if (bb[i] == 1) {
 				for (j = Math.max(0, i - context); j < Math.min(b.length, i + context); ++j) {
 					if (!bb[j]) {
+						// TODO: possible bug: Because this is 1, the loop treats the context line as a changed line and adds context to it as well, so every line after a change is included. The same goes for the loop below.
 						bb[j] = 1;
 						aa[b[j].row] = 0.5;
 					}

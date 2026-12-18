@@ -105,6 +105,7 @@
 	function findNext(str, ch) {
 		for (let i = 0; i < str.length; ++i) {
 			if (str.charAt(i) == '\\') {
+				// TODO: possible bug: This skips an escaped character but doesn't check if the next character is another backslash, so two escaped characters in a row aren't handled correctly.
 				i += 2;
 			}
 			if (str.charAt(i) == ch) {
@@ -253,6 +254,7 @@
 
 	function bannerMessage(s) {
 		const headings = document.getElementsByTagName('h1');
+		// TODO: possible bug: This is always true, even if there are no headings, so headings[0].parentNode throws an error on pages without an h1.
 		if (headings) {
 			const div = document.createElement('div');
 			div.innerHTML = '<font size=+1><b>' + pg.escapeQuotesHTML(s) + '</b></font>';

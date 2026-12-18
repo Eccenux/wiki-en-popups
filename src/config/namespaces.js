@@ -81,6 +81,7 @@
 			}
 			_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);
 			imageNamespaceVariants.push(
+				// TODO: possible bug: The keys of wgNamespaceIds have underscores instead of spaces, so names with a space, such as "User talk", don't match.
 				mw.util.escapeRegExp(_localizedNamespaceLc).split(' ').join('[ _]')
 			);
 			imageNamespaceVariants.push(mw.util.escapeRegExp(encodeURI(_localizedNamespaceLc)));

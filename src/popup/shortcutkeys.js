@@ -3,6 +3,7 @@
 		if (!keyCode || !pg.current.link || !pg.current.link.navpopup) {
 			return;
 		}
+		// TODO: possible bug: Browsers don't send keypress events for the Escape key, so this probably never runs. keydown would work.
 		if (keyCode == 27) {
 			// escape
 			killPopup();

@@ -1,0 +1,48 @@
+'use strict';
+
+const { loadPopups, parseHTML } = require('../helper.js');
+
+describe('previewmaker.js', () => {
+	let popups, pg;
+
+	beforeAll(async () => {
+		popups = await loadPopups();
+		pg = popups.pg;
+	});
+
+	function create(wikitext, title = 'Example') {
+		return new popups.Previewmaker(wikitext, 'https://en.wikipedia.org/wiki/' + title, { article: new popups.Title(title), idNumber: 1 });
+	}
+
+	test('removes everything except for the text of the first paragraph', () => {
+		const previewmaker = create(
+			'<!-- comment -->{{Infobox example\n| name = {{nested}}\n}}\n' +
+			'[[File:Example.png|thumb|A [[link]] in a caption]]\n' +
+			'{| class="wikitable"\n| cell\n|}\n' +
+			"'''Example''' is a [[word]].<ref>Source</ref> More text.\n\nSecond paragraph."
+		);
+		previewmaker.makePreview();
+		expect(parseHTML('<div>' + previewmaker.html + '</div>').textContent.trim()).toBe('Example is a word. More text.');
+	});
+
+	test('limits the number of sentences, without splitting at abbreviations', () => {
+		pg.option.popupMaxPreviewSentences = 2;
+		const previewmaker = create('Dr. Example is here. This is second. This is third.');
+		previewmaker.firstBit();
+		expect(previewmaker.data.trim()).toBe('Dr. Example is here. This is second.');
+		expect(previewmaker.fullLength).toBeGreaterThan(previewmaker.data.length);
+	});
+
+	test('editSummaryPreview() links to the section and to pages', () => {
+		const html = create('/* History */ fixed [[Foo|link]]').editSummaryPreview();
+		const links = parseHTML('<div>' + html + '</div>').querySelectorAll('a');
+		expect([...links].map((link) => link.getAttribute('href'))).toEqual(['/wiki/Example#History', '/wiki/Foo']);
+		expect(links[1].textContent).toBe('link');
+	});
+
+	test('editSummaryPreview() escapes HTML', () => {
+		const html = create('<img src=x onerror=alert(1)> & [[<b>]]').editSummaryPreview();
+		expect(parseHTML('<div>' + html + '</div>').querySelector('img, b')).toBeNull();
+		expect(html).toContain('&lt;img src=x onerror=alert(1)&gt; &amp; ');
+	});
+});

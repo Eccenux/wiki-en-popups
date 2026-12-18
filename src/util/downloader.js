@@ -196,6 +196,7 @@
 		}
 		const f = function () {
 			if (d.getReadyState() == 4) {
+				// TODO: possible bug: "this" is the XMLHttpRequest here, not the Downloader, so this.id is undefined and finished downloads are never removed from downloadsInProgress.
 				delete pg.misc.downloadsInProgress[this.id];
 				try {
 					if (d.getStatus() == 200) {
@@ -205,6 +206,7 @@
 					} else if (typeof onfailure == typeof 1) {
 						if (onfailure > 0) {
 							// retry
+							// TODO: possible bug: start() is never called on the new download, so failed downloads aren't actually retried.
 							newDownload(url, id, callback, onfailure - 1);
 						}
 					} else if (typeof onfailure === 'function') {
@@ -230,6 +232,7 @@
 	 * @param {Date} lastModified The (cached) last modified date.
 	 */
 	function fakeDownload(url, id, callback, data, lastModified, owner) {
+		// TODO: possible bug: The id argument is missing, so callback is passed as the ID.
 		const d = newDownload(url, callback);
 		d.owner = owner;
 		d.id = id;

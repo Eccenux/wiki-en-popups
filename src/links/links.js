@@ -98,6 +98,7 @@
 				hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
 			}
 		} else {
+			// TODO: possible bug: + goes before ?:, so the title and action are never part of the hint. This code also never runs, because popupString() returns its input if there is no translation.
 			hint = safeDecodeURI(l.article + '&action=' + l.action) + l.oldid ? '&oldid=' + l.oldid : '';
 		}
 
@@ -438,6 +439,7 @@
 		const elem = document.createElement( 'a' );
 
 		elem.href = link.url;
+		// TODO: possible bug: The tooltip is "null" if the title is null. In the same way, the onclick attribute below is "undefined" if there is no onclick.
 		elem.title = link.title;
 		// The onclick event adds raw JS in textual form to the HTML.
 		// TODO: We should look into removing this, and/or auditing what gets sent.
@@ -480,6 +482,7 @@
 		if (x.newTarget) {
 			log('changeLinkTargetLink: newTarget=' + x.newTarget);
 		}
+		// TODO: possible bug: decodeURIComponent() throws an error if the title contains a percent sign, such as "100% Cotton".
 		if (x.oldTarget !== decodeURIComponent(x.oldTarget)) {
 			log('This might be an input problem: ' + x.oldTarget);
 		}
@@ -538,6 +541,7 @@
 			encodeURIComponent(x.clickButton) +
 			'&actoken=' +
 			encodeURIComponent(autoClickToken());
+		// TODO: possible bug: x.minor and x.watch can also be undefined, which adds "autominor=undefined" and "autowatch=undefined" to the URL.
 		cmd += x.minor === null ? '' : '&autominor=' + encodeURIComponent(x.minor);
 		cmd += x.watch === null ? '' : '&autowatch=' + encodeURIComponent(x.watch);
 		cmd += '&autosummary=' + encodeURIComponent(x.summary);
@@ -736,6 +740,7 @@
 	}
 
 	function generalNavLink(l) {
+		// TODO: possible bug: l.className is undefined instead of null if it isn't set, and pg.misc.defaultNavlinkClassname is never set, so links never get the popupNavLink class.
 		l.className = l.className === null ? 'popupNavLink' : l.className;
 		return generalLink(l);
 	}

@@ -24,6 +24,7 @@
 		} else {
 			// call this function again in a little while...
 			setTimeout(() => {
+				// TODO: possible bug: The append argument isn't passed on, so this replaces the content of the element instead of adding to it.
 				setPopupHTML(str, elementId, popupId, onSuccess);
 			}, 600);
 		}
@@ -71,6 +72,7 @@
 
 		const structure = pg.structures[getValueOf('popupStructure')];
 		if (typeof structure != 'object') {
+			// TODO: possible bug: The first two arguments are in the wrong order, so this error is never shown.
 			setPopupHTML(
 				'popupError',
 				'Unknown structure (this should never happen): ' + pg.option.popupStructure,
@@ -170,6 +172,7 @@
 			if (typeof list[i] == typeof '') {
 				ret += emptySpanHTML(list[i], navpop.idNumber, 'div');
 			} else if (typeof list[i] == typeof [] && list[i].length > 0) {
+				// TODO: possible bug: parenSplit() returns three items here, so join() adds the nested elements twice: once inside of the parent and once after it. This creates duplicate IDs.
 				ret = ret.parenSplit(/(<\/[^>]*?>$)/).join(makeEmptySpans(list[i], navpop));
 			} else if (typeof list[i] == typeof {} && list[i].nodeType) {
 				ret += emptySpanHTML(list[i].name, navpop.idNumber, list[i].nodeType);

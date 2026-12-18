@@ -1,0 +1,61 @@
+'use strict';
+
+const { FakeXHR, loadPopups, parseHTML } = require('../helper.js');
+
+describe('links.js', () => {
+	let popups, pg, Title;
+
+	beforeAll(async () => {
+		popups = await loadPopups();
+		pg = popups.pg;
+		Title = popups.Title;
+	});
+
+	test('generalLink() creates a link', () => {
+		const link = parseHTML(popups.generalLink({ url: 'https://example.org/', text: 'A &amp; B', title: 'Hint', newWin: true, className: 'example' }));
+		expect(link.href).toBe('https://example.org/');
+		expect(link.textContent).toBe('A & B');
+		expect(link.title).toBe('Hint');
+		expect(link.target).toBe('_blank');
+		expect(link.className).toBe('example');
+		expect(popups.generalLink({ text: 'no URL' })).toBeNull();
+	});
+
+	test('wikiLink() creates links for page actions', () => {
+		const edit = parseHTML(popups.wikiLink({ article: new Title('Foo & bar'), action: 'edit', text: 'edit' }));
+		expect(edit.href).toBe('https://en.wikipedia.org/w/index.php?title=Foo_%26_bar&action=edit');
+		expect(edit.title).toBe('Change the content of Foo & bar');
+		const undo = parseHTML(popups.wikiLink({ article: new Title('Foo'), action: 'edit&undo=', oldid: '123', diff: '456', text: 'undo' }));
+		expect(undo.href).toContain('&action=edit&undo=456&undoafter=123');
+	});
+
+	test('specialLink() creates links to special pages', () => {
+		const link = parseHTML(popups.specialLink({ article: new Title('Foo bar'), specialpage: 'Whatlinkshere', text: 'links' }));
+		expect(link.href).toBe('https://en.wikipedia.org/w/index.php?title=Special:Whatlinkshere&target=Foo_bar');
+		expect(popups.specialLink({ article: new Title('Foo') })).toBeNull();
+	});
+
+	test("getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {
+		mw.config.set('wgUserName', 'Me');
+		FakeXHR.requests = [];
+		const whatNext = jest.fn();
+		popups.getHistoryInfo('Foo', whatNext);
+		expect(FakeXHR.requests[0].url).toContain('titles=Foo&rvlimit=50');
+		FakeXHR.requests[0].respond({ query: { pages: [{ revisions: [{ revid: 4, user: 'A' }, { revid: 3, user: 'A' }, { revid: 2, user: 'B' }, { revid: 1, user: 'Me' }] }] } });
+		expect(whatNext).toHaveBeenCalledTimes(1);
+		const info = whatNext.mock.calls[0][0];
+		expect(info.edits).toHaveLength(4);
+		expect(info.firstNewEditor).toMatchObject({ index: 2, oldid: 2 });
+		expect(info.myLastEdit).toMatchObject({ index: 3, oldid: 1 });
+	});
+
+	test('modifyWatchlist() watches a page and shows a notification', () => {
+		pg.api.client.postWithToken = jest.fn(() => $.Deferred().resolve().promise());
+		pg.api.client.loadMessagesIfMissing = jest.fn(() => $.Deferred().resolve().promise());
+		mw.notify = jest.fn();
+		mw.messages.set('addedwatchtext', '$1 was added to your watchlist');
+		pg.fn.modifyWatchlist('Foo', 'watch');
+		expect(pg.api.client.postWithToken).toHaveBeenCalledWith('watch', expect.objectContaining({ action: 'watch', titles: 'Foo' }));
+		expect(mw.notify.mock.calls[0][0].text()).toBe('Foo was added to your watchlist');
+	});
+});
