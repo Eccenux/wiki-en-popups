@@ -8,14 +8,12 @@ Popups is a MediaWiki gadget that gives a page preview when hovering over hyperl
 
 https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 
-<!--
 ### Testing patches
 
 * On test.wikipedia.org
 	* Visit Special:Preferences and turn off the Popups gadget
-	* Add this to your common.js: ``
+	* Add this to your common.js: `mw.loader.load('http://localhost:5510'); // popups dev`
 * `npm start` to start the localhost dev server.
--->
 
 <!--
 ### Deploying
