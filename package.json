@@ -5,9 +5,11 @@
 	"scripts": {
 		"deploy": "node scripts/deploy.js",
 		"start": "node scripts/dev-server.js",
-		"test": "jest"
+		"test": "jest",
+		"lint": "eslint . --max-warnings=0"
 	},
 	"devDependencies": {
+		"eslint-config-wikimedia": "^0.33.1",
 		"jest": "^30.5.2",
 		"jest-environment-jsdom": "^30.5.2",
 		"mock-mediawiki": "^1.5.1"

@@ -23,6 +23,4 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 ### Running tests
 
 * `npm test`
-<!--
 * `npm run lint`
--->
