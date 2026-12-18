@@ -15,12 +15,10 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 	* Add this to your common.js: `mw.loader.load('http://localhost:5510'); // popups dev`
 * `npm start` to start the localhost dev server.
 
-<!--
 ### Deploying
 
 * Be an interface administrator
 * Visit https://gadget-deploy.toolforge.org/
--->
 
 <!--
 ### Running tests
