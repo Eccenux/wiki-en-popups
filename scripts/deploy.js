@@ -55,8 +55,7 @@ async function apiPost(credentials, params) {
 	return data;
 }
 
-async function main() {
-	const args = process.argv.slice(2);
+async function main(args) {
 	const dryRun = args.includes('--dry-run');
 	const unknownArg = args.find((arg) => arg !== '--dry-run');
 	if (unknownArg) {
@@ -109,7 +108,12 @@ async function main() {
 	console.log('Deployed successfully.');
 }
 
-main().catch((err) => {
-	console.error(`ERROR: ${err.message}`);
-	process.exitCode = 1;
-});
+// Don't deploy when this file is loaded by Jest tests.
+if (require.main === module) {
+	main(process.argv.slice(2)).catch((err) => {
+		console.error(`ERROR: ${err.message}`);
+		process.exitCode = 1;
+	});
+}
+
+module.exports = { main, CREDENTIALS_FILE };

@@ -78,9 +78,14 @@ const server = http.createServer((req, res) => {
 	});
 });
 
-server.listen(PORT, '127.0.0.1', () => {
-	console.log(`Popups dev server listening at ${BASE_URL}`);
-	console.log('\nTurn off the Popups gadget in your test.wikipedia.org preferences, then add this to your common.js:');
-	console.log(`\n\tmw.loader.load('${BASE_URL}'); // popups dev\n`);
-	console.log('Refresh the wiki page to pick up edits to src/popups.js and src/navpop.css. Press Ctrl+C to stop.');
-});
+// Don't start listening when this file is loaded by Jest tests.
+if (require.main === module) {
+	server.listen(PORT, '127.0.0.1', () => {
+		console.log(`Popups dev server listening at ${BASE_URL}`);
+		console.log('\nTurn off the Popups gadget in your test.wikipedia.org preferences, then add this to your common.js:');
+		console.log(`\n\tmw.loader.load('${BASE_URL}'); // popups dev\n`);
+		console.log('Refresh the wiki page to pick up edits to src/popups.js and src/navpop.css. Press Ctrl+C to stop.');
+	});
+}
+
+module.exports = { server };

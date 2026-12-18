@@ -20,9 +20,9 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 * Be an interface administrator
 * Visit https://gadget-deploy.toolforge.org/
 
-<!--
 ### Running tests
 
 * `npm test`
+<!--
 * `npm run lint`
 -->

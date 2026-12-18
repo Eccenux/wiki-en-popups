@@ -4,6 +4,10 @@
 	"description": "MediaWiki gadget that gives a page preview and actions when hovering over hyperlinks",
 	"scripts": {
 		"deploy": "node scripts/deploy.js",
-		"start": "node scripts/dev-server.js"
+		"start": "node scripts/dev-server.js",
+		"test": "jest"
+	},
+	"devDependencies": {
+		"jest": "^30.5.2"
 	}
 }
