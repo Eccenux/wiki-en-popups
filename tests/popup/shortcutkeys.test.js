@@ -1,44 +1,44 @@
 'use strict';
 
-const { loadPopups, parseHTML } = require('../helper.js');
+const { loadPopups, parseHTML } = require( '../helper.js' );
 
-describe('shortcutkeys.js', () => {
+describe( 'shortcutkeys.js', () => {
 	const html = '<a href="#" title="Edit this page">edit</a>';
 	let popups, pg;
 
-	beforeAll(async () => {
+	beforeAll( async () => {
 		popups = await loadPopups();
 		pg = popups.pg;
-	});
+	} );
 
-	test('adds the shortcut to the link and its tooltip if shortcuts are turned on', () => {
+	test( 'adds the shortcut to the link and its tooltip if shortcuts are turned on', () => {
 		pg.option.popupShortcutKeys = false;
-		expect(popups.addPopupShortcut(html, 'e')).toBe(html);
+		expect( popups.addPopupShortcut( html, 'e' ) ).toBe( html );
 		pg.option.popupShortcutKeys = true;
-		const link = parseHTML(popups.addPopupShortcut(html, 'e'));
-		expect(link.getAttribute('popupkey')).toBe('e');
-		expect(link.title).toBe('Edit this page [e]');
-	});
+		const link = parseHTML( popups.addPopupShortcut( html, 'e' ) );
+		expect( link.getAttribute( 'popupkey' ) ).toBe( 'e' );
+		expect( link.title ).toBe( 'Edit this page [e]' );
+	} );
 
-	test('focuses the next link that has the pressed key as its shortcut', () => {
-		const mainDiv = parseHTML('<div><a href="#" popupkey="e">1</a><a href="#" popupkey="h">2</a><a href="#" popupkey="h">3</a></div>');
-		document.body.appendChild(mainDiv);
+	test( 'focuses the next link that has the pressed key as its shortcut', () => {
+		const mainDiv = parseHTML( '<div><a href="#" popupkey="e">1</a><a href="#" popupkey="h">2</a><a href="#" popupkey="h">3</a></div>' );
+		document.body.appendChild( mainDiv );
 		pg.current.link = { navpopup: { mainDiv } };
-		const event = { keyCode: 'h'.charCodeAt(0), preventDefault: jest.fn() };
-		expect(popups.popupHandleKeypress(event)).toBe(false);
-		expect(document.activeElement.textContent).toBe('2');
-		expect(event.preventDefault).toHaveBeenCalled();
-		popups.popupHandleKeypress(event);
-		expect(document.activeElement.textContent).toBe('3');
-		expect(popups.popupHandleKeypress({ keyCode: 'x'.charCodeAt(0) })).toBe(true);
-	});
+		const event = { keyCode: 'h'.charCodeAt( 0 ), preventDefault: jest.fn() };
+		expect( popups.popupHandleKeypress( event ) ).toBe( false );
+		expect( document.activeElement.textContent ).toBe( '2' );
+		expect( event.preventDefault ).toHaveBeenCalled();
+		popups.popupHandleKeypress( event );
+		expect( document.activeElement.textContent ).toBe( '3' );
+		expect( popups.popupHandleKeypress( { keyCode: 'x'.charCodeAt( 0 ) } ) ).toBe( true );
+	} );
 
-	test("puts back the page's own key handler afterwards", () => {
+	test( "puts back the page's own key handler afterwards", () => {
 		const original = () => {};
 		document.onkeypress = original;
 		popups.addPopupShortcuts();
-		expect(document.onkeypress).toBe(popups.popupHandleKeypress);
+		expect( document.onkeypress ).toBe( popups.popupHandleKeypress );
 		popups.rmPopupShortcuts();
-		expect(document.onkeypress).toBe(original);
-	});
-});
+		expect( document.onkeypress ).toBe( original );
+	} );
+} );

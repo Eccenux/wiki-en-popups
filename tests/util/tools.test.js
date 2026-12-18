@@ -1,36 +1,36 @@
 'use strict';
 
-const { loadPopups } = require('../helper.js');
+const { loadPopups } = require( '../helper.js' );
 
-describe('tools.js', () => {
+describe( 'tools.js', () => {
 	let popups;
 
-	beforeAll(async () => {
+	beforeAll( async () => {
 		popups = await loadPopups();
-	});
+	} );
 
-	test('simplePrintf() fills in placeholders by order or by number', () => {
-		expect(popups.simplePrintf('%s made %s edits', ['Example', 5])).toBe('Example made 5 edits');
-		expect(popups.simplePrintf('$2 before $1', ['a', 'b'])).toBe('b before a');
-		expect(popups.simplePrintf('%s and %s', ['a'])).toBe('a and %s');
-	});
+	test( 'simplePrintf() fills in placeholders by order or by number', () => {
+		expect( popups.simplePrintf( '%s made %s edits', [ 'Example', 5 ] ) ).toBe( 'Example made 5 edits' );
+		expect( popups.simplePrintf( '$2 before $1', [ 'a', 'b' ] ) ).toBe( 'b before a' );
+		expect( popups.simplePrintf( '%s and %s', [ 'a' ] ) ).toBe( 'a and %s' );
+	} );
 
-	test('escapes and unescapes HTML', () => {
+	test( 'escapes and unescapes HTML', () => {
 		const text = '<b title="x">A & B</b>';
 		const html = '&lt;b title=&quot;x&quot;&gt;A &amp; B&lt;/b&gt;';
-		expect(text.entify()).toBe(html);
-		expect(popups.pg.escapeQuotesHTML(text)).toBe(html);
-		expect(popups.pg.unescapeQuotesHTML(html)).toBe(text);
-	});
+		expect( text.entify() ).toBe( html );
+		expect( popups.pg.escapeQuotesHTML( text ) ).toBe( html );
+		expect( popups.pg.unescapeQuotesHTML( html ) ).toBe( text );
+	} );
 
-	test('getJsObj() parses JSON and returns 1 if it is invalid', () => {
-		expect(popups.getJsObj('{"query":{"a":1}}')).toEqual({ query: { a: 1 } });
-		expect(popups.getJsObj('<html>')).toBe(1);
-	});
+	test( 'getJsObj() parses JSON and returns 1 if it is invalid', () => {
+		expect( popups.getJsObj( '{"query":{"a":1}}' ) ).toEqual( { query: { a: 1 } } );
+		expect( popups.getJsObj( '<html>' ) ).toBe( 1 );
+	} );
 
-	test('zeroFill() pads numbers', () => {
-		expect(popups.zeroFill(5)).toBe('05');
-		expect(popups.zeroFill(12)).toBe('12');
-		expect(popups.zeroFill(5, 3)).toBe('005');
-	});
-});
+	test( 'zeroFill() pads numbers', () => {
+		expect( popups.zeroFill( 5 ) ).toBe( '05' );
+		expect( popups.zeroFill( 12 ) ).toBe( '12' );
+		expect( popups.zeroFill( 5, 3 ) ).toBe( '005' );
+	} );
+} );

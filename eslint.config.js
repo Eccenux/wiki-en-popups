@@ -5,7 +5,8 @@ const wikimedia = require( 'eslint-config-wikimedia/flat' );
 
 // Directories with their own config, which other configs don't apply to.
 const rootDirs = {
-	src: [ 'src/**' ]
+	src: [ 'src/**' ],
+	tests: [ 'tests/**' ]
 };
 
 module.exports = defineConfig( [
@@ -21,20 +22,22 @@ module.exports = defineConfig( [
 	// scripts, tests, jest.config.js, etc.
 	{
 		ignores: rootDirs.src,
-		extends: [ wikimedia( 'server' ) ],
-		rules: {
-			// TODO: These rules have existing failures. Fix the failures in a future patch, then remove these.
-			'array-bracket-spacing': 'off',
-			'comma-dangle': 'off',
-			'computed-property-spacing': 'off',
-			'max-len': 'off',
-			'n/no-unsupported-features/node-builtins': 'off',
-			'no-eval': 'off',
-			'no-undef': 'off',
-			'security/detect-non-literal-fs-filename': 'off',
-			'security/detect-non-literal-regexp': 'off',
-			'space-in-parens': 'off',
-			'template-curly-spacing': 'off'
+		extends: [ wikimedia( 'server' ) ]
+	},
+	{
+		files: rootDirs.tests,
+		extends: [ wikimedia( 'jest' ) ],
+		languageOptions: {
+			// From jsdom and mock-mediawiki
+			globals: {
+				$: 'readonly',
+				HTMLElement: 'readonly',
+				document: 'readonly',
+				history: 'readonly',
+				location: 'readonly',
+				mw: 'readonly',
+				window: 'readonly'
+			}
 		}
 	},
 
@@ -67,7 +70,6 @@ module.exports = defineConfig( [
 			'jsdoc/require-returns-type': 'off',
 			'jsdoc/tag-lines': 'off',
 			'keyword-spacing': 'off',
-			'max-len': 'off',
 			'mediawiki/msg-doc': 'off',
 			'new-cap': 'off',
 			'no-alert': 'off',
@@ -96,6 +98,13 @@ module.exports = defineConfig( [
 			'spaced-comment': 'off',
 			'unicorn/prefer-includes': 'off',
 			'unicorn/prefer-string-slice': 'off'
+		}
+	},
+
+	// Rules we don't want anywhere
+	{
+		rules: {
+			'max-len': 'off'
 		}
 	}
 ] );

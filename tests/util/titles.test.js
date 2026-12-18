@@ -1,47 +1,47 @@
 'use strict';
 
-const { loadPopups, parseHTML } = require('../helper.js');
+const { loadPopups, parseHTML } = require( '../helper.js' );
 
-describe('titles.js', () => {
+describe( 'titles.js', () => {
 	let popups, Title;
 
-	beforeAll(async () => {
+	beforeAll( async () => {
 		popups = await loadPopups();
 		Title = popups.Title;
-	});
+	} );
 
-	test('gets the title and anchor from different kinds of URLs', () => {
-		const title = Title.fromURL('https://en.wikipedia.org/wiki/Caf%C3%A9_au_lait#Some_section');
-		expect(title.toString(true)).toBe('Café au lait');
-		expect(title.anchor).toBe('Some_section');
-		expect(Title.fromURL('https://en.wikipedia.org/w/index.php?title=Foo_bar&action=edit').toString()).toBe('Foo bar');
-		expect(Title.fromURL('https://en.wikipedia.org/wiki/Special:Contributions/Example').toString()).toBe('User:Example');
-	});
+	test( 'gets the title and anchor from different kinds of URLs', () => {
+		const title = Title.fromURL( 'https://en.wikipedia.org/wiki/Caf%C3%A9_au_lait#Some_section' );
+		expect( title.toString( true ) ).toBe( 'Café au lait' );
+		expect( title.anchor ).toBe( 'Some_section' );
+		expect( Title.fromURL( 'https://en.wikipedia.org/w/index.php?title=Foo_bar&action=edit' ).toString() ).toBe( 'Foo bar' );
+		expect( Title.fromURL( 'https://en.wikipedia.org/wiki/Special:Contributions/Example' ).toString() ).toBe( 'User:Example' );
+	} );
 
-	test('converts between articles and talk pages', () => {
-		expect(new Title('Foo').talkPage().toString()).toBe('Talk:Foo');
-		expect(new Title('User:Foo').talkPage().urlString()).toBe('User_talk:Foo');
-		expect(new Title('Talk:Foo').talkPage()).toBeNull();
-		expect(new Title('User talk:Foo').articleFromTalkPage().toString()).toBe('User:Foo');
-	});
+	test( 'converts between articles and talk pages', () => {
+		expect( new Title( 'Foo' ).talkPage().toString() ).toBe( 'Talk:Foo' );
+		expect( new Title( 'User:Foo' ).talkPage().urlString() ).toBe( 'User_talk:Foo' );
+		expect( new Title( 'Talk:Foo' ).talkPage() ).toBeNull();
+		expect( new Title( 'User talk:Foo' ).articleFromTalkPage().toString() ).toBe( 'User:Foo' );
+	} );
 
-	test('gets the username from user pages only', () => {
-		expect(new Title('User talk:Example/Archive 1').userName().toString()).toBe('Example');
-		expect(new Title('User talk:Example').userName(true).toString()).toBe('User:Example');
-		expect(new Title('Example').userName()).toBeNull();
-	});
+	test( 'gets the username from user pages only', () => {
+		expect( new Title( 'User talk:Example/Archive 1' ).userName().toString() ).toBe( 'Example' );
+		expect( new Title( 'User talk:Example' ).userName( true ).toString() ).toBe( 'User:Example' );
+		expect( new Title( 'Example' ).userName() ).toBeNull();
+	} );
 
-	test('gets the parameters from diff URLs', () => {
-		expect(popups.parseParams('https://en.wikipedia.org/wiki/Special:Diff/123/456')).toEqual({ oldid: '123', diff: '456' });
-		expect(popups.parseParams('https://en.wikipedia.org/w/index.php?title=Foo&diff=456&oldid=123#bar')).toEqual({ title: 'Foo', oldid: '123', diff: '456' });
-		expect(popups.parseParams('https://en.wikipedia.org/wiki/Foo')).toEqual({});
-	});
+	test( 'gets the parameters from diff URLs', () => {
+		expect( popups.parseParams( 'https://en.wikipedia.org/wiki/Special:Diff/123/456' ) ).toEqual( { oldid: '123', diff: '456' } );
+		expect( popups.parseParams( 'https://en.wikipedia.org/w/index.php?title=Foo&diff=456&oldid=123#bar' ) ).toEqual( { title: 'Foo', oldid: '123', diff: '456' } );
+		expect( popups.parseParams( 'https://en.wikipedia.org/wiki/Foo' ) ).toEqual( {} );
+	} );
 
-	test('only gives popups to links to pages on this wiki', () => {
-		const isPopupLink = (href) => popups.isPopupLink(parseHTML(`<a href="${href}">link</a>`));
-		expect(isPopupLink('/wiki/Foo')).toBe(true);
-		expect(isPopupLink('/wiki/Special:Contributions/Example')).toBe(true);
-		expect(isPopupLink('/wiki/Special:RecentChanges')).toBe(false);
-		expect(isPopupLink('https://example.org/wiki/Foo')).toBe(false);
-	});
-});
+	test( 'only gives popups to links to pages on this wiki', () => {
+		const isPopupLink = ( href ) => popups.isPopupLink( parseHTML( `<a href="${ href }">link</a>` ) );
+		expect( isPopupLink( '/wiki/Foo' ) ).toBe( true );
+		expect( isPopupLink( '/wiki/Special:Contributions/Example' ) ).toBe( true );
+		expect( isPopupLink( '/wiki/Special:RecentChanges' ) ).toBe( false );
+		expect( isPopupLink( 'https://example.org/wiki/Foo' ) ).toBe( false );
+	} );
+} );

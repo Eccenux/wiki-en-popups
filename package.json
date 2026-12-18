@@ -2,6 +2,9 @@
 	"name": "popups",
 	"version": "1.0.0",
 	"description": "MediaWiki gadget that gives a page preview and actions when hovering over hyperlinks",
+	"engines": {
+		"node": ">=22"
+	},
 	"scripts": {
 		"deploy": "node scripts/deploy.js",
 		"start": "node scripts/dev-server.js",

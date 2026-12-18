@@ -5,13 +5,13 @@
 // https://gadget-deploy.toolforge.org/ writes scripts/credentials.json itself and then runs `npm run deploy`, so this script must not prompt for input.
 // Adapted from https://github.com/wikimedia-gadgets/shortdesc-helper/blob/master/scripts/deploy.js
 
-const fs = require('fs');
-const path = require('path');
-const { execFileSync } = require('child_process');
-const { buildPopups } = require('./build.js');
+const fs = require( 'fs' );
+const path = require( 'path' );
+const { execFileSync } = require( 'child_process' );
+const { buildPopups } = require( './build.js' );
 
-const ROOT = path.join(__dirname, '..');
-const CREDENTIALS_FILE = path.join(__dirname, 'credentials.json');
+const ROOT = path.join( __dirname, '..' );
+const CREDENTIALS_FILE = path.join( __dirname, 'credentials.json' );
 const USER_AGENT = 'popups-deploy/1.0 (https://github.com/wikimedia-gadgets/popups)';
 
 // The stylesheet goes first, so that new JavaScript never runs with old styles.
@@ -19,81 +19,81 @@ const TARGETS = [
 	{
 		source: 'src/navpop.css',
 		title: 'MediaWiki:Gadget-navpop.css',
-		read: () => fs.readFileSync(path.join(ROOT, 'src', 'navpop.css'), 'utf8'),
+		read: () => fs.readFileSync( path.join( ROOT, 'src', 'navpop.css' ), 'utf8' )
 	},
 	{
 		source: 'src/**/*.js',
 		title: 'MediaWiki:Gadget-popups.js',
-		read: buildPopups,
-	},
+		read: buildPopups
+	}
 ];
 
 function readCredentials() {
 	let credentials;
 	try {
-		credentials = JSON.parse(fs.readFileSync(CREDENTIALS_FILE, 'utf8'));
-	} catch (err) {
-		throw new Error(`Could not read scripts/credentials.json (see scripts/credentials.example.json): ${err.message}`);
+		credentials = JSON.parse( fs.readFileSync( CREDENTIALS_FILE, 'utf8' ) );
+	} catch ( err ) {
+		throw new Error( `Could not read scripts/credentials.json (see scripts/credentials.example.json): ${ err.message }` );
 	}
-	if (!credentials.site || !credentials.accessToken) {
-		throw new Error('scripts/credentials.json must contain "site" (the URL of the wiki\'s api.php) and "accessToken" (an OAuth 2 access token).');
+	if ( !credentials.site || !credentials.accessToken ) {
+		throw new Error( 'scripts/credentials.json must contain "site" (the URL of the wiki\'s api.php) and "accessToken" (an OAuth 2 access token).' );
 	}
 	return credentials;
 }
 
-function git(...args) {
-	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
+function git( ...args ) {
+	return execFileSync( 'git', args, { cwd: ROOT, encoding: 'utf8' } ).trim();
 }
 
-async function apiPost(credentials, params) {
-	const response = await fetch(credentials.site, {
+async function apiPost( credentials, params ) {
+	const response = await fetch( credentials.site, {
 		method: 'POST',
 		headers: {
 			'User-Agent': USER_AGENT,
-			Authorization: `Bearer ${credentials.accessToken}`,
+			Authorization: `Bearer ${ credentials.accessToken }`
 		},
-		body: new URLSearchParams({ format: 'json', formatversion: '2', ...params }),
-	});
-	if (!response.ok) {
-		throw new Error(`HTTP ${response.status} ${response.statusText}`);
+		body: new URLSearchParams( { format: 'json', formatversion: '2', ...params } )
+	} );
+	if ( !response.ok ) {
+		throw new Error( `HTTP ${ response.status } ${ response.statusText }` );
 	}
 	const data = await response.json();
-	if (data.error) {
-		throw new Error(`API error (${data.error.code}): ${data.error.info}`);
+	if ( data.error ) {
+		throw new Error( `API error (${ data.error.code }): ${ data.error.info }` );
 	}
 	return data;
 }
 
-async function main(args) {
-	const dryRun = args.includes('--dry-run');
-	const unknownArg = args.find((arg) => arg !== '--dry-run');
-	if (unknownArg) {
-		throw new Error(`Unknown argument: ${unknownArg}`);
+async function main( args ) {
+	const dryRun = args.includes( '--dry-run' );
+	const unknownArg = args.find( ( arg ) => arg !== '--dry-run' );
+	if ( unknownArg ) {
+		throw new Error( `Unknown argument: ${ unknownArg }` );
 	}
 
 	// Adds "-dirty" to the commit hash if there are uncommitted changes.
-	const commit = git('describe', '--always', '--dirty', '--exclude=*');
-	const summary = `Deploying from GitHub: ${git('rev-parse', '--abbrev-ref', 'HEAD')} @ ${commit}`;
+	const commit = git( 'describe', '--always', '--dirty', '--exclude=*' );
+	const summary = `Deploying from GitHub: ${ git( 'rev-parse', '--abbrev-ref', 'HEAD' ) } @ ${ commit }`;
 
 	// Read every file before editing, so that a missing file can't cause a partial deployment.
-	const pages = TARGETS.map(({ source, title, read }) => ({ source, title, text: read() }));
+	const pages = TARGETS.map( ( { source, title, read } ) => ( { source, title, text: read() } ) );
 
-	if (dryRun) {
-		for (const { source, title, text } of pages) {
-			console.log(`[dry run] ${source} (${text.length} characters) -> ${title}`);
+	if ( dryRun ) {
+		for ( const { source, title, text } of pages ) {
+			console.log( `[dry run] ${ source } (${ text.length } characters) -> ${ title }` );
 		}
-		console.log(`[dry run] Edit summary: ${summary}`);
+		console.log( `[dry run] Edit summary: ${ summary }` );
 		return;
 	}
 
 	const credentials = readCredentials();
-	console.log(`Deploying to ${credentials.site}`);
-	console.log(`Edit summary: ${summary}`);
+	console.log( `Deploying to ${ credentials.site }` );
+	console.log( `Edit summary: ${ summary }` );
 
-	const tokenData = await apiPost(credentials, { action: 'query', meta: 'tokens', assert: 'user' });
+	const tokenData = await apiPost( credentials, { action: 'query', meta: 'tokens', assert: 'user' } );
 
-	for (const { source, title, text } of pages) {
-		const { edit } = await apiPost(credentials, {
+	for ( const { source, title, text } of pages ) {
+		const { edit } = await apiPost( credentials, {
 			action: 'edit',
 			title,
 			text,
@@ -101,24 +101,24 @@ async function main(args) {
 			assert: 'user',
 			// All of these pages should already exist, so a missing page means the wrong wiki or title.
 			nocreate: '1',
-			token: tokenData.query.tokens.csrftoken,
-		});
+			token: tokenData.query.tokens.csrftoken
+		} );
 		// Some rejected edits are returned as a failed result instead of an API error.
-		if (edit?.result !== 'Success') {
-			throw new Error(`Could not save ${title}: ${JSON.stringify(edit)}`);
+		if ( edit?.result !== 'Success' ) {
+			throw new Error( `Could not save ${ title }: ${ JSON.stringify( edit ) }` );
 		}
-		console.log(`${source} -> ${title}: ${edit.nochange ? 'no change' : `saved revision ${edit.newrevid}`}`);
+		console.log( `${ source } -> ${ title }: ${ edit.nochange ? 'no change' : `saved revision ${ edit.newrevid }` }` );
 	}
 
-	console.log('Deployed successfully.');
+	console.log( 'Deployed successfully.' );
 }
 
 // Don't deploy when this file is loaded by Jest tests.
-if (require.main === module) {
-	main(process.argv.slice(2)).catch((err) => {
-		console.error(`ERROR: ${err.message}`);
+if ( require.main === module ) {
+	main( process.argv.slice( 2 ) ).catch( ( err ) => {
+		console.error( `ERROR: ${ err.message }` );
 		process.exitCode = 1;
-	});
+	} );
 }
 
 module.exports = { main, CREDENTIALS_FILE };

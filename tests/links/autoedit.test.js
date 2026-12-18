@@ -1,46 +1,46 @@
 'use strict';
 
-const { createEditForm, loadPopups } = require('../helper.js');
+const { createEditForm, loadPopups } = require( '../helper.js' );
 
-describe('autoedit.js', () => {
+describe( 'autoedit.js', () => {
 	let popups;
 
-	beforeAll(async () => {
+	beforeAll( async () => {
 		popups = await loadPopups();
-	});
+	} );
 
-	test('parses and runs a list of substitution commands', () => {
-		const commands = popups.parseCmd('s/a/b/g;s~c/d~e~');
-		expect(commands).toHaveLength(2);
-		expect(commands[0]).toMatchObject({ from: 'a', to: 'b', flags: 'g' });
-		expect(popups.execCmds('aa c/d c/d', commands)).toBe('bb e c/d');
-		expect(popups.parseCmd('invalid')).toBe(false);
-	});
+	test( 'parses and runs a list of substitution commands', () => {
+		const commands = popups.parseCmd( 's/a/b/g;s~c/d~e~' );
+		expect( commands ).toHaveLength( 2 );
+		expect( commands[ 0 ] ).toMatchObject( { from: 'a', to: 'b', flags: 'g' } );
+		expect( popups.execCmds( 'aa c/d c/d', commands ) ).toBe( 'bb e c/d' );
+		expect( popups.parseCmd( 'invalid' ) ).toBe( false );
+	} );
 
-	test('fills in the edit form using the parameters in the URL', () => {
+	test( 'fills in the edit form using the parameters in the URL', () => {
 		const originalUrl = location.href;
-		const form = createEditForm('foo and foo');
-		const params = new URLSearchParams({
-			autoimpl: popups.popupString('autoedit_version'),
+		const form = createEditForm( 'foo and foo' );
+		const params = new URLSearchParams( {
+			autoimpl: popups.popupString( 'autoedit_version' ),
 			autoedit: 's~foo~bar~g',
 			autosummary: 'Example summary',
-			autominor: 'true',
-		});
-		history.replaceState(null, '', `/w/index.php?title=Example&action=edit&${params}`);
+			autominor: 'true'
+		} );
+		history.replaceState( null, '', `/w/index.php?title=Example&action=edit&${ params }` );
 		popups.autoEdit();
-		expect(form.wpTextbox1.value).toBe('bar and bar');
-		expect(form.wpSummary.value).toBe('Example summary');
-		expect(form.wpMinoredit.checked).toBe(true);
-		expect(form.wpWatchthis.checked).toBe(false);
+		expect( form.wpTextbox1.value ).toBe( 'bar and bar' );
+		expect( form.wpSummary.value ).toBe( 'Example summary' );
+		expect( form.wpMinoredit.checked ).toBe( true );
+		expect( form.wpWatchthis.checked ).toBe( false );
 
-		history.replaceState(null, '', originalUrl);
+		history.replaceState( null, '', originalUrl );
 		form.remove();
 		delete document.editform;
-	});
+	} );
 
-	test('adds information about the revision to a revert summary', () => {
-		const response = { query: { pages: [{ revisions: [{ revid: 123, timestamp: '2024-01-02T03:04:05Z', user: 'Example' }] }] } };
-		expect(popups.getRvSummary('Revert to revision $1 dated $2 by $3', JSON.stringify(response))).toBe('Revert to revision 123 dated 2024-01-02 03:04:05 by Example');
-		expect(popups.getRvSummary('Revert to revision $1', '{}')).toBe(false);
-	});
-});
+	test( 'adds information about the revision to a revert summary', () => {
+		const response = { query: { pages: [ { revisions: [ { revid: 123, timestamp: '2024-01-02T03:04:05Z', user: 'Example' } ] } ] } };
+		expect( popups.getRvSummary( 'Revert to revision $1 dated $2 by $3', JSON.stringify( response ) ) ).toBe( 'Revert to revision 123 dated 2024-01-02 03:04:05 by Example' );
+		expect( popups.getRvSummary( 'Revert to revision $1', '{}' ) ).toBe( false );
+	} );
+} );

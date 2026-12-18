@@ -2,10 +2,10 @@
 
 // Joins the files in src/ into the single popups.js file that gets served and deployed.
 
-const fs = require('fs');
-const path = require('path');
+const fs = require( 'fs' );
+const path = require( 'path' );
 
-const SRC = path.join(__dirname, '..', 'src');
+const SRC = path.join( __dirname, '..', 'src' );
 
 // The order matters, so don't sort this list by folder. All of the files share one big function, which main.js opens and run.js closes, so those two must stay first and last.
 const FILES = [
@@ -39,18 +39,20 @@ const FILES = [
 	'links/links.js',
 	'config/options.js',
 	'config/strings.js',
-	'run.js',
+	'run.js'
 ];
 
 function buildPopups() {
-	return FILES.map((file, i) => {
-		const name = path.basename(file);
-		const content = fs.readFileSync(path.join(SRC, file), 'utf8');
+	return FILES.map( ( file, i ) => {
+		const name = path.basename( file );
+		// The file names only come from the list above.
+		// eslint-disable-next-line security/detect-non-literal-fs-filename
+		const content = fs.readFileSync( path.join( SRC, file ), 'utf8' );
 		// The very first and very last markers are outside of the big function, so they aren't indented.
 		const startIndent = i === 0 ? '' : '\t';
 		const endIndent = i === FILES.length - 1 ? '' : '\t';
-		return `${startIndent}// STARTFILE: ${name}\n${content}${endIndent}// ENDFILE: ${name}\n`;
-	}).join('\n');
+		return `${ startIndent }// STARTFILE: ${ name }\n${ content }${ endIndent }// ENDFILE: ${ name }\n`;
+	} ).join( '\n' );
 }
 
 module.exports = { buildPopups };
