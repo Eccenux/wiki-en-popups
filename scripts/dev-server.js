@@ -6,19 +6,21 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { buildPopups } = require('./build.js');
 
 // Chosen to not conflict with the dev servers of other gadgets, such as Twinkle and shortdesc-helper (5500), AFCH (4444), and XFDcloser (8125).
 const PORT = Number(process.env.PORT) || 5510;
 const BASE_URL = `http://localhost:${PORT}`;
-const SRC = path.join(__dirname, '..', 'src');
+const CSS_FILE = path.join(__dirname, '..', 'src', 'navpop.css');
 
+// These functions run on every request, so that edits show up when the wiki page is refreshed.
 const SERVED_FILES = {
 	'/popups.js': {
-		file: path.join(SRC, 'popups.js'),
+		read: buildPopups,
 		type: 'text/javascript; charset=utf-8',
 	},
 	'/navpop.css': {
-		file: path.join(SRC, 'navpop.css'),
+		read: () => fs.readFileSync(CSS_FILE, 'utf8'),
 		type: 'text/css; charset=utf-8',
 	},
 };
@@ -66,16 +68,16 @@ const server = http.createServer((req, res) => {
 		return;
 	}
 
-	// Read the file on every request, so that edits show up when the wiki page is refreshed.
-	fs.readFile(entry.file, (err, content) => {
-		if (err) {
-			res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
-			res.end(`Error reading file: ${err.message}\n`);
-			return;
-		}
-		res.writeHead(200, { 'Content-Type': entry.type });
-		res.end(content);
-	});
+	let content;
+	try {
+		content = entry.read();
+	} catch (err) {
+		res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+		res.end(`Error reading file: ${err.message}\n`);
+		return;
+	}
+	res.writeHead(200, { 'Content-Type': entry.type });
+	res.end(content);
 });
 
 // Don't start listening when this file is loaded by Jest tests.
@@ -84,7 +86,7 @@ if (require.main === module) {
 		console.log(`Popups dev server listening at ${BASE_URL}`);
 		console.log('\nTurn off the Popups gadget in your test.wikipedia.org preferences, then add this to your common.js:');
 		console.log(`\n\tmw.loader.load('${BASE_URL}'); // popups dev\n`);
-		console.log('Refresh the wiki page to pick up edits to src/popups.js and src/navpop.css. Press Ctrl+C to stop.');
+		console.log('Refresh the wiki page to pick up edits to the files in src/. Press Ctrl+C to stop.');
 	});
 }
 

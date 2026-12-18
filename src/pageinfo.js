@@ -1,0 +1,170 @@
+	function popupFilterPageSize(data) {
+		return formatBytes(data.length);
+	}
+
+	function popupFilterCountLinks(data) {
+		const num = countLinks(data);
+		return String(num) + '&nbsp;' + (num != 1 ? popupString('wikiLinks') : popupString('wikiLink'));
+	}
+
+	function popupFilterCountImages(data) {
+		const num = countImages(data);
+		return String(num) + '&nbsp;' + (num != 1 ? popupString('images') : popupString('image'));
+	}
+
+	function popupFilterCountCategories(data) {
+		const num = countCategories(data);
+		return (
+			String(num) + '&nbsp;' + (num != 1 ? popupString('categories') : popupString('category'))
+		);
+	}
+
+	function popupFilterLastModified(data, download) {
+		const lastmod = download.lastModified;
+		const now = new Date();
+		const age = now - lastmod;
+		if (lastmod && getValueOf('popupLastModified')) {
+			return tprintf('%s old', [formatAge(age)]).replace(/ /g, '&nbsp;');
+		}
+		return '';
+	}
+
+	function popupFilterWikibaseItem(data, download) {
+		return download.wikibaseItem ?
+			tprintf('<a href="%s">%s</a>', [
+				download.wikibaseRepo.replace(/\$1/g, download.wikibaseItem),
+				download.wikibaseItem,
+			]) :
+			'';
+	}
+
+	function formatAge(age) {
+		// coerce into a number
+		let a = 0 + age,
+			aa = a;
+
+		const seclen = 1000;
+		const minlen = 60 * seclen;
+		const hourlen = 60 * minlen;
+		const daylen = 24 * hourlen;
+		const weeklen = 7 * daylen;
+
+		const numweeks = (a - (a % weeklen)) / weeklen;
+		a = a - numweeks * weeklen;
+		const sweeks = addunit(numweeks, 'week');
+		const numdays = (a - (a % daylen)) / daylen;
+		a = a - numdays * daylen;
+		const sdays = addunit(numdays, 'day');
+		const numhours = (a - (a % hourlen)) / hourlen;
+		a = a - numhours * hourlen;
+		const shours = addunit(numhours, 'hour');
+		const nummins = (a - (a % minlen)) / minlen;
+		a = a - nummins * minlen;
+		const smins = addunit(nummins, 'minute');
+		const numsecs = (a - (a % seclen)) / seclen;
+		a = a - numsecs * seclen;
+		const ssecs = addunit(numsecs, 'second');
+
+		if (aa > 4 * weeklen) {
+			return sweeks;
+		}
+		if (aa > weeklen) {
+			return sweeks + ' ' + sdays;
+		}
+		if (aa > daylen) {
+			return sdays + ' ' + shours;
+		}
+		if (aa > 6 * hourlen) {
+			return shours;
+		}
+		if (aa > hourlen) {
+			return shours + ' ' + smins;
+		}
+		if (aa > 10 * minlen) {
+			return smins;
+		}
+		if (aa > minlen) {
+			return smins + ' ' + ssecs;
+		}
+		return ssecs;
+	}
+
+	function addunit(num, str) {
+		return String(num) + ' ' + (num != 1 ? popupString(str + 's') : popupString(str));
+	}
+
+	function runPopupFilters(list, data, download) {
+		const ret = [];
+		for (let i = 0; i < list.length; ++i) {
+			if (list[i]) {
+				if(typeof list[i] === 'string' ) {
+					list[i] = pg.fn[list[i]];
+				}
+				if (typeof list[i] === 'function') {
+					const s = list[i](data, download, download.owner.article);
+					if (s) {
+						ret.push(s);
+					}
+				}
+			}
+		}
+		return ret;
+	}
+
+	function getPageInfo(data, download) {
+		if (!data || data.length === 0) {
+			return popupString('Empty page');
+		}
+
+		const popupFilters = getValueOf('popupFilters') || [];
+		const extraPopupFilters = getValueOf('extraPopupFilters') || [];
+		const pageInfoArray = runPopupFilters(popupFilters.concat(extraPopupFilters), data, download);
+
+		let pageInfo = pageInfoArray.join(', ');
+		if (pageInfo !== '') {
+			pageInfo = upcaseFirst(pageInfo);
+		}
+		return pageInfo;
+	}
+
+	// this could be improved!
+	function countLinks(wikiText) {
+		return wikiText.split('[[').length - 1;
+	}
+
+	// if N = # matches, n = # brackets, then
+	// String.parenSplit(regex) intersperses the N+1 split elements
+	// with Nn other elements. So total length is
+	// L= N+1 + Nn = N(n+1)+1. So N=(L-1)/(n+1).
+
+	function countImages(wikiText) {
+		return (wikiText.parenSplit(pg.re.image).length - 1) / (pg.re.imageBracketCount + 1);
+	}
+
+	function countCategories(wikiText) {
+		return (wikiText.parenSplit(pg.re.category).length - 1) / (pg.re.categoryBracketCount + 1);
+	}
+
+	function popupFilterStubDetect(data, download, article) {
+		const counts = stubCount(data, article);
+		if (counts.real) {
+			return popupString('stub');
+		}
+		if (counts.sect) {
+			return popupString('section stub');
+		}
+		return '';
+	}
+
+	function popupFilterDisambigDetect(data, download, article) {
+		if (!getValueOf('popupAllDabsStubs') && article.namespace()) {
+			return '';
+		}
+		return isDisambig(data, article) ? popupString('disambig') : '';
+	}
+
+	function formatBytes(num) {
+		return num > 949 ?
+			Math.round(num / 100) / 10 + popupString('kB') :
+			num + '&nbsp;' + popupString('bytes');
+	}

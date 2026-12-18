@@ -8,16 +8,25 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { buildPopups } = require('./build.js');
 
 const ROOT = path.join(__dirname, '..');
 const CREDENTIALS_FILE = path.join(__dirname, 'credentials.json');
 const USER_AGENT = 'popups-deploy/1.0 (https://github.com/wikimedia-gadgets/popups)';
 
 // The stylesheet goes first, so that new JavaScript never runs with old styles.
-const TARGETS = {
-	'src/navpop.css': 'MediaWiki:Gadget-navpop.css',
-	'src/popups.js': 'MediaWiki:Gadget-popups.js',
-};
+const TARGETS = [
+	{
+		source: 'src/navpop.css',
+		title: 'MediaWiki:Gadget-navpop.css',
+		read: () => fs.readFileSync(path.join(ROOT, 'src', 'navpop.css'), 'utf8'),
+	},
+	{
+		source: 'src/*.js',
+		title: 'MediaWiki:Gadget-popups.js',
+		read: buildPopups,
+	},
+];
 
 function readCredentials() {
 	let credentials;
@@ -67,15 +76,11 @@ async function main(args) {
 	const summary = `Deploying from GitHub: ${git('rev-parse', '--abbrev-ref', 'HEAD')} @ ${commit}`;
 
 	// Read every file before editing, so that a missing file can't cause a partial deployment.
-	const pages = Object.entries(TARGETS).map(([file, title]) => ({
-		file,
-		title,
-		text: fs.readFileSync(path.join(ROOT, file), 'utf8'),
-	}));
+	const pages = TARGETS.map(({ source, title, read }) => ({ source, title, text: read() }));
 
 	if (dryRun) {
-		for (const { file, title, text } of pages) {
-			console.log(`[dry run] ${file} (${text.length} characters) -> ${title}`);
+		for (const { source, title, text } of pages) {
+			console.log(`[dry run] ${source} (${text.length} characters) -> ${title}`);
 		}
 		console.log(`[dry run] Edit summary: ${summary}`);
 		return;
@@ -87,7 +92,7 @@ async function main(args) {
 
 	const tokenData = await apiPost(credentials, { action: 'query', meta: 'tokens', assert: 'user' });
 
-	for (const { file, title, text } of pages) {
+	for (const { source, title, text } of pages) {
 		const { edit } = await apiPost(credentials, {
 			action: 'edit',
 			title,
@@ -102,7 +107,7 @@ async function main(args) {
 		if (edit?.result !== 'Success') {
 			throw new Error(`Could not save ${title}: ${JSON.stringify(edit)}`);
 		}
-		console.log(`${file} -> ${title}: ${edit.nochange ? 'no change' : `saved revision ${edit.newrevid}`}`);
+		console.log(`${source} -> ${title}: ${edit.nochange ? 'no change' : `saved revision ${edit.newrevid}`}`);
 	}
 
 	console.log('Deployed successfully.');
