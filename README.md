@@ -1,0 +1,32 @@
+## Popups Gadget for MediaWiki
+
+Popups is a MediaWiki gadget that gives a page preview when hovering over hyperlinks. It also lets you perform actions on the page.
+
+[![Navigation popups showing a page preview on English Wikipedia](Navigation_popups_enwiki_Vector.png)](Navigation_popups_enwiki_Vector.png)
+
+### User guide
+
+https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
+
+<!--
+### Testing patches
+
+* On test.wikipedia.org
+	* Visit Special:Preferences and turn off the Popups gadget
+	* Add this to your common.js: ``
+* `npm start` to start the localhost dev server.
+-->
+
+<!--
+### Deploying
+
+* Be an interface administrator
+* Visit https://gadget-deploy.toolforge.org/
+-->
+
+<!--
+### Running tests
+
+* `npm test`
+* `npm run lint`
+-->
