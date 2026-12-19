@@ -82,7 +82,7 @@
 			len = this.hooks.length;
 
 		for (let i = 0; i < len; ++i) {
-			//~ run the hook function, and remove it if it returns true
+			// run the hook function, and remove it if it returns true
 			if (this.hooks[i](x, y) === true) {
 				remove = true;
 				removeObj[i] = true;
@@ -120,7 +120,7 @@
 	 * @param {Event} e Mousemove event
 	 */
 	Mousetracker.prototype.track = function (e) {
-		//~ Apparently this is needed in IE.
+		// Apparently this is needed in IE.
 		e = e || window.event;
 		let x, y;
 		if (e) {
@@ -193,10 +193,10 @@
 			return;
 		}
 		this.active = true;
-		//~ Save the current handler for mousemove events. This isn't too
-		//~ robust, of course.
+		// Save the current handler for mousemove events. This isn't too
+		// robust, of course.
 		this.savedHandler = document.onmousemove;
-		//~ Gotta save @tt{this} again for the closure.
+		// Gotta save @tt{this} again for the closure.
 		const savedThis = this;
 		document.onmousemove = function (e) {
 			savedThis.track(e);
@@ -488,8 +488,8 @@
 		}
 		this.noshow = false;
 
-		//~ initialize these variables so that we never run @tt{show} after
-		//~ just half the time
+		// initialize these variables so that we never run @tt{show} after
+		// just half the time
 		this.stableX = -10000;
 		this.stableY = -10000;
 
@@ -723,14 +723,14 @@
 	 * @type {boolean}
 	 */
 	Navpopup.prototype.isWithin = function (x, y) {
-		//~ If we're not even visible, no point should be considered as
-		//~ being within the popup.
+		// If we're not even visible, no point should be considered as
+		// being within the popup.
 		if (!this.visible) {
 			return false;
 		}
 		this.updateDimensions();
 		const fuzz = this.fuzz || 0;
-		//~ Use a simple box metric here.
+		// Use a simple box metric here.
 		return (
 			x + fuzz >= this.left &&
 			x - fuzz <= this.left + this.width &&
