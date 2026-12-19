@@ -24,3 +24,14 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 
 * `npm test`
 * `npm run lint`
+
+### Architecture
+
+| Folder | Files | What it covers |
+|---|---|---|
+| `src/` (3) | `main`, `init`, `run` | Opening the shared function, setup and startup |
+| `src/popup/` (8) | `actions`, `navpopup`, `mouseout`, `domdrag`, `selpop`, `shortcutkeys`, `structures`, `htmloutput` | The popup itself: showing, hiding, dragging, layout, filling in HTML |
+| `src/preview/` (7) | `previewmaker`, `livepreview`, `querypreview`, `pageinfo`, `images`, `diff`, `diffpreview` | What's shown inside the popup |
+| `src/links/` (4) | `links`, `navlinks`, `dab`, `autoedit` | Action links and the automatic edits they trigger |
+| `src/config/` (3) | `options`, `strings`, `namespaces` | Settings, interface text and namespace data |
+| `src/util/` (6) | `tools`, `parensplit`, `debug`, `titles`, `downloader`, `getpage` | Shared helpers, title parsing and page fetching |
