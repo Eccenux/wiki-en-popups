@@ -405,12 +405,12 @@
 		//			', cWidth=' + cWidth);
 
 		if (
-			x + w >= cWidth ||
+			(x + w) >= cWidth ||
 			(x > 0 &&
 				this.maxWidth &&
 				this.width < this.maxWidth &&
 				this.height > this.width &&
-				x > cWidth - this.maxWidth)
+				x > (cWidth - this.maxWidth))
 		) {
 			// This is a very nasty hack. There has to be a better way!
 			// We find the "natural" width of the div by positioning it at the far left
@@ -501,7 +501,7 @@
 			let dx = savedThis.stableX - newX,
 				dy = savedThis.stableY - newY;
 			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
-			if (dx * dx <= fuzz2 && dy * dy <= fuzz2) {
+			if ((dx * dx) <= fuzz2 && (dy * dy) <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);
 				savedThis.reposition(newX + 2, newY + 2);
@@ -732,10 +732,10 @@
 		const fuzz = this.fuzz || 0;
 		// Use a simple box metric here.
 		return (
-			x + fuzz >= this.left &&
-			x - fuzz <= this.left + this.width &&
-			y + fuzz >= this.top &&
-			y - fuzz <= this.top + this.height
+			(x + fuzz) >= this.left &&
+			(x - fuzz) <= (this.left + this.width) &&
+			(y + fuzz) >= this.top &&
+			(y - fuzz) <= (this.top + this.height)
 		);
 	};
 
