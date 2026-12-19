@@ -76,7 +76,6 @@ module.exports = defineConfig( [
 			'no-tabs': 'off',
 			'no-undef': 'off',
 			'no-unused-vars': 'off',
-			'prefer-const': 'off',
 			'spaced-comment': 'off',
 			'unicorn/prefer-includes': 'off'
 		}

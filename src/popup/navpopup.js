@@ -128,9 +128,8 @@
 				x = e.pageX;
 				y = e.pageY;
 			} else if (typeof e.clientX != 'undefined') {
-				let left,
-					top,
-					docElt = document.documentElement;
+				let left, top;
+				const docElt = document.documentElement;
 
 				if (docElt) {
 					left = docElt.scrollLeft;
@@ -499,11 +498,11 @@
 		const savedThis = this;
 		const stableShow = function () {
 			log('stableShow called');
-			let newX = Navpopup.tracker.x,
+			const newX = Navpopup.tracker.x,
 				newY = Navpopup.tracker.y;
-			let dx = savedThis.stableX - newX,
+			const dx = savedThis.stableX - newX,
 				dy = savedThis.stableY - newY;
-			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
+			const fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
 			if ((dx * dx) <= fuzz2 && (dy * dy) <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);
