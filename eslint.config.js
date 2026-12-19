@@ -68,7 +68,6 @@ module.exports = defineConfig( [
 			'template-curly-spacing': 'off',
 
 			// Fix someday
-			'block-scoped-var': 'off',
 			'comma-dangle': 'off',
 			eqeqeq: 'off',
 			'jsdoc/check-param-names': 'off',
