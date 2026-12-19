@@ -492,6 +492,7 @@
 		this.stableX = -10000;
 		this.stableY = -10000;
 
+		const savedThis = this;
 		const stableShow = function () {
 			log('stableShow called');
 			let newX = Navpopup.tracker.x,
@@ -510,7 +511,6 @@
 			savedThis.stableX = newX;
 			savedThis.stableY = newY;
 		};
-		var savedThis = this;
 		this.showSoonStableTimer = setInterval(stableShow, time / 2);
 	};
 
