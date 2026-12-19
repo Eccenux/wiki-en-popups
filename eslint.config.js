@@ -90,7 +90,6 @@ module.exports = defineConfig( [
 			'no-redeclare': 'off',
 			'no-tabs': 'off',
 			'no-undef': 'off',
-			'no-unreachable-loop': 'off',
 			'no-unused-vars': 'off',
 			'no-use-before-define': 'off',
 			'no-useless-call': 'off',
