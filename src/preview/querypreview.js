@@ -415,7 +415,7 @@
 		const queryObj = getJsObj(userinfoResponse).query;
 		const user = anyChild(queryObj.users);
 		const messages = [];
-		// TODO: possible bug: user is null for IP addresses, because that API request doesn't include list=users. This throws an error, so no information about IP addresses is shown.
+		// TODO: possible bug: user is null for IP addresses, because that API request doesn't include list=users. This throws an error, which the try/catch in newDownload() hides, so "IP user" and information about blocks are never shown for IP addresses.
 		if (user.groups) {
 			user.groups.forEach((groupName) => {
 				if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].indexOf(groupName) === -1) {

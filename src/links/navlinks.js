@@ -277,7 +277,7 @@
 		if (typeof pg.option.popupLinksNewWindow[this.id] === 'undefined') {
 			this.newWin = null;
 		}
-		// TODO: possible bug: There should probably be an else before this. It always overwrites the null from above.
+		// TODO: possible bug: There should probably be an else before this. It always overwrites the null from above with undefined. This has no visible effect, because generalLink() treats both the same way.
 		this.newWin = pg.option.popupLinksNewWindow[this.id];
 	};
 

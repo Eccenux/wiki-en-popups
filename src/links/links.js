@@ -98,7 +98,7 @@
 				hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
 			}
 		} else {
-			// TODO: possible bug: + goes before ?:, so the title and action are never part of the hint. This code also never runs, because popupString() returns its input if there is no translation.
+			// TODO: possible bug: + goes before ?:, so the title and action are never part of the hint. This code also never runs, because popupString() returns its input if there is no translation. Instead, links without a translated hint show the message key as their tooltip. For example, the tooltip of "email user" is "EmailUserHint", and the tooltip of "watch" starts with "watch&autowatchlist=1".
 			hint = safeDecodeURI(l.article + '&action=' + l.action) + l.oldid ? '&oldid=' + l.oldid : '';
 		}
 
@@ -439,7 +439,7 @@
 		const elem = document.createElement( 'a' );
 
 		elem.href = link.url;
-		// TODO: possible bug: The tooltip is "null" if the title is null. In the same way, the onclick attribute below is "undefined" if there is no onclick.
+		// TODO: possible bug: The onclick attribute below is set to the text "undefined" if there is no onclick, which is the case for most links. This is harmless, but the attribute should be left out. In the same way, the tooltip would be "null" if the title is null, but I haven't found a link where that happens.
 		elem.title = link.title;
 		// The onclick event adds raw JS in textual form to the HTML.
 		// TODO: We should look into removing this, and/or auditing what gets sent.
@@ -482,7 +482,7 @@
 		if (x.newTarget) {
 			log('changeLinkTargetLink: newTarget=' + x.newTarget);
 		}
-		// TODO: possible bug: decodeURIComponent() throws an error if the title contains a percent sign, such as "100% Cotton".
+		// TODO: possible bug: decodeURIComponent() throws an error if the title contains a percent sign, such as "50% foo". This is currently hidden by the bug in Title.prototype.decodeNasties(), which leaves the title encoded as "50%25 foo". That means there is no error, but the link isn't found in the wikitext, so nothing is changed. Fixing decodeNasties() will probably make this line start throwing errors, so fix both together.
 		if (x.oldTarget !== decodeURIComponent(x.oldTarget)) {
 			log('This might be an input problem: ' + x.oldTarget);
 		}
@@ -541,7 +541,7 @@
 			encodeURIComponent(x.clickButton) +
 			'&actoken=' +
 			encodeURIComponent(autoClickToken());
-		// TODO: possible bug: x.minor and x.watch can also be undefined, which adds "autominor=undefined" and "autowatch=undefined" to the URL.
+		// TODO: possible bug: x.minor and x.watch can also be undefined, which adds "autominor=undefined" and "autowatch=undefined" to the URL. This is harmless, because setCheckbox() ignores values it doesn't know.
 		cmd += x.minor === null ? '' : '&autominor=' + encodeURIComponent(x.minor);
 		cmd += x.watch === null ? '' : '&autowatch=' + encodeURIComponent(x.watch);
 		cmd += '&autosummary=' + encodeURIComponent(x.summary);

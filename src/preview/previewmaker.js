@@ -37,7 +37,7 @@
 	Previewmaker.prototype.killComments = function () {
 		// this also kills one trailing newline, eg [[diamyo]]
 		this.data = this.data.replace(
-			// TODO: possible bug: [^$] doesn't match dollar signs, so comments that contain one aren't removed here. It was probably meant to match any character.
+			// TODO: possible bug: [^$] doesn't match dollar signs, so comments that contain one aren't removed here. It was probably meant to match any character. killHTML() removes most of these comments later, but not if they also contain a tag, such as <!-- $5 <b>bold</b> text -->. Part of that comment is shown in the preview.
 			/^<!--[^$]*?-->\n|\n<!--[^$]*?-->(?=\n)|<!--[^$]*?-->/g,
 			''
 		);
@@ -478,7 +478,7 @@
 		txt = txt.substring(0, 10000);
 		var base = pg.wiki.articlebase + Title.fromURL(document.location.href).urlString();
 		var p = new Previewmaker(txt, base, pg.current.link.navpopup);
-		// TODO: possible bug: This isn't a method, so this.owner is undefined. It should probably be p.owner.
+		// TODO: possible bug: This isn't a method, so this.owner is undefined. It should probably be p.owner. Nothing calls previewSteps(), so it could also be removed.
 		if (this.owner.article.namespaceId() != pg.nsTemplateId) {
 			p.killComments();
 			if (!confirm('done killComments(). Continue?\n---\n' + p.data)) {

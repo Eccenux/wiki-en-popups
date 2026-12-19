@@ -24,7 +24,7 @@
 		} else {
 			// call this function again in a little while...
 			setTimeout(() => {
-				// TODO: possible bug: The append argument isn't passed on, so this replaces the content of the element instead of adding to it.
+				// TODO: possible bug: The append argument isn't passed on, so this replaces the content of the element instead of adding to it. This only matters if the element doesn't exist yet on the first try, which is rare.
 				setPopupHTML(str, elementId, popupId, onSuccess);
 			}, 600);
 		}
@@ -72,7 +72,7 @@
 
 		const structure = pg.structures[getValueOf('popupStructure')];
 		if (typeof structure != 'object') {
-			// TODO: possible bug: The first two arguments are in the wrong order, so this error is never shown.
+			// TODO: possible bug: The first two arguments are in the wrong order, so this error wouldn't be shown. This code also never runs, because popupHTML() replaces an unknown structure with the default one first.
 			setPopupHTML(
 				'popupError',
 				'Unknown structure (this should never happen): ' + pg.option.popupStructure,
