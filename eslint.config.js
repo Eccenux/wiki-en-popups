@@ -80,7 +80,6 @@ module.exports = defineConfig( [
 			'new-cap': 'off',
 			'no-jquery/no-done-fail': 'off',
 			'no-jquery/no-each-util': 'off',
-			'no-jquery/no-in-array': 'off',
 			'no-tabs': 'off',
 			'no-undef': 'off',
 			'no-unused-vars': 'off',
