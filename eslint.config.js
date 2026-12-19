@@ -73,7 +73,6 @@ module.exports = defineConfig( [
 			'comma-dangle': 'off',
 			eqeqeq: 'off',
 			'jsdoc/check-param-names': 'off',
-			'jsdoc/check-tag-names': 'off',
 			'jsdoc/multiline-blocks': 'off',
 			'jsdoc/require-param-type': 'off',
 			'new-cap': 'off',
