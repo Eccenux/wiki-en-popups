@@ -50,40 +50,46 @@ module.exports = defineConfig( [
 			reportUnusedDisableDirectives: 'off'
 		},
 		rules: {
-			// TODO: These rules have existing failures. Fix the failures in a future patch, then remove these.
+			// Off in Twinkle because we don't like these
+			indent: 'off',
+			'jsdoc/require-param': 'off',
+			'jsdoc/require-returns': 'off',
+			'no-alert': 'off',
+			'no-jquery/no-global-selector': 'off',
+			'no-shadow': 'off',
+
+			// Related to MediaWiki's WordPress-style spacing
 			'array-bracket-spacing': 'off',
+			'computed-property-spacing': 'off',
+			'space-in-parens': 'off',
+			'template-curly-spacing': 'off',
+
+			// Fix someday
 			'block-scoped-var': 'off',
 			'brace-style': 'off',
 			camelcase: 'off',
 			'comma-dangle': 'off',
-			'computed-property-spacing': 'off',
 			eqeqeq: 'off',
-			indent: 'off',
 			'jsdoc/check-param-names': 'off',
 			'jsdoc/check-tag-names': 'off',
 			'jsdoc/check-types': 'off',
 			'jsdoc/multiline-blocks': 'off',
 			'jsdoc/no-undefined-types': 'off',
-			'jsdoc/require-param': 'off',
 			'jsdoc/require-param-type': 'off',
-			'jsdoc/require-returns': 'off',
 			'jsdoc/require-returns-type': 'off',
 			'jsdoc/tag-lines': 'off',
 			'keyword-spacing': 'off',
 			'mediawiki/msg-doc': 'off',
 			'new-cap': 'off',
-			'no-alert': 'off',
 			'no-extend-native': 'off',
 			'no-jquery/no-done-fail': 'off',
 			'no-jquery/no-each-util': 'off',
-			'no-jquery/no-global-selector': 'off',
 			'no-jquery/no-in-array': 'off',
 			'no-jquery/no-sizzle': 'off',
 			'no-multiple-empty-lines': 'off',
 			'no-new': 'off',
 			'no-redeclare': 'off',
 			'no-script-url': 'off',
-			'no-shadow': 'off',
 			'no-tabs': 'off',
 			'no-undef': 'off',
 			'no-unreachable-loop': 'off',
@@ -94,7 +100,6 @@ module.exports = defineConfig( [
 			'prefer-const': 'off',
 			'prefer-regex-literals': 'off',
 			semi: 'off',
-			'space-in-parens': 'off',
 			'spaced-comment': 'off',
 			'unicorn/prefer-includes': 'off',
 			'unicorn/prefer-string-slice': 'off'
@@ -104,7 +109,7 @@ module.exports = defineConfig( [
 	// Rules we don't want anywhere
 	{
 		rules: {
-			'max-len': 'off'
+			'max-len': 'off' // "don't like" in Twinkle
 		}
 	}
 ] );
