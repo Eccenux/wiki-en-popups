@@ -264,6 +264,7 @@
 		this.noshow = false;
 
 		/** Categorised list of hooks.
+		 *
 		 * @see #runHooks
 		 * @see #addHook
 		 * @private
@@ -283,6 +284,7 @@
 		this.hookIds = {};
 
 		/** List of downloads associated with the popup.
+		 *
 		 * @private
 		 * @type {Array}
 		 */

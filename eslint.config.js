@@ -76,7 +76,6 @@ module.exports = defineConfig( [
 			'jsdoc/check-tag-names': 'off',
 			'jsdoc/multiline-blocks': 'off',
 			'jsdoc/require-param-type': 'off',
-			'jsdoc/tag-lines': 'off',
 			'new-cap': 'off',
 			'no-jquery/no-done-fail': 'off',
 			'no-jquery/no-each-util': 'off',
