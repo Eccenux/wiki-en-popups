@@ -337,9 +337,9 @@
 		this.mainDiv = null;
 		this.createMainDiv();
 
-		//	if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
-		//		this.makeDraggable(true);
-		//	}
+		//  if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
+		//      this.makeDraggable(true);
+		//  }
 	}
 
 	/**
@@ -401,10 +401,10 @@
 		const w = this.width;
 		const cWidth = document.body.clientWidth;
 
-		//	log('limitHorizontalPosition: x='+x+
-		//			', this.left=' + this.left +
-		//			', this.width=' + this.width +
-		//			', cWidth=' + cWidth);
+		//  log('limitHorizontalPosition: x='+x+
+		//          ', this.left=' + this.left +
+		//          ', this.width=' + this.width +
+		//          ', cWidth=' + cWidth);
 
 		if (
 			(x + w) >= cWidth ||
