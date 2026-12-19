@@ -69,7 +69,6 @@ module.exports = defineConfig( [
 
 			// Fix someday
 			'block-scoped-var': 'off',
-			'brace-style': 'off',
 			'comma-dangle': 'off',
 			eqeqeq: 'off',
 			'jsdoc/check-param-names': 'off',
