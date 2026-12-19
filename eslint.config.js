@@ -74,7 +74,6 @@ module.exports = defineConfig( [
 			'jsdoc/multiline-blocks': 'off',
 			'jsdoc/no-undefined-types': 'off',
 			'jsdoc/require-param-type': 'off',
-			'jsdoc/require-returns-type': 'off',
 			'jsdoc/tag-lines': 'off',
 			'new-cap': 'off',
 			'no-jquery/no-done-fail': 'off',
