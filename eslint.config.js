@@ -76,7 +76,6 @@ module.exports = defineConfig( [
 			'jsdoc/require-param-type': 'off',
 			'jsdoc/require-returns-type': 'off',
 			'jsdoc/tag-lines': 'off',
-			'mediawiki/msg-doc': 'off',
 			'new-cap': 'off',
 			'no-jquery/no-done-fail': 'off',
 			'no-jquery/no-each-util': 'off',
