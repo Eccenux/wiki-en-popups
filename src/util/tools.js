@@ -213,4 +213,3 @@
 		txt.innerHTML = html;
 		return txt.value;
 	};
-
