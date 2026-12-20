@@ -92,7 +92,7 @@
 
 	/**
 	 * Add Popups to an anchor.
-	 * 
+	 *
 	 * @param {Element} a Anchor. Note that the link should be a wiki link.
 	 * @param {Object} [popData] Optional popup data.
 	 */
