@@ -599,6 +599,9 @@
 		return false;
 	}
 	function isPopupLink(a) {
+		if (!(a instanceof HTMLAnchorElement)) {
+			return false;
+		}
 		// NB for performance reasons, TOC links generally return true
 		// they should be stripped out later
 
