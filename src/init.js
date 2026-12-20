@@ -294,8 +294,8 @@
 				log('In setupPopups(), just called setupTooltips()');
 				Navpopup.tracker.enable();
 
-				mw.hook('userjs.popups.completed').fire(pg);
 				setupPopups.completed = true;
+				mw.hook('userjs.popups.completed').fire(pg);
 				if (typeof callback === 'function') {
 					callback();
 				}
