@@ -86,7 +86,7 @@ describe( 'titles.js', () => {
 		expect( isPopupLink( '/wiki/Special:RecentChanges' ) ).toBe( false );
 		expect( isPopupLink( 'https://example.org/wiki/Foo' ) ).toBe( false );
 	} );
-	
+
 	test( 'only gives popups to link elements', () => {
 		const isPopupLink = ( html ) => popups.isPopupLink( parseHTML( html ) );
 		expect( isPopupLink( '<a href="/wiki/abc">abc</a>' ) ).toBe( true );
