@@ -35,3 +35,22 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 | `src/links/` (4) | `links`, `navlinks`, `dab`, `autoedit` | Action links and the automatic edits they trigger |
 | `src/config/` (3) | `options`, `strings`, `namespaces` | Settings, interface text and namespace data |
 | `src/util/` (5) | `tools`, `debug`, `titles`, `downloader`, `getpage` | Shared helpers, title parsing and page fetching |
+
+### Link template syntax (navlinks.js, structures.js)
+
+The links in a popup are written in a small template language, which `navlinkStringToHTML()` in `src/links/navlinks.js` turns into HTML. Most templates are in `src/popup/structures.js`. For example:
+
+```
+<b><<mainlink>></b>if(user){*<<contribs|shortcut=c|contributions>>}else{*<<history>>}
+```
+
+| Syntax | Meaning |
+|---|---|
+| `<<id>>` | A link, such as `edit` or `history`. The IDs are listed in `getPrintFunction()`. |
+| `<<id\|text>>` | A link with different text. The text is a key in `src/config/strings.js`. |
+| `<<id\|shortcut=h>>` | A link with a keyboard shortcut |
+| `if(condition){...}else{...}` | Conditional content. `else` is optional, and conditions can be nested. The conditions are listed in `expandConditionalNavlinkString()`. |
+| `*` | The separator between links (`popupNavLinkSeparator`) |
+| `<menu>`, `<menurow>` | A dropdown menu, and a row with several links in it |
+
+Everything else is plain HTML.

@@ -121,7 +121,7 @@
 	/** -- fancy -- */
 	copyStructure('original', 'fancy');
 	pg.structures.fancy.popupTitle = function (x) {
-		return navlinkStringToHTML('<font size=+0><<mainlink>></font>', x.article, x.params);
+		return navlinkStringToHTML('<span style="font-size: medium"><<mainlink>></span>', x.article, x.params);
 	};
 	pg.structures.fancy.popupTopLinks = function (x) {
 		const hist =

@@ -36,6 +36,15 @@ describe( 'structures.js', () => {
 		expect( link.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Special:Contributions&target=Example' );
 	} );
 
+	test( 'the fancy structures show the title in a larger font', () => {
+		for ( const structure of [ 'fancy', 'fancy2' ] ) {
+			const title = parseHTML( pg.structures[ structure ].popupTitle( { article: new popups.Title( 'Example' ), params: {} } ) );
+			expect( title.tagName ).toBe( 'SPAN' );
+			expect( title.style.fontSize ).toBe( 'medium' );
+			expect( title.querySelector( '.popup_mainlink a' ).textContent ).toBe( 'Example' );
+		}
+	} );
+
 	test( 'the lite structure only has a title and a preview', () => {
 		expect( pg.structures.lite.popupLayout() ).toEqual( [ 'popupTitle', 'popupPreview' ] );
 		expect( parseHTML( pg.structures.lite.popupTitle( { article: new popups.Title( 'Example' ) } ) ).textContent ).toBe( 'Example' );
