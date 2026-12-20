@@ -252,23 +252,16 @@
 		// myDecodeURI uses decodeExtras, which removes _,
 		// thus ruining citations previews, which are formated as "cite_note-1"
 		try {
-			// TODO: possible bug: decodeEscapes() has already decoded the text, so this decodes it twice. Titles that contain a percent sign, such as "100% Wolf", throw an error here and stay encoded ("100%25 Wolf"). The popup then shows the wrong title, links to a bad title, and has no article preview. Fixing this will probably expose the decodeURIComponent() bug in changeLinkTargetLink(), so fix both together.
-			let ret = decodeURI(this.decodeEscapes(txt));
-			ret = ret.replace(/[_ ]*$/, '');
-			return ret;
+			// Don't decode the result again, because titles can contain a percent sign, such as "100% Wolf".
+			return this.decodeEscapes(txt).replace(/[_ ]*$/, '');
 		} catch (e) {
 			return txt; // cannot decode
 		}
 	};
-	// Decode valid %-encodings, otherwise escape them
+	// Decode valid %-encodings, and leave any other percent signs as they are
 	Title.prototype.decodeEscapes = function (txt) {
 		const split = txt.split(/((?:[%][0-9A-Fa-f]{2})+)/);
-		const len = split.length;
-		// No %-encoded items found, so replace the literal %
-		if (len === 1) {
-			return split[0].replace(/%(?![0-9a-fA-F][0-9a-fA-F])/g, '%25');
-		}
-		for (let i = 1; i < len; i = i + 2) {
+		for (let i = 1; i < split.length; i = i + 2) {
 			split[i] = decodeURIComponent(split[i]);
 		}
 		return split.join('');
