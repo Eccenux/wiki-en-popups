@@ -574,6 +574,16 @@
 		return article.namespaceId() === 0;
 	}
 
+	// Splits a title like "Template:Foo/doc" into its template ("Template:Foo") and subpage ("doc"). The base is null if the page isn't a template, or is some other kind of subpage.
+	function splitTemplateTitle(article) {
+		const title = article.toString(true);
+		const match = /^(.+)\/(sandbox|testcases|doc)$/.exec(title);
+		if (article.namespaceId() !== pg.nsTemplateId || (!match && title.includes('/'))) {
+			return { base: null, subpage: null };
+		}
+		return match ? { base: match[1], subpage: match[2] } : { base: title, subpage: null };
+	}
+
 	function anchorContainsImage(a) {
 		// iterate over children of anchor a
 		// see if any are images

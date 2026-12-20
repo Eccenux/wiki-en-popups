@@ -296,6 +296,10 @@
 			case 'talk':
 			case 'article':
 			case 'lastEdit':
+			case 'templatePage':
+			case 'templateSandbox':
+			case 'templateTestcases':
+			case 'templateDoc':
 				this.noPopup = null;
 		}
 		switch (this.id) {
@@ -513,6 +517,17 @@
 				this.print = wikiLink;
 				this.action = 'view';
 				break;
+			case 'templatePage':
+			case 'templateSandbox':
+			case 'templateTestcases':
+			case 'templateDoc': {
+				const suffixes = { templatePage: '', templateSandbox: '/sandbox', templateTestcases: '/testcases', templateDoc: '/doc' };
+				this.article = new Title(splitTemplateTitle(this.article).base + suffixes[this.id]);
+				delete this.oldid;
+				this.print = wikiLink;
+				this.action = 'view';
+				break;
+			}
 			case 'arin':
 				this.print = arinLink;
 				break;
