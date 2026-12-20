@@ -164,6 +164,16 @@ html.skin-theme-clientpref-night a.popup_change_title_link {
     color: #25b84a;
   }
 }
+html.skin-theme-clientpref-night a.external,
+html.skin-theme-clientpref-night a.external:active {
+  color: var(--color-progressive, #88a3e8) !important;
+}
+@media (prefers-color-scheme: dark) {
+  html.skin-theme-clientpref-os a.external,
+  html.skin-theme-clientpref-os a.external:active {
+    color: var(--color-progressive, #88a3e8) !important;
+  }
+}
 
 .popup_diff_dates {
   font-style: italic;
