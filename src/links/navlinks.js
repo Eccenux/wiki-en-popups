@@ -412,10 +412,11 @@
 				this.sep = '&fulltext=Search&search=';
 				break;
 			case 'thank':
-				this.print = specialLink;
 				this.specialpage = 'Thanks';
 				this.sep = '/';
 				this.article.value = this.diff !== 'prev' ? this.diff : this.oldid;
+				// Special:Thanks only accepts revision IDs, not words like "cur" and "next". If the ID isn't known yet, leave the link out. updateThankLink() adds it later.
+				this.print = /^[1-9][0-9]*$/.test(this.article.value) ? specialLink : () => '';
 				break;
 			case 'unwatch':
 			case 'watch':
