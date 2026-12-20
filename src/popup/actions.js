@@ -90,6 +90,8 @@
 		}
 	}
 
+	// Add Popups to an anchor Element; popData is optional.
+	// Note that the link should be a wiki link.
 	function addTooltip(a, popData) {
 		if (!isPopupLink(a)) {
 			return;
@@ -100,6 +102,7 @@
 		a.hasPopup = true;
 		a.popData = popData;
 	}
+	pg.fn.addTooltip = addTooltip;
 
 	function removeTooltip(a) {
 		if (!a.hasPopup) {
